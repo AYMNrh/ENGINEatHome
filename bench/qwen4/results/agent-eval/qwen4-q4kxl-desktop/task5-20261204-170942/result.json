@@ -1,0 +1,41 @@
+{
+  "label": "qwen4-q4kxl-desktop",
+  "model_id": "qwen4-35b-a3b",
+  "task": "sphinx-doc__sphinx-10449",
+  "task_index": 5,
+  "passed": false,
+  "strict_passed": false,
+  "agent_finished": true,
+  "timed_out": false,
+  "agent_seconds": 662.7,
+  "grade": {
+    "passed": false,
+    "tests": 21,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0,
+    "returncode": 1
+  },
+  "finish_reason": {
+    "kind": "completed"
+  },
+  "tool_calls": 72,
+  "tool_results": 72,
+  "tool_errors": 0,
+  "duplicate_calls": 0,
+  "tools_by_name": {
+    "bash": 45,
+    "grep": 12,
+    "read": 12,
+    "glob": 1,
+    "edit": 2
+  },
+  "model_requests": 64,
+  "model_errors": 0,
+  "model_seconds": 352.0,
+  "prompt_tokens": 3864088,
+  "completion_tokens": 52667,
+  "usage_reported_requests": 64,
+  "context_capacity": 262144,
+  "max_tokens": 32768
+}

@@ -1,0 +1,46 @@
+diff --git a/requests/models.py b/requests/models.py
+index 9926045..94965aa 100644
+--- a/requests/models.py
++++ b/requests/models.py
+@@ -348,9 +348,9 @@ class PreparedRequest(RequestEncodingMixin, RequestHooksMixin):
+         ])
+ 
+         try:
+-            length = str(super_len(data))
++            length = super_len(data)
+         except (TypeError, AttributeError):
+-            length = False
++            length = None
+ 
+         if is_stream:
+             body = data
+@@ -358,8 +358,8 @@ class PreparedRequest(RequestEncodingMixin, RequestHooksMixin):
+             if files:
+                 raise NotImplementedError('Streamed bodies and files are mutually exclusive.')
+ 
+-            if length:
+-                self.headers['Content-Length'] = length
++            if length is not None:
++                self.headers['Content-Length'] = str(length)
+             else:
+                 self.headers['Transfer-Encoding'] = 'chunked'
+         # Check if file, fo, generator, iterator.
+@@ -386,12 +386,16 @@ class PreparedRequest(RequestEncodingMixin, RequestHooksMixin):
+         self.body = body
+ 
+     def prepare_content_length(self, body):
+-        self.headers['Content-Length'] = '0'
++        # Don't set Content-Length if there is no body; some servers (e.g.
++        # amazon.com) reject requests that carry a Content-Length header
++        # with no body.
++        if body is None:
++            return
+         if hasattr(body, 'seek') and hasattr(body, 'tell'):
+             body.seek(0, 2)
+             self.headers['Content-Length'] = str(body.tell())
+             body.seek(0, 0)
+-        elif body is not None:
++        else:
+             self.headers['Content-Length'] = str(len(body))
+ 
+     def prepare_auth(self, auth):

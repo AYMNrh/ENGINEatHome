@@ -1,0 +1,40 @@
+{
+  "label": "qwen4-iq4xs-server",
+  "model_id": "qwen4-35b-a3b-256k",
+  "task": "psf__requests-5414",
+  "task_index": 1,
+  "passed": true,
+  "strict_passed": true,
+  "agent_finished": true,
+  "timed_out": false,
+  "agent_seconds": 412.8,
+  "grade": {
+    "passed": true,
+    "tests": 21,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "returncode": 0
+  },
+  "finish_reason": {
+    "kind": "completed"
+  },
+  "tool_calls": 48,
+  "tool_results": 48,
+  "tool_errors": 0,
+  "duplicate_calls": 0,
+  "tools_by_name": {
+    "bash": 36,
+    "grep": 6,
+    "read": 4,
+    "edit": 2
+  },
+  "model_requests": 43,
+  "model_errors": 0,
+  "model_seconds": 341.6,
+  "prompt_tokens": 1524435,
+  "completion_tokens": 33029,
+  "usage_reported_requests": 43,
+  "context_capacity": 262144,
+  "max_tokens": 32768
+}

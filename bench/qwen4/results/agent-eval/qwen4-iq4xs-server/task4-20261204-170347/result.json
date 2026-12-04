@@ -1,0 +1,40 @@
+{
+  "label": "qwen4-iq4xs-server",
+  "model_id": "qwen4-35b-a3b-256k",
+  "task": "sphinx-doc__sphinx-10323",
+  "task_index": 4,
+  "passed": true,
+  "strict_passed": true,
+  "agent_finished": true,
+  "timed_out": false,
+  "agent_seconds": 892.4,
+  "grade": {
+    "passed": true,
+    "tests": 21,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "returncode": 0
+  },
+  "finish_reason": {
+    "kind": "completed"
+  },
+  "tool_calls": 77,
+  "tool_results": 77,
+  "tool_errors": 0,
+  "duplicate_calls": 0,
+  "tools_by_name": {
+    "bash": 69,
+    "grep": 5,
+    "read": 2,
+    "edit": 1
+  },
+  "model_requests": 73,
+  "model_errors": 0,
+  "model_seconds": 551.6,
+  "prompt_tokens": 4941373,
+  "completion_tokens": 50070,
+  "usage_reported_requests": 73,
+  "context_capacity": 262144,
+  "max_tokens": 32768
+}

@@ -1,0 +1,41 @@
+{
+  "label": "swift-server",
+  "model_id": "swift-1.5-qwen3.8-27b",
+  "task": "sphinx-doc__sphinx-10323",
+  "task_index": 4,
+  "passed": true,
+  "strict_passed": true,
+  "agent_finished": true,
+  "timed_out": false,
+  "agent_seconds": 1101.5,
+  "grade": {
+    "passed": true,
+    "tests": 21,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "returncode": 0
+  },
+  "finish_reason": {
+    "kind": "completed"
+  },
+  "tool_calls": 42,
+  "tool_results": 42,
+  "tool_errors": 1,
+  "duplicate_calls": 0,
+  "tools_by_name": {
+    "bash": 29,
+    "grep": 4,
+    "read": 4,
+    "edit": 4,
+    "job_output": 1
+  },
+  "model_requests": 42,
+  "model_errors": 0,
+  "model_seconds": 939.6,
+  "prompt_tokens": 1665241,
+  "completion_tokens": 19944,
+  "usage_reported_requests": 42,
+  "context_capacity": 262144,
+  "max_tokens": 32768
+}

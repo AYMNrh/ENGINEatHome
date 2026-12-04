@@ -1,0 +1,40 @@
+{
+  "label": "inkling-max-server",
+  "model_id": "inkling-2-mini-maximum",
+  "task": "sphinx-doc__sphinx-10449",
+  "task_index": 5,
+  "passed": true,
+  "strict_passed": true,
+  "agent_finished": true,
+  "timed_out": false,
+  "agent_seconds": 1170.8,
+  "grade": {
+    "passed": true,
+    "tests": 21,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "returncode": 0
+  },
+  "finish_reason": {
+    "kind": "completed"
+  },
+  "tool_calls": 55,
+  "tool_results": 55,
+  "tool_errors": 0,
+  "duplicate_calls": 0,
+  "tools_by_name": {
+    "bash": 48,
+    "grep": 4,
+    "read": 2,
+    "edit": 1
+  },
+  "model_requests": 54,
+  "model_errors": 0,
+  "model_seconds": 710.2,
+  "prompt_tokens": 3332914,
+  "completion_tokens": 23168,
+  "usage_reported_requests": 54,
+  "context_capacity": 262144,
+  "max_tokens": 32768
+}

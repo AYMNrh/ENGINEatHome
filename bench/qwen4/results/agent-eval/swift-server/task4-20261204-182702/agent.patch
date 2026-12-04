@@ -1,0 +1,46 @@
+diff --git a/CHANGES b/CHANGES
+index 7037723..daf822d 100644
+--- a/CHANGES
++++ b/CHANGES
+@@ -72,6 +72,9 @@ Bugs fixed
+   bulding texinfo document
+ * #10000: LaTeX: glossary terms with common definition are rendered with
+   too much vertical whitespace
++* #9861: literalinclude: :prepend: and :append: options now keep leading
++  whitespace; :dedent: is applied to the included lines before
++  :prepend: and :append: are added
+ 
+ Testing
+ --------
+diff --git a/doc/usage/restructuredtext/directives.rst b/doc/usage/restructuredtext/directives.rst
+index d1877bc..7fcdd44 100644
+--- a/doc/usage/restructuredtext/directives.rst
++++ b/doc/usage/restructuredtext/directives.rst
+@@ -769,6 +769,11 @@ __ https://pygments.org/docs/lexers
+    .. versionchanged:: 3.5
+       Support automatic dedent.
+ 
++   .. versionchanged:: 5.0
++      The ``dedent`` option is applied to the included lines before the
++      lines given by the ``prepend`` and ``append`` options are added, so
++      those lines are not dedented.
++
+ .. _glossary-directive:
+ 
+ Glossary
+diff --git a/sphinx/directives/code.py b/sphinx/directives/code.py
+index dc44ed3..9437fe9 100644
+--- a/sphinx/directives/code.py
++++ b/sphinx/directives/code.py
+@@ -224,9 +224,9 @@ class LiteralIncludeReader:
+                        self.start_filter,
+                        self.end_filter,
+                        self.lines_filter,
++                       self.dedent_filter,
+                        self.prepend_filter,
+-                       self.append_filter,
+-                       self.dedent_filter]
++                       self.append_filter]
+             lines = self.read_file(self.filename, location=location)
+             for func in filters:
+                 lines = func(lines, location=location)
