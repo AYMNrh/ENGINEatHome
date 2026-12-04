@@ -321,3 +321,26 @@ def inkling_obliterated_profile(executable, model, model_stat, sha256, port, tem
         notes=measured.get('notes', ''),
         description=('Official OBLITERATUS Inkling-2-Mini (refusal-removed), IQ4_NL, 262,144 context, Q4_0 KV, microbatch 1024, 175 W. '
                      'Reasoning effort levels work (the model card says thinking is disabled; measured otherwise).'))
+
+# Qwen4-35B-A3B (Strata engine): the chat template's own levels (README "Thinking Control": xhigh, high (default),
+# low, off; enable_thinking=False == off). `none` is an alias of off so the gateway's switch probe (effort none) works.
+QWEN4_REASONING = dict(parameter='reasoning_effort', levels=['off', 'low', 'high', 'xhigh'], default='high',
+                       aliases={'none': 'off', 'max': 'xhigh'}, numeric=None, none_disables_thinking=False, request_override=True,
+                       note='Template levels off, low, high (default), xhigh. none is an alias of off and max of xhigh.')
+# Qwen's recommended thinking-mode sampling (model card); a client's own values win (gateway uses setdefault).
+QWEN4_SAMPLING = dict(temperature=1.0, top_p=0.95, top_k=20, min_p=0.0, presence_penalty=0.0)
+
+
+def qwen4_strata_profile(key, wrapper, strata_config, model, model_stat, sha256, context, kv, measured, display_name, model_id):
+    """A Strata-served Qwen4 profile: argv is the wrapper plus its Strata run config (which pins engine, model files and flags).
+    measured: loaded_mib, peak_mib, process_floor_mib, qualification, qualification_status, notes, description, load_timeout."""
+    return dict(
+        display_name=display_name, model_id=model_id, family='qwen4', executable=str(wrapper), model=str(model), model_stat=model_stat,
+        checkpoint_sha256=sha256, quantization='UD-IQ4_XS', kv=kv, context=context, microbatch=4096,
+        argv=[str(wrapper), str(strata_config)], strata_config=str(strata_config), sampling=dict(QWEN4_SAMPLING), request_defaults={},
+        reasoning=copy.deepcopy(QWEN4_REASONING), prefix_cache=True, load_timeout=measured.get('load_timeout', 420),
+        runtime='Strata engine saatvik-viniak/Strata@ac85058 (PR #7774, q4_lite, sm_75, CUDA 12.4, gcc-13), tools phosphorhouse/Strata@141ab27',
+        vram_loaded_mib=measured['loaded_mib'], minimum_load_free_bytes=(measured['peak_mib'] + 256) * 2 ** 20,
+        minimum_process_device_bytes=int(measured['process_floor_mib']) * 2 ** 20,
+        qualification=measured['qualification'], qualification_status=measured.get('qualification_status', 'experimental'),
+        notes=measured.get('notes', ''), description=measured['description'])

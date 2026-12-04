@@ -1,0 +1,12 @@
+{
+ "qwen4-256k": {"loaded_mib": 21286, "peak_mib": 21290, "process_floor_mib": 18000, "load_timeout": 420,
+  "qualification_status": "experimental",
+  "description": "Qwen4-35B-A3B UD-IQ4_XS on Strata: all 10,240 experts in VRAM, IQ4_NL engram locked in RAM, int8 KV streamed from pinned RAM, compact MTP depth 2, 262,144 context, 175 W.",
+  "qualification": "Measured 2026-12-04 (q4bench, thinking off, needles strict): decode 117 / 117 / 105 / 104 tok/s and prefill 1,365 / 1,636 / 1,607 / 1,507 tok/s at 4.3K / 29.5K / 106K / 213K actual tokens; OpenCode-style agent replay median 141-154 tok/s, all tool calls valid. Sandbox (service protections) load 94 s. Agentic task correctness not yet evaluated.",
+  "notes": "Engine: Strata PR #7774 (saatvik-viniak/Strata@ac85058). Unload: SIGTERM stops server.py and the engine child, VRAM free in 4-5 s. Needs LimitMEMLOCK=infinity (the service has it)."},
+ "qwen4-1m": {"loaded_mib": 21426, "peak_mib": 21430, "process_floor_mib": 18000, "load_timeout": 420,
+  "qualification_status": "experimental",
+  "description": "Qwen4-35B-A3B UD-IQ4_XS on Strata for 512K-1M prompts: q4_0 KV (5.6 GiB pinned RAM for 1M), IQ4_NL engram locked, compact MTP depth 2, 1,048,576 context, 175 W.",
+  "qualification": "Measured 2026-12-04: 479,610 actual tokens prefill 1,055 tok/s (TTFT 7.6 min), decode 95.3 tok/s; 983,021 tokens prefill 941 tok/s (TTFT 17.4 min), decode 79.4 tok/s; needles found at both; system RAM peak 24.3 of 30 GiB.",
+  "notes": "Use only for very long prompts: shorter work is faster on the 256K profile (int8 KV, larger expert cache)."}
+}

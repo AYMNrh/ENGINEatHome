@@ -197,6 +197,37 @@ def install_inkling_obliterated_model():
     return dict(bytes=stat.st_size, mtime_ns=stat.st_mtime_ns)
 
 
+# Qwen4-35B-A3B on the pinned Strata runtime (2026-12-04 research: docs/qwen4-35b-a3b-research-20261204.md).
+# Model files are hard links of the converted UD-IQ4_XS trunk (byte-exact split of Unsloth's shard 1) and Unsloth's IQ4_NL engram shard.
+QWEN4_DIR = HOME / 'models/qwen4-35b-a3b-iq4xs'
+QWEN4_TRUNK = QWEN4_DIR / 'qwen4-35b-a3b-UD-IQ4_XS-trunk40.gguf'
+QWEN4_ENGRAM = QWEN4_DIR / 'Qwen4-35B-A3B-engram-IQ4_NL-shard2.gguf'
+QWEN4_ENGRAM_SHA256 = '419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4'   # Hugging Face LFS oid (UD-IQ3_XXS shard 2 = the IQ4_NL table)
+QWEN4_WRAPPER = Path(__file__).resolve().parent / 'strata/serve-strata.sh'
+QWEN4_STRATA_BIN = HOME / 'runtimes/strata-qwen4-ac85058/strata'
+
+
+def verify_qwen4(measured):
+    for path in (QWEN4_WRAPPER, QWEN4_STRATA_BIN):
+        if not os.access(path, os.X_OK):raise RuntimeError(f'not executable: {path}')
+    if registry.sha256_file(QWEN4_ENGRAM) != QWEN4_ENGRAM_SHA256:raise RuntimeError('Qwen4 engram checksum mismatch')
+    if gguf_metadata_string(QWEN4_TRUNK, 'general.architecture') != 'qwen4exp':raise RuntimeError('unexpected Qwen4 trunk architecture')
+    trunk_sha = registry.sha256_file(QWEN4_TRUNK)
+    if measured.get('trunk_sha256') and trunk_sha != measured['trunk_sha256']:raise RuntimeError('Qwen4 trunk checksum differs from the qualified file')
+    stat = QWEN4_TRUNK.stat()
+    return dict(bytes=stat.st_size, mtime_ns=stat.st_mtime_ns), trunk_sha
+
+
+def install_qwen4(profiles, measured):
+    stat, sha = verify_qwen4(measured)
+    strata_dir = QWEN4_WRAPPER.parent
+    for key, name, model_id, cfg, ctx, kv in (
+            ('qwen4-256k', 'Qwen4 35B Strata 256K', 'qwen4-35b-a3b-256k', 'strata-qwen4-256k.json', 262144, 'int8'),
+            ('qwen4-1m', 'Qwen4 35B Strata 1M', 'qwen4-35b-a3b-1m', 'strata-qwen4-1m.json', 1048576, 'q4_0')):
+        m = measured[key]
+        profiles[key] = registry.qwen4_strata_profile(key, QWEN4_WRAPPER, strata_dir / cfg, QWEN4_TRUNK, stat, sha, ctx, kv, m, name, model_id)
+
+
 def install_runtime():
     RUNTIME.mkdir(parents=True, exist_ok=True)
     manifest = {}
@@ -234,7 +265,7 @@ def install_model():
     return dict(bytes=stat.st_size, mtime_ns=stat.st_mtime_ns)
 
 
-def merge(config_path, dry_run=False, obliterated=None, swift_cache_ram=None, gsq=None, inkling_obl=None):
+def merge(config_path, dry_run=False, obliterated=None, swift_cache_ram=None, gsq=None, inkling_obl=None, qwen4=None):
     """obliterated: None, or dict(kv='f16'|'q8_0', measured={...}) from the qualification run; swift_cache_ram: None (unchanged) or MiB."""
     config_path = Path(config_path)
     config = json.loads(config_path.read_text())
@@ -270,6 +301,10 @@ def merge(config_path, dry_run=False, obliterated=None, swift_cache_ram=None, gs
         ostat = install_inkling_obliterated_model() if not dry_run else dict(bytes=INK_OBL_BYTES, mtime_ns=0)
         profiles['inkling-obliterated'] = registry.inkling_obliterated_profile(GSQ_RUNTIME / 'llama-server', INK_OBL_MODEL, ostat, INK_OBL_SHA256,
                                                                                config['backend_port'], INK_TEMPLATE_FILE, tsha, inkling_obl)
+    if qwen4:
+        if dry_run:
+            for key in ('qwen4-256k', 'qwen4-1m'):profiles.pop(key, None)
+        else:install_qwen4(profiles, qwen4)
     registry.normalize(config)   # validates before anything is written
     if dry_run:
         print(json.dumps({k: dict(model_id=p['model_id'], context=p['context'], kv=p['kv'], microbatch=p['microbatch']) for k, p in profiles.items()}, indent=1))
@@ -291,10 +326,12 @@ if __name__ == '__main__':
     parser.add_argument('--swift-cache-ram', type=int, help='set --cache-ram (MiB) on Swift only after the client-isolation qualification passed')
     parser.add_argument('--gsq-measured', help='add/refresh the Inkling GSQ 256K profile; JSON: loaded_mib, peak_mib, process_floor_mib, qualification, qualification_status, notes')
     parser.add_argument('--inkling-obliterated-measured', help='add/refresh the Inkling OBLITERATED 256K profile; JSON like --gsq-measured')
+    parser.add_argument('--qwen4-strata-measured', help='add/refresh the Strata Qwen4 profiles (256K int8, 1M q4); JSON {qwen4-256k: {...}, qwen4-1m: {...}}')
     args = parser.parse_args()
     obl = None
     if args.obliterated_kv:
         if not args.obliterated_measured:parser.error('--obliterated-kv needs --obliterated-measured')
         obl = dict(kv=args.obliterated_kv, measured=json.loads(Path(args.obliterated_measured).read_text()), cache_ram=args.obliterated_cache_ram)
     merge(args.config, args.dry_run, obl, args.swift_cache_ram, json.loads(Path(args.gsq_measured).read_text()) if args.gsq_measured else None,
-          json.loads(Path(args.inkling_obliterated_measured).read_text()) if args.inkling_obliterated_measured else None)
+          json.loads(Path(args.inkling_obliterated_measured).read_text()) if args.inkling_obliterated_measured else None,
+          json.loads(Path(args.qwen4_strata_measured).read_text()) if args.qwen4_strata_measured else None)
