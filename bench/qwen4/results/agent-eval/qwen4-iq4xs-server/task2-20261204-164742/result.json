@@ -1,0 +1,39 @@
+{
+  "label": "qwen4-iq4xs-server",
+  "model_id": "qwen4-35b-a3b-256k",
+  "task": "pytest-dev__pytest-10081",
+  "task_index": 2,
+  "passed": true,
+  "strict_passed": true,
+  "agent_finished": true,
+  "timed_out": false,
+  "agent_seconds": 344.4,
+  "grade": {
+    "passed": true,
+    "tests": 21,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "returncode": 0
+  },
+  "finish_reason": {
+    "kind": "completed"
+  },
+  "tool_calls": 49,
+  "tool_results": 49,
+  "tool_errors": 0,
+  "duplicate_calls": 0,
+  "tools_by_name": {
+    "bash": 45,
+    "read": 2,
+    "edit": 2
+  },
+  "model_requests": 40,
+  "model_errors": 0,
+  "model_seconds": 239.6,
+  "prompt_tokens": 1175925,
+  "completion_tokens": 21560,
+  "usage_reported_requests": 40,
+  "context_capacity": 262144,
+  "max_tokens": 32768
+}

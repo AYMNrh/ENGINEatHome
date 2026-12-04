@@ -1,0 +1,41 @@
+{
+  "label": "qwen4-q4kxl-desktop",
+  "model_id": "qwen4-35b-a3b",
+  "task": "pytest-dev__pytest-10081",
+  "task_index": 2,
+  "passed": true,
+  "strict_passed": true,
+  "agent_finished": true,
+  "timed_out": false,
+  "agent_seconds": 299.0,
+  "grade": {
+    "passed": true,
+    "tests": 21,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "returncode": 0
+  },
+  "finish_reason": {
+    "kind": "completed"
+  },
+  "tool_calls": 53,
+  "tool_results": 53,
+  "tool_errors": 0,
+  "duplicate_calls": 0,
+  "tools_by_name": {
+    "bash": 45,
+    "grep": 1,
+    "read": 1,
+    "edit": 5,
+    "write": 1
+  },
+  "model_requests": 47,
+  "model_errors": 0,
+  "model_seconds": 225.6,
+  "prompt_tokens": 2069340,
+  "completion_tokens": 34917,
+  "usage_reported_requests": 47,
+  "context_capacity": 262144,
+  "max_tokens": 32768
+}

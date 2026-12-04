@@ -1,5 +1,7 @@
 # Multi-model inference control center
 
+**Update 2026-12-04:** Swift was removed from the server at the user's request (re-download link in [removed-models-20261115.md](removed-models-20261115.md)). The default profile is now `qwen4-256k` (model id `qwen4-35b-a3b-256k`, Qwen4-35B-A3B UD-IQ4_XS on Strata, 262,144 context); `qwen4-1m` serves 1,048,576. Inkling Balanced / Maximum and the OBLITERATED profiles are unchanged. The GPU is held at 175 W permanently by `gpu-power-limit.service` (persistence mode + `-pl 175` at boot) as well as the gateway's `ExecStartPre`. Configurations and evidence: [qwen4-35b-a3b-research-20261204.md](qwen4-35b-a3b-research-20261204.md). Swift-specific details below are historical.
+
 Deployed 2026-11-22. One RTX 2080 Ti (22 GB, 175 W) serves **one model at a time** through the existing private gateway; Swift stays the default, and Inkling 2 Mini is available in two validated configurations. **Update 2026-11-23:** a fourth profile, Qwen3.8-27B-OBLITERATED (`qwen3.8-27b-obliterated`, 65,536 context, native MTP), was added and Swift's RAM prompt cache was enabled; see [obliterated-profile-and-ram-cache.md](obliterated-profile-and-ram-cache.md). The table below describes the three profiles as deployed on 2026-11-22, except that Swift now runs `--cache-ram 8192 --no-cache-idle-slots` instead of `--cache-ram 0`. Models are selected, applied and tuned from the Home Assistant dashboard ([serving-dashboard.md](serving-dashboard.md)). No CUDA kernel, benchmark configuration or Swift inference setting changed.
 
 ## Profiles (verified against the homelab, not assumed)
@@ -30,7 +32,7 @@ Apply sequence (`POST /admin/profile/apply`, all under the existing lifecycle lo
 2. Static preflight of the target (model file, executable) and its failed-load cooldown (`503 load_cooldown`) before anything is unloaded, so a doomed switch never costs the running model.
 3. Stop the owned process, wait until the GPU really has the room the target needs.
 4. Load with the per-profile guards, then send a **real tiny inference request** to the new runtime. Success is reported only after that answer.
-5. On any failure: clean up, wait for the GPU to release memory, then restore the previous profile, then the configured default (Swift); the outcome (`last_switch`: ok, error, restored) is exposed and shown in the dashboard. A cancelled switch (shutdown) stops what it owns and starts nothing new.
+5. On any failure: clean up, wait for the GPU to release memory, then restore the previous profile, then the configured default (Swift then; `qwen4-256k` since 2026-12-04); the outcome (`last_switch`: ok, error, restored) is exposed and shown in the dashboard. A cancelled switch (shutdown) stops what it owns and starts nothing new.
 
 Measured on the homelab (warm page cache; cold-disk loads were not measured): Swift 3.4-3.9 s, Balanced 4.2-4.3 s, Maximum 4.3 s, apply from the dashboard 4.8 s end to end (phases `unloading, loading, verifying_inference` observed in `/admin/status`). One `llama-server` process and 19,614-20,558 MiB VRAM after every switch.
 

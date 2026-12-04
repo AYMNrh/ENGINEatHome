@@ -1,0 +1,8 @@
+| model                          |       size |     params | backend    | ngl |  fa | ot                    |         lm | lazy_mode  |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | --: | --------------------- | ---------: | ---------- | --------------: | -------------------: |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | CUDA       |  99 |   1 | per_layer_token_embd=CPU;blk\.(1[6-9]|[23][0-9])\.ffn_.*_exps=CPU |       none | off        |          pp4096 |      2710.53 ± 34.84 |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | CUDA       |  99 |   1 | per_layer_token_embd=CPU;blk\.(1[6-9]|[23][0-9])\.ffn_.*_exps=CPU |       none | off        |           tg128 |         62.08 ± 0.92 |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | CUDA       |  99 |   1 | per_layer_token_embd=CPU;blk\.(1[6-9]|[23][0-9])\.ffn_.*_exps=CPU |       none | off        | pp4096 @ d32768 |       2700.01 ± 8.50 |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | CUDA       |  99 |   1 | per_layer_token_embd=CPU;blk\.(1[6-9]|[23][0-9])\.ffn_.*_exps=CPU |       none | off        |  tg128 @ d32768 |         59.69 ± 0.27 |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | CUDA       |  99 |   1 | per_layer_token_embd=CPU;blk\.(1[6-9]|[23][0-9])\.ffn_.*_exps=CPU |       none | off        | pp4096 @ d65536 |       2623.84 ± 7.70 |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | CUDA       |  99 |   1 | per_layer_token_embd=CPU;blk\.(1[6-9]|[23][0-9])\.ffn_.*_exps=CPU |       none | off        |  tg128 @ d65536 |         58.11 ± 0.85 |

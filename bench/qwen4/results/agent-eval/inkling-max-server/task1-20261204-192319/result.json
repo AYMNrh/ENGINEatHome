@@ -1,0 +1,38 @@
+{
+  "label": "inkling-max-server",
+  "model_id": "inkling-2-mini-maximum",
+  "task": "psf__requests-5414",
+  "task_index": 1,
+  "passed": true,
+  "strict_passed": true,
+  "agent_finished": true,
+  "timed_out": false,
+  "agent_seconds": 901.2,
+  "grade": {
+    "passed": true,
+    "tests": 21,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "returncode": 0
+  },
+  "finish_reason": {
+    "kind": "completed"
+  },
+  "tool_calls": 74,
+  "tool_results": 74,
+  "tool_errors": 0,
+  "duplicate_calls": 0,
+  "tools_by_name": {
+    "bash": 70,
+    "read": 4
+  },
+  "model_requests": 76,
+  "model_errors": 0,
+  "model_seconds": 871.4,
+  "prompt_tokens": 2749137,
+  "completion_tokens": 35623,
+  "usage_reported_requests": 76,
+  "context_capacity": 262144,
+  "max_tokens": 32768
+}

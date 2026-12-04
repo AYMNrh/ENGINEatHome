@@ -1,0 +1,47 @@
+diff --git a/src/_pytest/python.py b/src/_pytest/python.py
+index b8b365a..5f2af31 100644
+--- a/src/_pytest/python.py
++++ b/src/_pytest/python.py
+@@ -286,7 +286,7 @@ class PyobjMixin(PyobjContext):
+             parts.append(name)
+         parts.reverse()
+         s = ".".join(parts)
+-        return s.replace(".[", "[")
++        return s
+ 
+     def reportinfo(self):
+         # XXX caching?
+diff --git a/testing/test_reports.py b/testing/test_reports.py
+index 9f6c561..f81260a 100644
+--- a/testing/test_reports.py
++++ b/testing/test_reports.py
+@@ -381,3 +381,29 @@ class TestHooks:
+             _ = pytestconfig.hook.pytest_report_from_serializable(
+                 config=pytestconfig, data=data
+             )
++
++
++def test_report_location_preserves_brackets_in_test_id(testdir):
++    """
++    The location domain (and therefore the headline shown for a report) must
++    not mangle test ids which contain brackets, e.g. a parametrized id like
++    ``..[``.
++
++    Regression test for ``Node.getmodpath`` replacing ``.[`` with ``[``.
++    """
++    testdir.makepyfile(
++        """
++        import pytest
++
++        @pytest.mark.parametrize("a", ["..["])
++        def test_boo(a):
++            assert 0
++        """
++    )
++    reprec = testdir.inline_run()
++    reports = reprec.getreports("pytest_runtest_logreport")
++    assert len(reports) == 3
++    rep = reports[1]  # the "call" phase report
++    assert rep.nodeid.endswith("::test_boo[..[]")
++    assert rep.head_line == "test_boo[..[]"
++    assert rep.location[2] == "test_boo[..[]"

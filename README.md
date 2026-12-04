@@ -4,14 +4,16 @@
 
 Local inference benchmarking and private serving with Strata and llama.cpp. The independent transformer graph and CUDA kernels remain future work. Click a section title to expand or collapse it.
 
-**Current winner for our deployment: stock Swift 1.5 Qwen3.8-27B GSQ-RCO IQ3_S MTP.** Selected on RTX 2080 Ti 22GB with 256K context, Q4 KV, MTP3, Flash Attention, xhigh thinking and a 175 W limit. This is our serving recommendation; historical scores and failures remain unchanged. Inkling-Turing is a separately validated research engine, not the production winner.
+**Current production (since 4 December 2026): Qwen4-35B-A3B on Strata.** Server: UD-IQ4_XS, gateway profile `qwen4-256k` (default; `qwen4-1m` for very long prompts), RTX 2080 Ti 22GB at a permanent 175 W. Desktop: UD-Q4_K_XL on native Windows Strata (RTX 5070 Ti 16GB). 6/6 strict passes on the frozen SWE-bench agent set in 58 min on the server. Swift 1.5 was removed from the server on 4 December 2026 at the user's request ([re-download link](docs/removed-models-20261115.md)); its results below are historical. Inkling profiles remain available. Further research is on hold.
 
 ## Results at a glance
 
 | Model / experiment | Headline measurement | Role | Report |
 |---|---|---|---|
-| **Swift 1.5 Qwen3.8-27B IQ3_S MTP3** (2080 Ti) | 260,096 actual input in a 262,144 window, 19.31 tok/s decode, 4-task coding set 3/4 (4/4 on RTX 5070 Ti) | **Production** | [report](docs/swift-2080ti-20261119.md) |
-| **Qwen3.8-27B-OBLITERATED Q4_K_M, MTP3** (2080 Ti, 64K) | 37.8 tok/s decode and 408.5 tok/s prefill at 63,591 tokens, MTP acceptance 90%, cached follow-up 0.51 s vs 158 s cold, 0/400 cross-client leaks | Selectable profile (Swift stays default) | [report](docs/obliterated-profile-and-ram-cache.md) |
+| **Qwen4-35B-A3B UD-IQ4_XS, Strata** (2080 Ti, 256K/1M) | decode 113-117 / 101-107 tok/s at 4K / 30K (production MTP depth 2; 105 / 104 at 106K / 213K and 79 at 983K measured at depth 1); agent replay 141-148 tok/s; SWE-bench agent set 6/6 strict in 58 min | **Production (default `qwen4-256k`)** | [report](docs/qwen4-35b-a3b-research-20261204.md) |
+| **Qwen4-35B-A3B UD-Q4_K_XL, native Windows Strata** (5070 Ti) | decode 159 / 155 / 144 tok/s at 4K / 29K / 106K, 97 tok/s at 811K; SWE-bench agent set 5/6 strict in 38 min | **Desktop production** | [report](docs/qwen4-35b-a3b-research-20261204.md) |
+| Swift 1.5 Qwen3.8-27B IQ3_S MTP3 (2080 Ti) | 260,096 actual input in a 262,144 window, 19.31 tok/s decode, 4-task coding set 3/4 (4/4 on RTX 5070 Ti); SWE-bench agent set 6/6 in 99 min | Former production (removed 2026-12-04) | [report](docs/swift-2080ti-20261119.md) |
+| **Qwen3.8-27B-OBLITERATED Q4_K_M, MTP3** (2080 Ti, 64K) | 37.8 tok/s decode and 408.5 tok/s prefill at 63,591 tokens, MTP acceptance 90%, cached follow-up 0.51 s vs 158 s cold, 0/400 cross-client leaks | Selectable profile | [report](docs/obliterated-profile-and-ram-cache.md) |
 | **Inkling-Turing** (Inkling 2 Mini IQ3_XXS, 2080 Ti) | 242,134 actual input in a 262,144 window, cold prefill 556 s, 26.8 tok/s decode, 7/7 hidden tests, 3/3 follow-up checks | Research engine | [report](docs/inkling-turing-20261122.md) |
 | SenseNova-Loop-9B Q4_K_M | 256K retrieval 6/6, multi-hop 1/4 content, 0/4 strict JSON | Evaluated | [report](docs/sensenova-loop-9b.md) |
 | Qwen3.8-Flash-Next IQ3_S, Strata 0.1.60 | 128K: 4K prefill chunks give 2.33x the cold prefill throughput of 1K chunks | Evaluated | [report](docs/strata-iq3s-128k-prefill-20261117.md) |
@@ -24,7 +26,24 @@ Local inference benchmarking and private serving with Strata and llama.cpp. The 
 Numbers come from different hardware, runtimes and harnesses; compare them only through the linked reports. Details, cards and raw results are in the collapsible sections below.
 
 <details open>
-<summary><b>Swift 1.5 Qwen3.8-27B: selected production backend</b> · 19.31 tok/s at 256K · 3/4 coding on RTX 2080 Ti</summary>
+<summary><b>Qwen4-35B-A3B on Strata: production on both machines</b> · 6/6 SWE-bench agent tasks · 117 tok/s at 4K · 983K actual input</summary>
+
+Strata (PR #7774, `saatvik-viniak/Strata@ac85058`) does true sparse QSA attention, so decode stays nearly flat with depth. Server: UD-IQ4_XS with all 10,240 experts in VRAM, IQ4_NL engram locked in RAM, compact MTP depth 2, gateway profiles `qwen4-256k` (default) and `qwen4-1m`, 175 W. Desktop: UD-Q4_K_XL on native Windows Strata (91 s to ready, 3.6x faster than WSL2).
+
+[![Qwen4 server production: 117 tok/s at 4.3K, 107 at 29.4K with MTP depth 2; 104 tok/s at 213K and 79 at 983K actual tokens](docs/assets/qwen4-server-production.png)](docs/qwen4-35b-a3b-research-20261204.md)
+
+[![Agentic coding on six SWE-bench Verified tasks: Qwen4 server 6/6 in 58 min, desktop 5/6 in 38 min, Swift 6/6 in 99 min, Inkling Maximum 5/6 in 96 min](docs/assets/qwen4-agentic-coding.png)](docs/qwen4-35b-a3b-research-20261204.md)
+
+[![Qwen4 Strata versus the previous server profiles: 3.2x Swift's decode at 4K, 3.8x at 30K, TTFT 66 s vs 349 s at 106K](docs/assets/qwen4-server-vs-previous.png)](docs/qwen4-35b-a3b-research-20261204.md)
+
+[![Qwen4 desktop native Windows: 159 tok/s at 4.3K, 4,864 tok/s prefill at 106K, 811,392 actual tokens at 96.7 tok/s](docs/assets/qwen4-desktop-native.png)](docs/qwen4-35b-a3b-research-20261204.md)
+
+[Report, exact configurations and memory breakdown](docs/qwen4-35b-a3b-research-20261204.md) · [Measurements JSON](docs/results/qwen4-strata-20261204.json) · [Raw results and scripts](bench/qwen4/) · [Gateway profiles](serving/strata/)
+
+</details>
+
+<details open>
+<summary><b>Swift 1.5 Qwen3.8-27B: former production backend (removed 2026-12-04)</b> · 19.31 tok/s at 256K · 3/4 coding on RTX 2080 Ti</summary>
 
 ### RTX 2080 Ti 22GB, MTP3, Q4 KV, filled context
 
@@ -49,7 +68,7 @@ Retrieval 6/6 at every capacity (cold and cached). Source: [measurements JSON](d
 
 [Latest recommendation and evidence](docs/swift-selected-20261119.md) · [Production setup and clients](docs/production-serving.md) · [Latest measurements JSON](docs/results/swift-serving-20261119.json) · [Serving source](serving/)
 
-**Current selection: 19 November 2026.** Stock Swift 1.5 is our production winner. Its four-attempt coding set scored **4/4** on RTX 5070 Ti and **3/4** on RTX 2080 Ti. Guided Strata Coder retains the broader **18/18** six-issue result; Swift has not completed an equivalent 18-attempt matrix. The earlier Qwen3.6 Sphinx #10449 result remains a distinct hardest-task observation. Hardware, runtimes and harness details are linked beside each card.
+**Selection of 19 November 2026 (superseded on 4 December 2026 by Qwen4 on Strata; Swift removed from the server).** Stock Swift 1.5 was our production winner. Its four-attempt coding set scored **4/4** on RTX 5070 Ti and **3/4** on RTX 2080 Ti. Guided Strata Coder retains the broader **18/18** six-issue result; Swift has not completed an equivalent 18-attempt matrix. The earlier Qwen3.6 Sphinx #10449 result remains a distinct hardest-task observation. Hardware, runtimes and harness details are linked beside each card.
 
 <details>
 <summary>RTX 2080 Ti benchmark cards</summary>
@@ -79,7 +98,7 @@ Retrieval 6/6 at every capacity (cold and cached). Source: [measurements JSON](d
 
 [![Qualification: 0 of 400 contaminated responses, OpenCode task, recovery and switching](docs/assets/obliterated-qualification.png)](docs/obliterated-profile-and-ram-cache.md)
 
-Selectable in Home Assistant (select never switches, Apply is explicit); Swift remains the default and Obliterated never auto-starts. 65,536 context only, F16 KV, Q8_0 validated fallback. Swift now runs `--cache-ram 8192 --no-cache-idle-slots`. The upstream isolation bug (llama.cpp #27148) is unfixed: 0 of 400 is evidence, not proof, and the Inkling profiles are unchanged.
+Selectable in Home Assistant (select never switches, Apply is explicit); Obliterated never auto-starts (the default is `qwen4-256k` since 2026-12-04; Swift was the default when this was written). 65,536 context only, F16 KV, Q8_0 validated fallback. Swift now runs `--cache-ram 8192 --no-cache-idle-slots`. The upstream isolation bug (llama.cpp #27148) is unfixed: 0 of 400 is evidence, not proof, and the Inkling profiles are unchanged.
 
 [Report](docs/obliterated-profile-and-ram-cache.md) · [Measurements JSON](docs/results/obliterated-20261123.json) · [Research evidence](research/obliterated-q4km-2080ti/README.md)
 
@@ -88,7 +107,7 @@ Selectable in Home Assistant (select never switches, Apply is explicit); Swift r
 <details open>
 <summary><b>Inkling-Turing: long-context CUDA engineering (research engine)</b> · 242,134 actual input · 7/7 hidden tests · 3/3 checks</summary>
 
-Inkling 2 Mini (UD-IQ3_XXS) on the RTX 2080 Ti 22 GB at 175 W, Q8_0 KV, with a llama.cpp fork carrying sm_75 kernels and a GPU-side relative-position path. Validated runtime `7d3e5b1`; fallbacks `e4a7ea6` and `e0be55a`. Swift 1.5 remains the selected production backend.
+Inkling 2 Mini (UD-IQ3_XXS) on the RTX 2080 Ti 22 GB at 175 W, Q8_0 KV, with a llama.cpp fork carrying sm_75 kernels and a GPU-side relative-position path. Validated runtime `7d3e5b1`; fallbacks `e4a7ea6` and `e0be55a`. Production is Qwen4 on Strata since 2026-12-04.
 
 ### Long-context qualification (runtime 7d3e5b1, Q8_0 KV)
 

@@ -272,3 +272,75 @@ def obliterated_profile(executable, model, model_stat, sha256, port, template_fi
         qualification=measured['qualification'], qualification_status=measured.get('qualification_status', 'experimental'), notes=measured.get('notes', ''),
         description=('Qwen3.8-27B-OBLITERATED Q4_K_M (Pliny, OBLITERATUS) with its embedded MTP head: native MTP draft depth 3, acceptance threshold 0.6, '
                      '65,536 context, 175 W.'))
+
+
+def gsq_argv(executable, model, context, port, alias):
+    """The measured GSQ-RCO IQ3_S launch line (2026-11-29 hill-climb): ubatch 1024 / batch 2048, Q8_0 KV, RAM prompt cache off (the slot keeps
+    the last prompt), no drafting. Only what the gateway needs is added: loopback host/port, alias, quiet."""
+    return [str(executable), '-m', str(model), '-ngl', '99', '-fa', 'on', '-ctk', 'q8_0', '-ctv', 'q8_0', '-c', str(context),
+            '-ub', '1024', '-b', '2048', '-np', '1', '-fitt', '64', '--cache-ram', '0', '--jinja', '--no-warmup', '--host', '127.0.0.1',
+            '--port', str(port), '--alias', alias, '--no-webui', '--log-disable']
+
+
+def gsq_profile(executable, model, model_stat, sha256, port, measured, context=262144):
+    """measured: loaded_mib, peak_mib, process_floor_mib, qualification, qualification_status, notes."""
+    return dict(
+        display_name='Inkling GSQ 256K', model_id='inkling-2-mini-gsq-256k', family='inkling', executable=str(executable), model=str(model),
+        model_stat=model_stat, checkpoint_sha256=sha256, quantization='GSQ-RCO IQ3_S', kv='q8_0', context=context, microbatch=1024,
+        argv=gsq_argv(executable, model, context, port, 'inkling-2-mini-gsq-256k'), sampling={}, request_defaults={},
+        reasoning=copy.deepcopy(INKLING_REASONING), prefix_cache=True, load_timeout=420,
+        runtime='llama.cpp mainline b12843 (918fe46), CUDA, sm_75',
+        vram_loaded_mib=measured['loaded_mib'], minimum_load_free_bytes=(measured['peak_mib'] + 768) * 2 ** 20,
+        minimum_process_device_bytes=int(measured['process_floor_mib']) * 2 ** 20,
+        qualification=measured['qualification'], qualification_status=measured.get('qualification_status', 'experimental'),
+        notes=measured.get('notes', ''),
+        description=('Inkling 2 Mini GSQ-RCO IQ3_S (ISTA-DASLab, 11.4 GB), 262,144 context, Q8_0 KV, microbatch 1024, 175 W. '
+                     'Fastest cold prefill of the Inkling profiles; no speculative decoding.'))
+
+
+def inkling_obliterated_argv(executable, model, context, port, alias, template_file):
+    """Measured 2026-12-01 launch line for the official OBLITERATUS Inkling-2-Mini IQ4_NL: Q4_0 KV (Q8_0 runs out of memory at 262,144), ubatch 1024.
+    The GGUF has no embedded chat template, so the Inkling template is passed explicitly (without it generation never stops)."""
+    return [str(executable), '-m', str(model), '-ngl', '99', '-fa', 'on', '-ctk', 'q4_0', '-ctv', 'q4_0', '-c', str(context),
+            '-ub', '1024', '-b', '2048', '-np', '1', '-fitt', '64', '--cache-ram', '0', '--jinja', '--chat-template-file', str(template_file),
+            '--no-warmup', '--host', '127.0.0.1', '--port', str(port), '--alias', alias, '--no-webui', '--log-disable']
+
+
+def inkling_obliterated_profile(executable, model, model_stat, sha256, port, template_file, template_sha256, measured, context=262144):
+    """measured: loaded_mib, peak_mib, process_floor_mib, qualification, qualification_status, notes."""
+    return dict(
+        display_name='Inkling OBLITERATED 256K', model_id='inkling-2-mini-obliterated-256k', family='inkling', executable=str(executable),
+        model=str(model), model_stat=model_stat, checkpoint_sha256=sha256, quantization='IQ4_NL', kv='q4_0', context=context, microbatch=1024,
+        argv=inkling_obliterated_argv(executable, model, context, port, 'inkling-2-mini-obliterated-256k', template_file),
+        chat_template_file=str(template_file), chat_template_sha256=template_sha256, sampling={}, request_defaults={},
+        reasoning=copy.deepcopy(INKLING_REASONING), prefix_cache=True, load_timeout=420,
+        runtime='llama.cpp mainline b12843 (918fe46), CUDA, sm_75',
+        vram_loaded_mib=measured['loaded_mib'], minimum_load_free_bytes=(measured['peak_mib'] + 768) * 2 ** 20,
+        minimum_process_device_bytes=int(measured['process_floor_mib']) * 2 ** 20,
+        qualification=measured['qualification'], qualification_status=measured.get('qualification_status', 'experimental'),
+        notes=measured.get('notes', ''),
+        description=('Official OBLITERATUS Inkling-2-Mini (refusal-removed), IQ4_NL, 262,144 context, Q4_0 KV, microbatch 1024, 175 W. '
+                     'Reasoning effort levels work (the model card says thinking is disabled; measured otherwise).'))
+
+# Qwen4-35B-A3B (Strata engine): the chat template's own levels (README "Thinking Control": xhigh, high (default),
+# low, off; enable_thinking=False == off). `none` is an alias of off so the gateway's switch probe (effort none) works.
+QWEN4_REASONING = dict(parameter='reasoning_effort', levels=['off', 'low', 'high', 'xhigh'], default='high',
+                       aliases={'none': 'off', 'max': 'xhigh'}, numeric=None, none_disables_thinking=False, request_override=True,
+                       note='Template levels off, low, high (default), xhigh. none is an alias of off and max of xhigh.')
+# Qwen's recommended thinking-mode sampling (model card); a client's own values win (gateway uses setdefault).
+QWEN4_SAMPLING = dict(temperature=1.0, top_p=0.95, top_k=20, min_p=0.0, presence_penalty=0.0)
+
+
+def qwen4_strata_profile(key, wrapper, strata_config, model, model_stat, sha256, context, kv, measured, display_name, model_id):
+    """A Strata-served Qwen4 profile: argv is the wrapper plus its Strata run config (which pins engine, model files and flags).
+    measured: loaded_mib, peak_mib, process_floor_mib, qualification, qualification_status, notes, description, load_timeout."""
+    return dict(
+        display_name=display_name, model_id=model_id, family='qwen4', executable=str(wrapper), model=str(model), model_stat=model_stat,
+        checkpoint_sha256=sha256, quantization='UD-IQ4_XS', kv=kv, context=context, microbatch=4096,
+        argv=[str(wrapper), str(strata_config)], strata_config=str(strata_config), sampling=dict(QWEN4_SAMPLING), request_defaults={},
+        reasoning=copy.deepcopy(QWEN4_REASONING), prefix_cache=True, load_timeout=measured.get('load_timeout', 420),
+        runtime='Strata engine saatvik-viniak/Strata@ac85058 (PR #7774, q4_lite, sm_75, CUDA 12.4, gcc-13), tools phosphorhouse/Strata@141ab27',
+        vram_loaded_mib=measured['loaded_mib'], minimum_load_free_bytes=(measured['peak_mib'] + 256) * 2 ** 20,
+        minimum_process_device_bytes=int(measured['process_floor_mib']) * 2 ** 20,
+        qualification=measured['qualification'], qualification_status=measured.get('qualification_status', 'experimental'),
+        notes=measured.get('notes', ''), description=measured['description'])

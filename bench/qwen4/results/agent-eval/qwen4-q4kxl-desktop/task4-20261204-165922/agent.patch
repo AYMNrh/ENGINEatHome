@@ -1,0 +1,30 @@
+diff --git a/CHANGES b/CHANGES
+index 7037723..9b171ad 100644
+--- a/CHANGES
++++ b/CHANGES
+@@ -72,6 +72,9 @@ Bugs fixed
+   bulding texinfo document
+ * #10000: LaTeX: glossary terms with common definition are rendered with
+   too much vertical whitespace
++* #10001: literalinclude: The ``dedent`` option is applied to the lines of
++  the included file only.  It is no longer applied to the lines given by
++  the ``prepend`` and ``append`` options
+ 
+ Testing
+ --------
+diff --git a/sphinx/directives/code.py b/sphinx/directives/code.py
+index dc44ed3..9437fe9 100644
+--- a/sphinx/directives/code.py
++++ b/sphinx/directives/code.py
+@@ -224,9 +224,9 @@ class LiteralIncludeReader:
+                        self.start_filter,
+                        self.end_filter,
+                        self.lines_filter,
++                       self.dedent_filter,
+                        self.prepend_filter,
+-                       self.append_filter,
+-                       self.dedent_filter]
++                       self.append_filter]
+             lines = self.read_file(self.filename, location=location)
+             for func in filters:
+                 lines = func(lines, location=location)

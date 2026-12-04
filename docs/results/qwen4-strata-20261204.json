@@ -1,0 +1,78 @@
+{
+  "title": "Qwen4-35B-A3B on Strata: production configurations and evidence",
+  "date": "2026-12-04",
+  "report": "docs/qwen4-35b-a3b-research-20261204.md",
+  "raw": ["bench/qwen4/results/strata.jsonl", "bench/qwen4/results/strata-desk.jsonl", "bench/qwen4/results/strata-desk-native.jsonl",
+          "bench/qwen4/results/baselines.jsonl", "bench/qwen4/results/agent-eval/results.jsonl"],
+  "engine": {"strata": "saatvik-viniak/Strata@ac85058 (PR #7774, q4_lite)", "tools": "phosphorhouse/Strata@141ab27"},
+  "notes": [
+    "--spec N is the verify window including the anchor: MTP draft depth = N - 1. Production runs --spec 3 (depth 2) on both machines.",
+    "Server runs S6 (to 213K) and S7 (1M) used --spec 2 (depth 1); they are labelled depth 1 here.",
+    "Depth tests: thinking off, 256-token answers, two strict needles per prompt. Agent replay: OpenCode-style turns with tool calls."
+  ],
+  "server": {
+    "hardware": "RTX 2080 Ti 22 GB (modded), 175 W, 32 GB DDR4, Ryzen 5 2600",
+    "profile": "qwen4-256k (gateway default since 2026-12-04, qualified); qwen4-1m experimental",
+    "quant": "Unsloth UD-IQ4_XS, IQ4_NL engram locked in RAM, all 10,240 experts in VRAM, int8 KV streamed from pinned RAM (q4_0 for 1M)",
+    "vram_gb": 21.3,
+    "ram_gib": {"steady": "21-23", "1m_peak": 24.3},
+    "mtp_depth": [
+      {"run": "S8b-depth0", "spec": 2, "depth": 0, "decode_4k": 89.6, "decode_29k": 87.8, "agent_median": 88.7},
+      {"run": "S8b-depth1", "spec": 2, "depth": 1, "decode_4k": 120.8, "decode_29k": 114.7, "agent_median": 130.8},
+      {"run": "S8b-depth2", "spec": 3, "depth": 2, "decode_4k": 112.9, "decode_29k": 100.8, "agent_median": 148.5},
+      {"run": "S8b-depth4", "spec": 5, "depth": 4, "decode_4k": 79.5, "decode_29k": 76.4, "agent_median": 134.1},
+      {"run": "S10-fixed-spec3", "spec": 3, "depth": 2, "decode_4k": 117.1, "decode_29k": 106.6, "agent_median": 141.1}
+    ],
+    "depth_1_long_context": [
+      {"run": "S6", "kv": "int8", "actual_tokens": 4281, "prefill_tps": 1365, "ttft_s": 3.1, "decode_tps": 117.2},
+      {"run": "S6", "kv": "int8", "actual_tokens": 29534, "prefill_tps": 1636, "ttft_s": 18.0, "decode_tps": 116.9},
+      {"run": "S6", "kv": "int8", "actual_tokens": 106260, "prefill_tps": 1607, "ttft_s": 66.1, "decode_tps": 104.9},
+      {"run": "S6", "kv": "int8", "actual_tokens": 213097, "prefill_tps": 1507, "ttft_s": 141.4, "decode_tps": 104.1},
+      {"run": "S7", "kv": "q4_0", "actual_tokens": 479610, "prefill_tps": 1055, "ttft_s": 455, "decode_tps": 95.3},
+      {"run": "S7", "kv": "q4_0", "actual_tokens": 983021, "prefill_tps": 941, "ttft_s": 1045, "decode_tps": 79.4}
+    ],
+    "needles": "2/2 strict at every depth",
+    "gateway": {"apply_256k_s": 79, "apply_1m_s": 103, "wrong_model": "409", "sigterm": "engine child stopped, VRAM free in 4-5 s"}
+  },
+  "desktop": {
+    "hardware": "RTX 5070 Ti 16 GB (1.9 GB used by Windows), 64 GB DDR5, Ryzen 7 7800X3D",
+    "runtime": "native Windows (MSVC 2022 + CUDA 13.3, sm_120); WSL2 build kept",
+    "quant": "Unsloth UD-Q4_K_XL, IQ4_NL engram, learned expert profile, MTP depth 2 (--spec 3)",
+    "vram_gb": 15.0, "expert_cache_slots": 3878, "host_working_set_gb": 36.5,
+    "native_vs_wsl": {
+      "ready_s": {"native": 91, "wsl": 330},
+      "prefill_tps": {"tokens": [4251, 29353, 105825], "native": [3986, 4931, 4864], "wsl": [2734, 3929, 3919]},
+      "decode_tps": {"tokens": [4251, 29353, 105825], "native": [159.0, 154.5, 144.0], "wsl": [147.4, 150.4, 128.8]},
+      "agent_median": {"native": 185.1, "wsl": 185.2}
+    },
+    "long_context_q4kv_mmap_engram": [
+      {"actual_tokens": 105834, "prefill_tps": 3642, "ttft_s": 29.1, "decode_tps": 130.0, "needles": "ok", "rss_gib": 31.3},
+      {"actual_tokens": 415173, "prefill_tps": 2691, "ttft_s": 154.3, "decode_tps": 113.8, "needles": "ok", "rss_gib": 33.7},
+      {"actual_tokens": 811392, "prefill_tps": 2098, "ttft_s": 386.8, "decode_tps": 96.7, "needles": "ok", "rss_gib": 35.5}
+    ],
+    "memory_ceiling": "Q6_K_XL does not fit under the normal desktop load (Windows commit incl. WDDM VRAM); a true ~1.0M prompt stopped at 2.8 GB available. UD-Q4_K_XL is the practical maximum."
+  },
+  "agentic_coding": {
+    "set": "6 frozen SWE-bench Verified tasks (requests-1142, requests-5414, pytest-10081, pytest-6202, sphinx-10323, sphinx-10449)",
+    "harness": "DSH agent in Docker through the real endpoint, graded by the tasks' own unit tests; strict = tests pass and the agent finished by itself within 40 min; one run per task",
+    "models": [
+      {"label": "Qwen4 UD-IQ4_XS, server (Strata)", "strict": 6, "passed": 6, "minutes": 58.1, "tool_calls": 338, "tool_errors": 0, "requests": 338, "completion_tokens": 223662},
+      {"label": "Qwen4 UD-Q4_K_XL, desktop (Strata native)", "strict": 5, "passed": 5, "minutes": 38.2, "tool_calls": 336, "tool_errors": 0, "requests": 306, "completion_tokens": 216532},
+      {"label": "Swift 1.5 27B IQ3_S, server (removed 2026-12-04)", "strict": 6, "passed": 6, "minutes": 99.2, "tool_calls": 245, "tool_errors": 1, "requests": 236, "completion_tokens": 130425},
+      {"label": "Inkling 2 Mini Maximum, server", "strict": 5, "passed": 6, "minutes": 96.4, "tool_calls": 344, "tool_errors": 0, "requests": 352, "completion_tokens": 161986}
+    ],
+    "failures": [
+      "Qwen4 desktop, sphinx-10449: wrong fix and an edited test (test tampering, against the prompt).",
+      "Inkling Maximum, sphinx-10323: passing patch, but hit the 40-minute limit (not strict)."
+    ]
+  },
+  "server_baselines_same_harness": {
+    "note": "Same q4bench harness, server, 175 W, thinking off; Strata row is production depth 2 at 4K/30K and depth 1 at 106K.",
+    "rows": [
+      {"label": "Swift 1.5 (MTP3, q4 KV)", "decode": {"4k": 36.7, "30k": 27.8, "106k": 21.6}, "ttft_106k_s": 349, "agent_median": 54.9},
+      {"label": "Inkling OBLITERATED 256K", "decode": {"4k": 52.5, "30k": 47.0, "118k": 34.1}, "ttft_118k_s": 221, "agent_median": 61.4},
+      {"label": "Qwen4 Strata (production)", "decode": {"4k": 117.1, "30k": 106.6, "106k_depth1": 104.9}, "ttft_106k_s": 66, "agent_median": 141.1}
+    ],
+    "llamacpp_qwen4": {"note": "llama-bench tg, UD-IQ3_XXS, f16 KV, engram RAM-resident, no MTP; different harness", "d0": 75.9, "d32k": 71.9}
+  }
+}

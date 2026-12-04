@@ -1,0 +1,87 @@
+diff --git a/sphinx/directives/code.py b/sphinx/directives/code.py
+index dc44ed3..bf873c1 100644
+--- a/sphinx/directives/code.py
++++ b/sphinx/directives/code.py
+@@ -1,7 +1,8 @@
++import re
+ import sys
+ import textwrap
+ from difflib import unified_diff
+-from typing import TYPE_CHECKING, Any, Dict, List, Tuple
++from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple
+ 
+ from docutils import nodes
+ from docutils.nodes import Element, Node
+@@ -169,6 +170,44 @@ class CodeBlock(SphinxDirective):
+         return [literal]
+ 
+ 
++_OPTION_MARKER_RE = re.compile(r':[^:\s][^:]*:( +|$)')
++
++
++def get_raw_option_value(block_text: str, option: str) -> Optional[str]:
++    """Return the raw value of *option* as written in the directive block.
++
++    The whitespace after the option marker is stripped by docutils when
++    parsing extension options, so this re-extracts the value from the raw
++    directive text to preserve leading whitespace.  Returns ``None`` when
++    the option is absent from (or empty in) the block, in which case the
++    value parsed by docutils is used.
++    """
++    pattern = re.compile(r'^[ \t]*:' + re.escape(option) + r':(.*)$', re.IGNORECASE)
++    lines = block_text.splitlines()
++    for i, line in enumerate(lines):
++        match = pattern.match(line)
++        if not match:
++            continue
++        tail = match.group(1)
++        value_lines = []
++        if tail.strip():
++            # value on the same line; keep everything after the separator
++            value_lines.append(tail[1:] if tail.startswith((' ', '\t')) else tail)
++        # value on the following line(s); keep them verbatim
++        for line2 in lines[i + 1:]:
++            stripped = line2.strip()
++            if not stripped:
++                break
++            if _OPTION_MARKER_RE.match(stripped):
++                # next option marker; not part of the value
++                break
++            value_lines.append(line2)
++        if not value_lines:
++            return None
++        return '\n'.join(value_lines)
++    return None
++
++
+ class LiteralIncludeReader:
+     INVALID_OPTIONS_PAIR = [
+         ('lineno-match', 'lineno-start'),
+@@ -224,9 +263,9 @@ class LiteralIncludeReader:
+                        self.start_filter,
+                        self.end_filter,
+                        self.lines_filter,
++                       self.dedent_filter,
+                        self.prepend_filter,
+-                       self.append_filter,
+-                       self.dedent_filter]
++                       self.append_filter]
+             lines = self.read_file(self.filename, location=location)
+             for func in filters:
+                 lines = func(lines, location=location)
+@@ -411,6 +450,15 @@ class LiteralInclude(SphinxDirective):
+             rel_filename, filename = self.env.relfn2path(self.arguments[0])
+             self.env.note_dependency(rel_filename)
+ 
++            # docutils strips leading whitespace from extension option values;
++            # restore it from the raw directive text (prepend/append only)
++            raw_prepend = get_raw_option_value(self.block_text, 'prepend')
++            if raw_prepend is not None:
++                self.options['prepend'] = raw_prepend
++            raw_append = get_raw_option_value(self.block_text, 'append')
++            if raw_append is not None:
++                self.options['append'] = raw_append
++
+             reader = LiteralIncludeReader(filename, self.options, self.config)
+             text, lines = reader.read(location=location)
+ 
