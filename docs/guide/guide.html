@@ -102,7 +102,8 @@ ul, ol { margin: 0 0 3.4mm 5mm; padding-left: 4mm; } li { margin-bottom: 1.2mm; 
 <h2>The headline results, in plain words</h2>
 <table>
 <tr><th>Model (role)</th><th>What it can do on the one 2080 Ti</th></tr>
-<tr><td><b>Swift 1.5, 27B</b> (production default)</td><td>Reads a 260,000-token input, answers at about 19 tokens per second, solves 3 of 4 held-out coding tasks.</td></tr>
+<tr><td><b>Qwen4-35B-A3B on Strata</b> (production default since 4 December 2026)</td><td>Reads up to 983,000 real input tokens; answers at about 100-117 tokens per second on everyday prompts, about 140-150 in agent turns; passed 6 of 6 SWE-bench agent tasks.</td></tr>
+<tr><td><b>Swift 1.5, 27B</b> (former default, removed 4 December 2026)</td><td>Read a 260,000-token input, answered at about 19 tokens per second, solved 3 of 4 held-out coding tasks.</td></tr>
 <tr><td><b>Inkling 2 Mini, 26B</b> (research engine)</td><td>Handles 242,134 real input tokens (about a thousand pages), 26.8 tokens per second at that size, 7 of 7 hidden tests passed.</td></tr>
 <tr><td><b>Qwen3.8-27B Obliterated</b> (selectable profile)</td><td>37.8 tokens per second at 64K context, and a follow-up question that starts after 0.51 s instead of 158 s thanks to a prompt cache.</td></tr>
 </table>
@@ -243,8 +244,8 @@ ul, ol { margin: 0 0 3.4mm 5mm; padding-left: 4mm; } li { margin-bottom: 1.2mm; 
 <figure><img src="fig/platform.png"><figcaption><b>Figure 9.</b> One private gateway in front of one GPU. Clients and Home Assistant both talk to the gateway; the gateway is the only thing that talks to the model server.</figcaption></figure>
 <p>The key facts, all from <code>docs/production-serving.md</code> and <code>docs/multi-model-control-center.md</code>:</p>
 <ul>
-<li><b>One model at a time.</b> There is one GPU, so there are four <b>profiles</b> (Swift, Inkling Balanced, Inkling Maximum, Obliterated). Swift is the default and always the fallback.</li>
-<li><b>Select does not switch; Apply does.</b> Choosing a profile in Home Assistant changes nothing. Apply swaps the model only when no request or session lease is active, runs a <i>real inference probe</i>, and if that fails it restores the previous profile (or Swift).</li>
+<li><b>One model at a time.</b> There is one GPU, so there are several <b>profiles</b> (Qwen4 256K and 1M, Inkling Balanced, Inkling Maximum, Obliterated and Inkling experiments). Qwen4 256K is the default and the fallback since 4 December 2026, when Swift was removed.</li>
+<li><b>Select does not switch; Apply does.</b> Choosing a profile in Home Assistant changes nothing. Apply swaps the model only when no request or session lease is active, runs a <i>real inference probe</i>, and if that fails it restores the previous profile (or the default, Qwen4 256K).</li>
 <li><b>The request must name the served model.</b> Otherwise the gateway answers 409 <code>model_not_active</code>. This prevents a client from silently getting a different model than it asked for.</li>
 <li><b>Per-client keys and roles.</b> Separate keys for OpenCode, Hermes, Python scripts, an admin and Home Assistant. Usage logging stores metadata only, never prompt text.</li>
 <li><b>Private by design.</b> The model server listens on loopback only. The API is reachable only over Tailscale's encrypted network. Port 8081 belongs to another service and is left untouched.</li>
@@ -258,7 +259,7 @@ ul, ol { margin: 0 0 3.4mm 5mm; padding-left: 4mm; } li { margin-bottom: 1.2mm; 
 <tr><td>Production binaries, model files and checkpoint hashes are never modified; experiments run in isolated copies.</td></tr>
 <tr><td>Never interrupt an active request or lease. If a GPU experiment cannot get exclusive access safely, it stops and reports a blocker instead of force-killing anything.</td></tr>
 <tr><td>Never use broad process killing; a staging gateway on another port, with a copy of the database, is used for risky profile tests.</td></tr>
-<tr><td>After any GPU test: restore Swift, check <code>/healthz</code>, and run one real inference.</td></tr>
+<tr><td>After any GPU test: restore the gateway (default Qwen4 256K), check <code>/healthz</code>, and run one real inference.</td></tr>
 </table>
 <p>This is also how the experiments in Level 4 are run: a small wrapper takes exclusive GPU access only when the gateway is idle, runs a script, and always restores the service, even if the script crashes.</p>
 

@@ -1,5 +1,7 @@
 # Homelab production serving
 
+**Update 2026-12-04:** Swift was removed from the server at the user's request (re-download link in [removed-models-20261115.md](removed-models-20261115.md)). The default profile is now `qwen4-256k` (model id `qwen4-35b-a3b-256k`, Qwen4-35B-A3B UD-IQ4_XS on Strata, 262,144 context); `qwen4-1m` serves 1,048,576. Inkling Balanced / Maximum and the OBLITERATED profiles are unchanged. The GPU is held at 175 W permanently by `gpu-power-limit.service` (persistence mode + `-pl 175` at boot) as well as the gateway's `ExecStartPre`. Configurations and evidence: [qwen4-35b-a3b-research-20261204.md](qwen4-35b-a3b-research-20261204.md). Swift-specific details below are historical.
+
 Deployed 2026-11-19. This replaces the retired benchmark scheduler with an on-demand API; it does not replace or optimize the stock inference engine.
 
 | Item | Value |
