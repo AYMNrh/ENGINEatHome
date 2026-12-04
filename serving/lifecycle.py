@@ -316,7 +316,7 @@ class Lifecycle:
         raise Unavailable('gpu_memory_not_released')
 
     async def _restore(self, previous, failed):
-        """After a failed switch bring back what worked: the previous profile, then the configured default (Swift)."""
+        """After a failed switch bring back what worked: the previous profile, then the configured default (qwen4-256k since 2026-12-04)."""
         if previous is None:return None
         candidates = [previous] if previous != failed else []
         fallback = self.config['default_profile']

@@ -272,6 +272,8 @@ def merge(config_path, dry_run=False, obliterated=None, swift_cache_ram=None, gs
     existing = dict(config.get('profiles') or {})
     if 'swift' in existing:
         profiles = {'swift': existing['swift']}   # an existing Swift profile (possibly tuned by hand) is never rebuilt
+    elif existing or config.get('removed_profiles', {}).get('swift'):
+        profiles = {}   # Swift was removed on purpose (2026-12-04): never re-create it from the legacy top-level keys
     else:
         profiles = dict(registry.normalize({k: v for k, v in config.items() if k not in ('profiles', 'default_profile')})['profiles'])
     manifest = install_runtime() if not dry_run else {}
@@ -279,12 +281,15 @@ def merge(config_path, dry_run=False, obliterated=None, swift_cache_ram=None, gs
     inkling = registry.inkling_profiles(RUNTIME / 'llama-server', MODEL, model_stat, MODEL_SHA256, config['backend_port'], MEASURED)
     profiles.update(inkling)
     for key, value in existing.items():profiles.setdefault(key, value)   # keep profiles this script does not rebuild (e.g. obliterated)
-    swift = profiles['swift']
-    swift.setdefault('vram_loaded_mib', 19425)
-    swift.setdefault('qualification', 'Production configuration validated 2026-11-19 (262,144 context, Q4_0 KV, MTP3, 175 W).')
+    swift = profiles.get('swift')
+    if swift:
+        swift.setdefault('vram_loaded_mib', 19425)
+        swift.setdefault('qualification', 'Production configuration validated 2026-11-19 (262,144 context, Q4_0 KV, MTP3, 175 W).')
     config['profiles'] = profiles
-    config.setdefault('default_profile', 'swift')
-    if swift_cache_ram is not None:apply_swift_cache(config, swift_cache_ram)
+    config.setdefault('default_profile', 'swift' if swift else next(iter(profiles)))
+    if swift_cache_ram is not None:
+        if not swift:raise SystemExit('--swift-cache-ram: the Swift profile was removed')
+        apply_swift_cache(config, swift_cache_ram)
     if obliterated:
         template_sha = install_template() if not dry_run else '0' * 64
         obl_stat = verify_obliterated() if not dry_run else dict(bytes=OBLITERATED_BYTES, mtime_ns=0)
