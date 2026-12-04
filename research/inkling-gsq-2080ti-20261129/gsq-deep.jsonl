@@ -1,0 +1,4 @@
+{"label": "gsq-256k-ub1024", "depth": "d30000", "prompt_tokens": 44946, "prefill_tok_s": 834, "ttft_s": 53.9, "decode_cold_tok_s": 43.0, "decode_cached_tok_s": 43.0, "cached_ttft_s": 2.0}
+{"label": "gsq-256k-ub1024", "depth": "d80000", "prompt_tokens": 119854, "prefill_tok_s": 537, "ttft_s": 223.1, "decode_cold_tok_s": 31.1, "decode_cached_tok_s": 31.2, "cached_ttft_s": 3.5}
+{"label": "gsq-256k-ub1024", "depth": "d120000", "prompt_tokens": 179762, "prefill_tok_s": 415, "ttft_s": 433.3, "decode_cold_tok_s": 24.8, "decode_cached_tok_s": 24.8, "cached_ttft_s": 4.8}
+{"label": "gsq-256k-ub1024", "depth": "d150000", "prompt_tokens": 224781, "prefill_tok_s": 355, "ttft_s": 634.0, "decode_cold_tok_s": 21.4, "decode_cached_tok_s": 21.4, "cached_ttft_s": 5.7}
