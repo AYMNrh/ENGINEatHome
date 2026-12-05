@@ -34,10 +34,11 @@ def main():
             'admin':['control','analytics'],'home-assistant':['control','analytics'],'analytics':['analytics']}
     for name in scopes:credentials.setdefault(name,'eah_'+secrets.token_urlsafe(32))
     write(credentials_path,credentials)
-    address='http://homelab.tail5bda2d.ts.net:8080'
+    private_ip=os.environ.get('ENGINEATHOME_BIND_IP','127.0.0.1')
+    address=os.environ.get('ENGINEATHOME_BASE_URL',f'http://{private_ip}:8080').rstrip('/')
     stat=model.stat();buffers=measured['placement']['buffers']
     config=dict(version=1,port=8080,backend_port=port,backend_url=f'http://127.0.0.1:{port}',
-        tailscale_ip='100.75.206.4',api_base_url=address+'/v1',model_id=alias,model=str(model),context=262144,
+        tailscale_ip=private_ip,api_base_url=address+'/v1',model_id=alias,model=str(model),context=262144,
         argv=argv,database='/var/lib/engineathome/usage.sqlite3',idle_seconds=3600,request_timeout=14400,
         max_active_requests=8,timezone='Europe/Paris',load_timeout=240,
         minimum_load_free_bytes=measured['startup']['device']['used']+512*2**20,

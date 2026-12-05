@@ -1,11 +1,12 @@
 #!/bin/bash
 # Run serve-strata.sh exactly as engineathome-api.service would (same sandbox), then SIGTERM the main PID only.
-U=strata-sandbox-test; CFG=${1:-/home/marvin/llm/serving/strata/strata-qwen4-256k.json}
+U=strata-sandbox-test; CFG=${1:?Provide a rendered Strata config}
+WRAPPER=$(cd "$(dirname "$0")" && pwd)/serve-strata.sh
 sudo -n systemctl reset-failed $U 2>/dev/null
-sudo -n systemd-run --unit=$U -p User=marvin -p Group=marvin -p LimitMEMLOCK=infinity -p NoNewPrivileges=true \
+sudo -n systemd-run --unit=$U -p "User=$(id -un)" -p "Group=$(id -gn)" -p LimitMEMLOCK=infinity -p NoNewPrivileges=true \
   -p ProtectSystem=strict -p ProtectHome=read-only -p PrivateTmp=true -p StateDirectory=engineathome -p UMask=0077 \
   -p ProtectKernelTunables=true -p ProtectKernelModules=true -p ProtectControlGroups=true -p RestrictSUIDSGID=true -p LockPersonality=true \
-  -E HOME=/home/marvin -E PYTHONDONTWRITEBYTECODE=1 /home/marvin/llm/serving/strata/serve-strata.sh $CFG
+  -E "HOME=$HOME" -E PYTHONDONTWRITEBYTECODE=1 "$WRAPPER" "$CFG"
 t0=$(date +%s); ok=0
 for i in $(seq 1 200); do
   h=$(curl -s -m 2 http://127.0.0.1:18081/health); echo "$h" | grep -q '"loaded": true' && { ok=1; break; }

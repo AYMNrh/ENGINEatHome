@@ -1,13 +1,21 @@
 #!/bin/bash
-# ENGINEatHome: launch the pinned Strata Qwen4 runtime for one gateway profile.
+# ENGINEatHome: launch a pinned Strata Qwen4 runtime for one gateway profile.
 # usage: serve-strata.sh <strata run config .json>
+# The runtime is the parent of the config's "cwd" (RUNTIME/terminal), so each profile pins its own engine:
+#   qwen4-256k -> ~/llm/runtimes/strata-qwen4-0.1.74 (Strata v0.2.26 release, engine 0.1.74; since 2026-12-05)
+#   qwen4-1m   -> ~/llm/runtimes/strata-qwen4-ac85058 (PR #7774 build)
+# Both use the ac85058 runtime's venv (the 0.1.74 runtime links it: same requirements except zstandard, which only
+# the .strata-format converters need).
 # The gateway runs this as its backend (port 18081). exec: SIGTERM from the gateway goes straight to server.py,
 # which stops the engine child (verified 2026-12-04: both gone and VRAM free within 5 s).
 # Under engineathome-api.service, LimitMEMLOCK=infinity lets Strata lock the engram table and the KV/expert buffers.
 set -e
-R=/home/marvin/llm/runtimes/strata-qwen4-ac85058
-CFG="$1"
+CFG="${1:?Pass a rendered Strata run configuration}"
 [ -f "$CFG" ] || { echo "config not found: $CFG" >&2; exit 2; }
+CFG=$(realpath -- "$CFG")
+R=$(/usr/bin/python3 -c 'import json,os,sys;print(os.path.dirname(json.load(open(sys.argv[1]))["cwd"].rstrip("/")))' "$CFG")
+[ -f "$R/terminal/serve/server.py" ] || { echo "runtime without terminal/serve/server.py: $R" >&2; exit 2; }
+[ -x "$R/venv/bin/python" ] || { echo "runtime without venv: $R" >&2; exit 2; }
 ulimit -l unlimited 2>/dev/null || true
 [ "$(ulimit -l)" = unlimited ] || echo "warning: RLIMIT_MEMLOCK is $(ulimit -l) KiB: the engram will not be locked (slower)" >&2
 export PYTHONPATH="$R/terminal" PYTHONDONTWRITEBYTECODE=1

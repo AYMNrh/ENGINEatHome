@@ -15,6 +15,7 @@ import struct
 import time
 
 import profiles as registry
+from strata_config import load_config
 
 HOME = Path.home() / 'llm'
 SOURCE_RUNTIME = HOME / 'experiments/inkling-kernels/bin-rp2'
@@ -204,11 +205,14 @@ QWEN4_TRUNK = QWEN4_DIR / 'qwen4-35b-a3b-UD-IQ4_XS-trunk40.gguf'
 QWEN4_ENGRAM = QWEN4_DIR / 'Qwen4-35B-A3B-engram-IQ4_NL-shard2.gguf'
 QWEN4_ENGRAM_SHA256 = '419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4'   # Hugging Face LFS oid (UD-IQ3_XXS shard 2 = the IQ4_NL table)
 QWEN4_WRAPPER = Path(__file__).resolve().parent / 'strata/serve-strata.sh'
-QWEN4_STRATA_BIN = HOME / 'runtimes/strata-qwen4-ac85058/strata'
+QWEN4_PROFILES = (
+    ('qwen4-256k', 'Qwen4 35B Strata 256K', 'qwen4-35b-a3b-256k', 262144, 'int8'),
+    ('qwen4-1m', 'Qwen4 35B Strata 1M', 'qwen4-35b-a3b-1m', 1048576, 'q4_0'),
+)
 
 
-def verify_qwen4(measured):
-    for path in (QWEN4_WRAPPER, QWEN4_STRATA_BIN):
+def verify_qwen4(measured, launch_configs):
+    for path in (QWEN4_WRAPPER, *(config['exe'] for config in launch_configs.values())):
         if not os.access(path, os.X_OK):raise RuntimeError(f'not executable: {path}')
     if registry.sha256_file(QWEN4_ENGRAM) != QWEN4_ENGRAM_SHA256:raise RuntimeError('Qwen4 engram checksum mismatch')
     if gguf_metadata_string(QWEN4_TRUNK, 'general.architecture') != 'qwen4exp':raise RuntimeError('unexpected Qwen4 trunk architecture')
@@ -218,14 +222,17 @@ def verify_qwen4(measured):
     return dict(bytes=stat.st_size, mtime_ns=stat.st_mtime_ns), trunk_sha
 
 
-def install_qwen4(profiles, measured):
-    stat, sha = verify_qwen4(measured)
-    strata_dir = QWEN4_WRAPPER.parent
-    for key, name, model_id, cfg, ctx, kv in (
-            ('qwen4-256k', 'Qwen4 35B Strata 256K', 'qwen4-35b-a3b-256k', 'strata-qwen4-256k.json', 262144, 'int8'),
-            ('qwen4-1m', 'Qwen4 35B Strata 1M', 'qwen4-35b-a3b-1m', 'strata-qwen4-1m.json', 1048576, 'q4_0')):
-        m = measured[key]
-        profiles[key] = registry.qwen4_strata_profile(key, QWEN4_WRAPPER, strata_dir / cfg, QWEN4_TRUNK, stat, sha, ctx, kv, m, name, model_id)
+def install_qwen4(profiles, measured, config_dir):
+    launch_configs = {key: load_config(QWEN4_WRAPPER.parent / f'strata-{key}.json', HOME)
+                      for key, *_ in QWEN4_PROFILES}
+    stat, sha = verify_qwen4(measured, launch_configs)
+    outputs = {}
+    for key, name, model_id, ctx, kv in QWEN4_PROFILES:
+        target = config_dir.resolve() / f'strata-{key}.runtime.json'
+        outputs[target] = launch_configs[key]
+        profiles[key] = registry.qwen4_strata_profile(key, QWEN4_WRAPPER, target, QWEN4_TRUNK, stat, sha, ctx, kv,
+                                                      measured[key], name, model_id)
+    return outputs
 
 
 def install_runtime():
@@ -306,14 +313,19 @@ def merge(config_path, dry_run=False, obliterated=None, swift_cache_ram=None, gs
         ostat = install_inkling_obliterated_model() if not dry_run else dict(bytes=INK_OBL_BYTES, mtime_ns=0)
         profiles['inkling-obliterated'] = registry.inkling_obliterated_profile(GSQ_RUNTIME / 'llama-server', INK_OBL_MODEL, ostat, INK_OBL_SHA256,
                                                                                config['backend_port'], INK_TEMPLATE_FILE, tsha, inkling_obl)
+    launch_configs = {}
     if qwen4:
         if dry_run:
             for key in ('qwen4-256k', 'qwen4-1m'):profiles.pop(key, None)
-        else:install_qwen4(profiles, qwen4)
+        else:launch_configs = install_qwen4(profiles, qwen4, config_path.parent)
     registry.normalize(config)   # validates before anything is written
     if dry_run:
         print(json.dumps({k: dict(model_id=p['model_id'], context=p['context'], kv=p['kv'], microbatch=p['microbatch']) for k, p in profiles.items()}, indent=1))
         return config
+    for target, launch_config in launch_configs.items():
+        temporary = target.with_suffix('.tmp')
+        temporary.write_text(json.dumps(launch_config, indent=2) + '\n', encoding='utf-8')
+        temporary.replace(target)
     backup = config_path.with_name(f'config.json.before-profiles-{time.strftime("%Y%m%dT%H%M%S")}')
     shutil.copy2(config_path, backup);backup.chmod(0o600)
     config_path.write_text(json.dumps(config, indent=2) + '\n');config_path.chmod(0o600)

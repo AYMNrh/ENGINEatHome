@@ -108,7 +108,7 @@ class ObliteratedProfileTests(unittest.TestCase):
 
 class ObliteratedLifecycleTests(Base):
     def preflight(self, key, **changes):
-        self.manager.profiles[key].update(changes)
+        self.manager.profiles[key].update(executable=sys.executable, **changes)
         return Lifecycle._static_preflight(self.manager, key)
 
     async def test_blocked_profile_cannot_be_applied(self):
