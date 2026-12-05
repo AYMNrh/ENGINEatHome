@@ -1,5 +1,7 @@
 # Qwen4-35B-A3B on the homelab server (RTX 2080 Ti 22 GB) and the desktop (RTX 5070 Ti 16 GB)
 
+For the final campaign data, including the native Windows 0.1.74 and selective BF16 results, see the [leaderboard](leaderboard.md), [model cards](models/README.md), and [conversion method](mixed-precision.md). This report retains the historical capture context.
+
 ## Final status and production configurations (2026-12-04)
 
 **Research is on hold** until the user asks for more. Production is consolidated on **Strata** on both machines:
@@ -11,6 +13,11 @@ see the end of this document). **Swift was removed from the server on 2026-12-04
 default is now `qwen4-256k` (re-download link: [removed-models-20261115.md](removed-models-20261115.md)).
 
 ### Server production: gateway profile `qwen4-256k` (default) and `qwen4-1m`
+
+**Update 2026-12-05: `qwen4-256k` runs the released Strata engine 0.1.74** (Niko1221/Strata v0.2.26, prebuilt
+linux-x86_64 CUDA 12.9 package with sm_75, runtime `~/llm/runtimes/strata-qwen4-0.1.74`, serving layer from tag
+`119f81f2e`): same flags and model files, +11-13 % decode (see "Strata 0.1.74 vs ac85058" below). `qwen4-1m` stays on
+the ac85058 build until it is tested. `serve-strata.sh` now takes each profile's runtime from its config's `cwd`.
 
 RTX 2080 Ti 22 GB, 32 GB RAM, **175 W permanently** (`gpu-power-limit.service`: persistence mode + `-pl 175` at boot,
 plus the gateway unit's `ExecStartPre`). UD-IQ4_XS (all 10,240 experts in VRAM), Unsloth's IQ4_NL engram locked in RAM,
@@ -36,10 +43,10 @@ Gateway: apply 79 s (256K) / 103 s (1M), reasoning off/high verified, wrong mode
 
 ### Desktop production: native Windows Strata, UD-Q4_K_XL
 
-RTX 5070 Ti 16 GB, 64 GB RAM. **Native Windows** (MSVC 2022 Build Tools + CUDA 13.3 under `F:\q4lab\wintools`,
-`-DCMAKE_CUDA_ARCHITECTURES=120 -DSTRATA_GEOMETRY=q4_lite`, binary `F:\q4lab\strata-pr7774\build-win\strata.exe`;
-the WSL2 build `~/q4lab/strata-pr7774/build-sm120/strata` is kept). Start: `bash F:\q4lab\win_serve.sh NAME
-F:/q4lab/art/q4kxl "" 8097` (repo copy `bench/qwen4/desktop/windows/`), env `STRATA_NO_ARENA_THP=1`:
+RTX 5070 Ti 16 GB, 64 GB RAM. **Native Windows** (MSVC 2022 Build Tools + CUDA 13.3 under `the desktop benchmark directory\wintools`,
+`-DCMAKE_CUDA_ARCHITECTURES=120 -DSTRATA_GEOMETRY=q4_lite`, binary `the desktop benchmark directory\strata-pr7774\build-win\strata.exe`;
+the WSL2 build `~/q4lab/strata-pr7774/build-sm120/strata` is kept). Start: `bash the desktop benchmark directory\win_serve.sh NAME
+the desktop benchmark directory/art/q4kxl "" 8097` (repo copy `bench/qwen4/desktop/windows/`), env `STRATA_NO_ARENA_THP=1`:
 
 ```
 strata.exe --serve --pack art/q4kxl/pack-trunk40 --native art/q4kxl/qwen4-35b-a3b-trunk40.gguf
@@ -59,7 +66,8 @@ highest quality that fits this desktop under its normal load (Q6_K_XL does not, 
 | Swift (former production, removed) | 37 | 28 | 22 | - | - | - | 55 |
 | Inkling OBLITERATED | 52 | 47 | 34 | - | - | - | 61 |
 | llama.cpp Qwen4 (server, best) | 76 | 56-72 | - | - | - | - | - |
-| **Strata Qwen4, server, production** (`--spec 3` = MTP depth 2) | **113-117** | **101-107** | - | - | - | - | **141-148** |
+| **Strata Qwen4, server, production** (engine 0.1.74 since 2026-12-05, MTP depth 2) | **125-127** | **113-118** | **101** | **95-107** | - | - | **137-140** |
+| Strata Qwen4, server, ac85058 engine (MTP depth 2) | 113-117 | 101-107 | 90 | 89 | - | - | 124-148 |
 | Strata Qwen4, server, MTP depth 1 (`--spec 2`, runs S6 / S7) | 117 | 117 | 105 | 104 | 95 (480K, q4 KV) | 79 (983K, q4 KV) | 154 |
 | **Strata Qwen4, desktop native, production** (depth 2; q4 KV + mmap engram beyond 256K) | **159** | **155** | **144** | - | 114 | 97 (811K) | **185** |
 
@@ -229,6 +237,23 @@ engram locked and a q4_0 KV. The runner now refuses to start when memlock is not
 
 1M on the 32 GB server therefore needs a smaller KV (q4_0: ~5.2 GiB) to be production-safe.
 
+### Strata 0.1.74 (v0.2.26 release) vs ac85058, server, `qwen4-256k` config (2026-12-05)
+
+One guarded session, identical config and files (MTP depth 2, int8 KV 256K, all experts in VRAM, IQ4_NL engram locked),
+thinking off, 256-token answers, 6-turn agent replay; [server engine A/B captures](../bench/qwen4/results/release/strata-server-engine-ab.jsonl).
+
+| Run | decode 4.3K / 29K / 106K / 212K | prefill 4.3K / 29K / 106K / 212K | agent median | tools exact / acceptable |
+|---|---|---|---|---|
+| A ac85058 (production until then) | 113.9 / 103.9 / 90.0 / 89.2 | 1,391 / 1,636 / 1,616 / 1,524 | 123.6 | 6 / 7 |
+| B 0.1.74 | **127.4 / 112.5 / 100.8 / 106.8** | 1,494 / 1,626 / 1,581 / 1,491 | **136.7** | 6 / 8 |
+| B2 0.1.74 (repeat) | **125.1 / 118.1 / 101.3 / 94.7** | 1,490 / 1,621 / 1,581 / 1,489 | **140.1** | 6 / 8 |
+| C 0.1.74 `--kv fp8` | 123.5 / 122.7 / 97.3 / 96.3 | 1,336 / 1,406 / 1,368 / 1,296 | 161.9 | 6 / 6 |
+
+Needles 4/4 in every run; VRAM 21.3 GB and RAM peak 23.2 GiB in all. 0.1.74 averages +11 % / +11 % / +12 % / +13 % decode
+and +12 % agent decode (A ran once, B twice). fp8 KV (no FP8 hardware on Turing) costs 6-14 % prefill and tool accuracy:
+int8 stays. Also measured here: at MTP depth 2 the ac85058 decode at 106K / 212K is 90 / 89 tok/s (the 105 / 104 above
+were depth 1). Production switch verified under the service: load 95 s, correct answer, unload frees the GPU in 4 s.
+
 ### MTP draft depth (server, S6 placement; corrected semantics)
 
 `--spec N` is the verify window including the anchor (native MTP packs need N >= 2), so MTP draft depth = N - 1. The
@@ -314,10 +339,10 @@ clearly and gives the best agent decode; its depth-test decode is within the noi
 
 ### Native Windows Strata vs WSL2 (same production config, back to back)
 
-Built natively with MSVC 2022 Build Tools + CUDA 13.3 (both under `F:\q4lab\wintools`, nothing on C:), same
+Built natively with MSVC 2022 Build Tools + CUDA 13.3 (both under `the desktop benchmark directory\wintools`, nothing on C:), same
 source tree `saatvik-viniak/Strata@ac85058`, `-DCMAKE_CUDA_ARCHITECTURES=120 -DSTRATA_GEOMETRY=q4_lite`
-(`wintools\build_strata_win.bat`; binary `F:\q4lab\strata-pr7774\build-win\strata.exe`). The served Python layer
-(`terminal/serve/server.py`) runs from a Windows venv (`F:\q4lab\winvenv`); the config adds the CUDA DLL folder via
+(`wintools\build_strata_win.bat`; binary `the desktop benchmark directory\strata-pr7774\build-win\strata.exe`). The served Python layer
+(`terminal/serve/server.py`) runs from a Windows venv (`the desktop benchmark directory\winvenv`); the config adds the CUDA DLL folder via
 `lib_dirs` and `STRATA_NO_ARENA_THP=1`. Windows has no RLIMIT_MEMLOCK: Strata's `VirtualLock`/`cudaHostRegister`
 path pins the engram and the expert arena without admin rights (large pages are refused, error 1450, so 4 KB pages).
 The WSL2 build (`~/q4lab/strata-pr7774/build-sm120/strata`) is kept.
@@ -337,7 +362,7 @@ The WSL2 build (`~/q4lab/strata-pr7774/build-sm120/strata`) is kept.
 Native is 3.6x faster to start, 24-46 % faster at prefill and equal or faster at decode, and it removes the
 `wsl -u root` workaround. Stability: it served the full 6-task agentic batch (about 45 min, 345 model requests,
 contexts to ~60K) with no errors and restarted cleanly. **Desktop production now runs native Windows**
-(`F:\q4lab\win_serve.sh`).
+(`the desktop benchmark directory\win_serve.sh`).
 
 ### Desktop memory ceiling: Q6_K_XL, Q5_K_M and 1M context (native Windows)
 
@@ -417,8 +442,8 @@ codenames for every later run; earlier needle results used the old wording with 
 
 ## Storage
 
-Desktop: everything from this work is under `F:\q4lab` (builds, converted checkpoints `art/q4kxl` and `art/q6kxl`,
-Unsloth Q4_K_XL pair, logs, agent-eval workspaces, Magnitude CLI copy); MSVC + CUDA 13.3 under `F:\q4lab\wintools`.
+Desktop: everything from this work is under `the desktop benchmark directory` (builds, converted checkpoints `art/q4kxl` and `art/q6kxl`,
+Unsloth Q4_K_XL pair, logs, agent-eval workspaces, Magnitude CLI copy); MSVC + CUDA 13.3 under `the desktop benchmark directory\wintools`.
 The SGLang image (54.6 GB on C:) and the NVFP4/DFlash2 files were deleted. End state: F: 27 GB free, C: 54 GB free.
 All desktop checkpoints, builds and results are preserved for later.
 Server: Swift GGUF (12.1 GB) and the rejected Q4_K_XL trunk (24.1 GB) deleted; 18 GB free with the partial
@@ -429,7 +454,7 @@ UD-IQ4_XS shard kept (`df` on `/`).
 - Desktop: Magnitude CLI 0.3.17 installed (`%USERPROFILE%\.magnitude`, CLI only). Its own estimates for this machine
   (not measurements): UD-Q4_K_XL ~108 tok/s (placement "streams from RAM", 21 % of experts on the GPU), UD-Q6_K_XL
   ~106, its NVFP4 package (43.9 GB) recommended. The DFlash2 drafter download stopped at 53 % when the service was
-  stopped; the Unsloth UD-Q4_K_XL pair is in `F:\q4lab\hf\UD-Q4_K_XL` (watched folder). Desktop work is on hold.
+  stopped; the Unsloth UD-Q4_K_XL pair is in `the desktop benchmark directory\hf\UD-Q4_K_XL` (watched folder). Desktop work is on hold.
 - Server: Magnitude CLI 0.3.17 installed in `~/.magnitude` (user-level). The CLI and service binaries embed no CUDA
   code; the inference engine is downloaded when `magnitude serve` first runs, so **sm_75 support is unverified**. Risk
   noted: the DFlash2 drafter is BF16 and Turing has no BF16 tensor cores. Unsloth's original UD-IQ4_XS shard 1

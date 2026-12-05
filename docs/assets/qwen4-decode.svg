@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="252" viewBox="0 0 720 252" role="img" aria-labelledby="title desc">
+<title id="title">Server decode on RTX 2080 Ti at 175 W</title>
+<desc id="desc">Compare 29.4K and 105.8K fresh prompt decode for three IQ4_XS configurations.</desc>
+<rect width="720" height="252" fill="#fff"/>
+<g font-family="sans-serif" fill="#182230">
+<text x="24" y="33" font-weight="bold" font-size="20">Server decode at 175 W</text>
+<text x="24" y="56" font-size="13">Tokens per second Â· 29.4K (top) and 105.8K (bottom)</text>
+<text x="24" y="98" font-size="15">IQ4_XS control</text>
+<rect x="165" y="81" width="438.8" height="11" fill="#2957aa" opacity="1"/>
+<text x="611.8" y="91" font-size="12">121.9</text>
+<rect x="165" y="97" width="378.1" height="11" fill="#2957aa" opacity="0.62"/>
+<text x="551.1" y="107" font-size="12">105.0</text>
+<text x="24" y="149" font-size="15">Selective BF16</text>
+<rect x="165" y="132" width="388.3" height="11" fill="#007a5c" opacity="1"/>
+<text x="561.3" y="142" font-size="12">107.9</text>
+<rect x="165" y="148" width="366.3" height="11" fill="#007a5c" opacity="0.62"/>
+<text x="539.3" y="158" font-size="12">101.7</text>
+<text x="24" y="200" font-size="15">Full BF16</text>
+<rect x="165" y="183" width="372.6" height="11" fill="#9d4c11" opacity="1"/>
+<text x="545.6" y="193" font-size="12">103.5</text>
+<rect x="165" y="199" width="315.3" height="11" fill="#9d4c11" opacity="0.62"/>
+<text x="488.3" y="209" font-size="12">87.6</text>
+</g></svg>
