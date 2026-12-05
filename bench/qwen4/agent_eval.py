@@ -5,7 +5,7 @@ Measures task correctness (grade), whether the agent finished on its own, comple
 duplicates) and the model traffic the agent generated (requests, time in model, token usage when the endpoint reports it).
 
   python bench/qwen4/agent_eval.py --task-index 0 --label qwen4-iq4xs-server --model-id qwen4-35b-a3b-256k \
-      --upstream http://100.75.206.4:8080 --api-key-file <file with the gateway key> --context 262144
+      --upstream http://gateway.example:8080 --api-key-file <file with the gateway key> --context 262144
 
 The agent container is network-isolated (qah-dsh-isolated). It reaches the model only through a node proxy on that
 network -> a host proxy (this script) -> the upstream. The host proxy adds the API key, so no key enters the container.
@@ -137,13 +137,13 @@ def main():
     ap.add_argument('--task-index', type=int, required=True, choices=range(6))
     ap.add_argument('--label', required=True)
     ap.add_argument('--model-id', required=True)
-    ap.add_argument('--upstream', required=True, help='e.g. http://100.75.206.4:8080 (gateway) or http://127.0.0.1:8097 (local Strata)')
+    ap.add_argument('--upstream', required=True, help='e.g. http://gateway.example:8080 (gateway) or http://127.0.0.1:8097 (local Strata)')
     ap.add_argument('--api-key-file')
     ap.add_argument('--context', type=int, default=262144)
     ap.add_argument('--max-tokens', type=int, default=32768)
     ap.add_argument('--timeout', type=int, default=2400)
     ap.add_argument('--proxy-port', type=int, default=18092)
-    ap.add_argument('--output-root', default='F:/q4lab/agent-eval')
+    ap.add_argument('--output-root', default='bench/results/agent-eval')
     a = ap.parse_args()
     api_key = Path(a.api_key_file).read_text().strip() if a.api_key_file else ''
 

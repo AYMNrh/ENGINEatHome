@@ -4,8 +4,9 @@ H=$HOME/llm/q4lab; cd $H; mkdir -p logs results
 for PROF in ${PROFILES:-inkling-obliterated}; do
   while ss -ltn | grep -q ":8094 "; do echo "port 8094 busy, waiting"; sleep 5; done
   ARGV=$(python3 - "$PROF" <<'PY'
-import json,sys,shlex
-p=json.load(open('/home/marvin/llm/serving/config.json'))['profiles'][sys.argv[1]]
+import json,shlex,sys
+from pathlib import Path
+p=json.load((Path.home() / 'llm/serving/config.json').open())['profiles'][sys.argv[1]]
 a=list(p['argv'])
 for flag in ('--port',):
     if flag in a: a[a.index(flag)+1]='8094'

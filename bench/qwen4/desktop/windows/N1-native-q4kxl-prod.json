@@ -1,24 +1,24 @@
 {
- "exe": "F:/q4lab/strata-pr7774/build-win/strata.exe",
+ "exe": "${LLM_ROOT}/strata-pr7774/build-win/strata.exe",
  "args": [
   "--pack",
-  "F:/q4lab/art/q4kxl/pack-trunk40",
+  "${LLM_ROOT}/art/q4kxl/pack-trunk40",
   "--native",
-  "F:/q4lab/art/q4kxl/qwen4-35b-a3b-trunk40.gguf",
+  "${LLM_ROOT}/art/q4kxl/qwen4-35b-a3b-trunk40.gguf",
   "--native-dense-gguf",
-  "F:/q4lab/art/q4kxl/qwen4-35b-a3b-trunk40.gguf",
+  "${LLM_ROOT}/art/q4kxl/qwen4-35b-a3b-trunk40.gguf",
   "--ple-gguf",
-  "F:/q4lab/hf/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf",
+  "${LLM_ROOT}/hf/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf",
   "--ple-io",
   "ram",
   "--expert-profile",
-  "F:/q4lab/art/learned-D4.bin",
+  "${LLM_ROOT}/art/learned-D4.bin",
   "--expert-cache",
   "auto",
   "--mtp",
-  "F:/q4lab/art/mtp-rt-iq4nl",
+  "${LLM_ROOT}/art/mtp-rt-iq4nl",
   "--mtp-draft-vocab",
-  "F:/q4lab/art/mtp-rt-iq4nl/draft_vocab.bin",
+  "${LLM_ROOT}/art/mtp-rt-iq4nl/draft_vocab.bin",
   "--mtp-hnorm",
   "stream",
   "--mtp-q4",
@@ -39,11 +39,11 @@
   "1024",
   "--stats"
  ],
- "cwd": "F:/q4lab/strata-pr7774/terminal",
- "tokenizer": "F:/q4lab/art/q4kxl/pack-trunk40/tokenizer",
+ "cwd": "${LLM_ROOT}/strata-pr7774/terminal",
+ "tokenizer": "${LLM_ROOT}/art/q4kxl/pack-trunk40/tokenizer",
  "model_name": "qwen4-35b-a3b",
  "display_name": "N1-native-q4kxl-prod",
- "log": "F:/q4lab/winlogs/N1-native-q4kxl-prod.engine.log",
+ "log": "${LLM_ROOT}/winlogs/N1-native-q4kxl-prod.engine.log",
  "gpu": 0,
  "gpus_asked": true,
  "host": "127.0.0.1",
@@ -51,7 +51,7 @@
  "open_browser": false,
  "preserve_thinking": false,
  "lib_dirs": [
-  "F:/q4lab/wintools/cuda13.3/bin/x64"
+  "${LLM_ROOT}/wintools/cuda13.3/bin/x64"
  ],
  "env": {
   "STRATA_NO_ARENA_THP": "1"

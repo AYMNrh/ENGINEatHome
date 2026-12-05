@@ -1,10 +1,11 @@
 #!/bin/bash
+: "${QWEN4_LAB_ROOT:?Set QWEN4_LAB_ROOT to the prepared benchmark directory}"
 # SGLang Qwen4 NVFP4 on the 5070 Ti (WSL2 Docker), the cookbook's "16 GB GPU (Experimental)" recipe verbatim, then q4bench inside the container.
 # usage: sgl_run.sh NAME CONTEXT "<extra/override sglang args>" "<q4bench args>"
 NAME=$1; CTX=${2:-16384}; EXTRA=$3; QB=$4
 docker rm -f sgl-qwen4 >/dev/null 2>&1
 docker run -d --name sgl-qwen4 --gpus all --ipc=host --shm-size 16g --ulimit memlock=-1 -p 30000:30000 \
-  -v F:/q4lab/nvfp4:/models/nvfp4:ro -v F:/q4lab/dflash2:/models/dflash2:ro -v F:/q4lab:/q4lab \
+  -v ${QWEN4_LAB_ROOT}/nvfp4:/models/nvfp4:ro -v ${QWEN4_LAB_ROOT}/dflash2:/models/dflash2:ro -v ${QWEN4_LAB_ROOT}:/q4lab \
   lmsysorg/sglang:qwen4 python3 -m sglang.launch_server --model-path /models/nvfp4 --served-model-name qwen4-35b-a3b \
   --trust-remote-code --tp 1 --qsa-indexer-dtype fp8_e4m3 --mamba-ssm-dtype bfloat16 \
   --linear-attn-prefill-backend flashinfer --linear-attn-decode-backend flashinfer \
