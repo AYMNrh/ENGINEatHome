@@ -131,6 +131,24 @@ class Lifecycle:
                 if registry.sha256_file(template) != p.get('chat_template_sha256'):raise Unavailable('chat_template_changed_reverification_required')
             except OSError:raise Unavailable('chat_template_missing') from None
 
+    @staticmethod
+    def _process_tree(pid):
+        """pid and every descendant (a backend such as Strata's server.py runs its engine as a child that holds the VRAM)."""
+        children = {}
+        for entry in os.listdir('/proc'):
+            if not entry.isdigit():continue
+            try:
+                with open(f'/proc/{entry}/stat') as handle:stat = handle.read()
+                children.setdefault(int(stat[stat.rindex(')') + 2:].split()[1]), []).append(int(entry))
+            except (OSError, ValueError, IndexError):continue
+        tree, todo = set(), [pid]
+        while todo:
+            current = todo.pop()
+            if current in tree:continue
+            tree.add(current)
+            todo.extend(children.get(current, []))
+        return tree
+
     async def _compute_apps(self, fields):
         probe = await asyncio.create_subprocess_exec('nvidia-smi', '--query-compute-apps=' + fields, '--format=csv,noheader,nounits',
                                                      stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL)
@@ -180,9 +198,14 @@ class Lifecycle:
                 try:
                     async with self.http.get(self.config['backend_url'] + '/health', timeout=2) as response:
                         if response.status == 200:
+                            try:health = await response.json(content_type=None)
+                            except Exception:health = {}
+                            if isinstance(health, dict) and health.get('loaded') is False:   # Strata: HTTP is up, the engine is not
+                                await asyncio.sleep(1);continue
                             pid = self.process.pid
+                            tree = {str(item) for item in self._process_tree(pid)}
                             code, raw = await self._compute_apps('pid,used_gpu_memory')
-                            memory = [int(line.split(',')[1].strip()) * 2 ** 20 for line in raw.splitlines() if line.split(',')[0].strip() == str(pid)]
+                            memory = [int(line.split(',')[1].strip()) * 2 ** 20 for line in raw.splitlines() if line.split(',')[0].strip() in tree]
                             if not memory or sum(memory) < p['minimum_process_device_bytes']:raise Unavailable('gpu_residency_guard_failed')
                             await self.sample()
                             if not self.gpu or self.gpu['free'] < 512 * 2 ** 20:raise Unavailable('vram_reserve_guard_failed')
@@ -293,7 +316,7 @@ class Lifecycle:
         raise Unavailable('gpu_memory_not_released')
 
     async def _restore(self, previous, failed):
-        """After a failed switch bring back what worked: the previous profile, then the configured default (Swift)."""
+        """After a failed switch bring back what worked: the previous profile, then the configured default (qwen4-256k since 2026-12-04)."""
         if previous is None:return None
         candidates = [previous] if previous != failed else []
         fallback = self.config['default_profile']

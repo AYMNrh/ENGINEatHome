@@ -1,0 +1,33 @@
+diff --git a/sphinx/ext/autodoc/typehints.py b/sphinx/ext/autodoc/typehints.py
+index 0676816..c1a2df7 100644
+--- a/sphinx/ext/autodoc/typehints.py
++++ b/sphinx/ext/autodoc/typehints.py
+@@ -21,7 +21,10 @@ def record_typehints(app: Sphinx, objtype: str, name: str, obj: Any,
+         mode = 'fully-qualified'
+ 
+     try:
+-        if callable(obj):
++        if callable(obj) and not inspect.isclass(obj):
++            # Don't record typehints for classes themselves; the constructor's
++            # signature (and its return annotation) belongs to ``__init__``,
++            # not to the class description (see gh#9575).
+             annotations = app.env.temp_data.setdefault('annotations', {})
+             annotation = annotations.setdefault(name, OrderedDict())
+             sig = inspect.signature(obj, type_aliases=app.config.autodoc_type_aliases)
+diff --git a/tests/test_ext_autodoc_configs.py b/tests/test_ext_autodoc_configs.py
+index fdb82b1..da75f93 100644
+--- a/tests/test_ext_autodoc_configs.py
++++ b/tests/test_ext_autodoc_configs.py
+@@ -1038,12 +1038,6 @@ def test_autodoc_typehints_description_with_documented_init(app):
+             '\n'
+             '   Class docstring.\n'
+             '\n'
+-            '   Parameters:\n'
+-            '      **x** (*int*) --\n'
+-            '\n'
+-            '   Return type:\n'
+-            '      None\n'
+-            '\n'
+             '   __init__(x)\n'
+             '\n'
+             '      Init docstring.\n'

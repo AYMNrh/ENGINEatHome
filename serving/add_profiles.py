@@ -15,6 +15,7 @@ import struct
 import time
 
 import profiles as registry
+from strata_config import load_config
 
 HOME = Path.home() / 'llm'
 SOURCE_RUNTIME = HOME / 'experiments/inkling-kernels/bin-rp2'
@@ -120,6 +121,120 @@ def apply_swift_cache(config, mib):
     if config.get('argv'):config['argv'] = change(config['argv'])
 
 
+# GSQ-RCO IQ3_S (ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF) downloaded once; the checksum is the Hugging Face LFS oid. Run on mainline llama.cpp b12843.
+GSQ_SOURCE_MODEL = HOME / 'gsq/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf'
+GSQ_MODEL = HOME / 'models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf'
+GSQ_SHA256 = '8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb'
+GSQ_BYTES = 11425259648
+GSQ_SOURCE_RUNTIME = HOME / 'llama.cpp-b12843/build/bin'
+GSQ_RUNTIME = HOME / 'runtimes/llama.cpp-b12843-918fe46'
+GSQ_RUNTIME_FILES = ('llama-server', 'libggml-base.so.1.1.1', 'libggml-cpu.so.1.1.1', 'libggml-cuda.so.1.1.1', 'libggml.so.1.1.1',
+                     'libllama-common.so.1.1.0', 'libllama-server-impl.so', 'libllama.so.1.1.0', 'libmtmd.so.1.1.0')
+
+
+def install_gsq_runtime():
+    """Copy the exact mainline build into an immutable directory owned by serving, with the same soname symlinks and a SHA256 manifest."""
+    GSQ_RUNTIME.mkdir(parents=True, exist_ok=True)
+    manifest = {}
+    for name in GSQ_RUNTIME_FILES:
+        source, target = GSQ_SOURCE_RUNTIME / name, GSQ_RUNTIME / name
+        digest = registry.sha256_file(source)
+        if not target.exists() or registry.sha256_file(target) != digest:
+            shutil.copy2(source, target)
+            if registry.sha256_file(target) != digest:raise RuntimeError('copy verification failed: ' + name)
+        manifest[name] = digest
+    for name in GSQ_RUNTIME_FILES:
+        if name == 'llama-server' or name.endswith('-impl.so'):continue
+        stem = name.rsplit('.so.', 1)[0] + '.so'
+        major = name.split('.so.', 1)[1].split('.')[0]
+        for link, target in ((f'{stem}.{major}', name), (stem, f'{stem}.{major}')):
+            path = GSQ_RUNTIME / link
+            if path.is_symlink() or path.exists():path.unlink()
+            path.symlink_to(target)
+    (GSQ_RUNTIME / 'MANIFEST.json').write_text(json.dumps(dict(
+        source=str(GSQ_SOURCE_RUNTIME), baseline='llama.cpp mainline b12843, commit 918fe46, CUDA 13, sm_75 (RTX 2080 Ti)', sha256=manifest), indent=2) + chr(10))
+    return manifest
+
+
+def install_gsq_model():
+    if not GSQ_MODEL.exists():
+        if not GSQ_SOURCE_MODEL.exists():raise RuntimeError('GSQ checkpoint not found; it is not downloaded again by this script')
+        try:os.link(GSQ_SOURCE_MODEL, GSQ_MODEL)
+        except OSError:shutil.copy2(GSQ_SOURCE_MODEL, GSQ_MODEL)
+    stat = GSQ_MODEL.stat()
+    if stat.st_size != GSQ_BYTES:raise RuntimeError('GSQ checkpoint size differs from the Hugging Face file')
+    if registry.sha256_file(GSQ_MODEL) != GSQ_SHA256:raise RuntimeError('GSQ checkpoint checksum mismatch')
+    if gguf_metadata_string(GSQ_MODEL, 'general.architecture') != 'inkling2_loop':raise RuntimeError('unexpected GSQ architecture')
+    return dict(bytes=stat.st_size, mtime_ns=stat.st_mtime_ns)
+
+
+# Official OBLITERATUS/Inkling-2-Mini-OBLITERATED (v2e IQ4_NL); checksum is the Hugging Face LFS oid. The GGUF has no chat template: the Inkling one is
+# taken from the stock Inkling GGUF already served (identical template to the GSQ-RCO GGUF).
+INK_OBL_SOURCE = HOME / 'obliterated-inkling/Inkling-2-Mini-OBLITERATED-v2e-IQ4_NL.gguf'
+INK_OBL_MODEL = HOME / 'models/Inkling-2-Mini-OBLITERATED-v2e-IQ4_NL.gguf'
+INK_OBL_SHA256 = '94bc6170c525c67a679c49b01c596b3474ed2ebb1f5779ae1b70c0d74cf7ae84'
+INK_OBL_BYTES = 15304954240
+INK_TEMPLATE_SOURCE = HOME / 'models/Inkling-2-Mini-UD-IQ3_XXS.mainline.gguf'
+INK_TEMPLATE_FILE = Path(__file__).resolve().parent / 'templates/inkling2.jinja'
+
+
+def install_inkling_template():
+    INK_TEMPLATE_FILE.parent.mkdir(parents=True, exist_ok=True)
+    template = gguf_metadata_string(INK_TEMPLATE_SOURCE, 'tokenizer.chat_template')
+    if 'reasoning_effort' not in template or 'tool' not in template:raise RuntimeError('unexpected template in the stock Inkling GGUF')
+    INK_TEMPLATE_FILE.write_text(template, encoding='utf-8')
+    return registry.sha256_file(INK_TEMPLATE_FILE)
+
+
+def install_inkling_obliterated_model():
+    if not INK_OBL_MODEL.exists():
+        if not INK_OBL_SOURCE.exists():raise RuntimeError('Inkling OBLITERATED checkpoint not found; it is not downloaded again by this script')
+        try:os.link(INK_OBL_SOURCE, INK_OBL_MODEL)
+        except OSError:shutil.copy2(INK_OBL_SOURCE, INK_OBL_MODEL)
+    stat = INK_OBL_MODEL.stat()
+    if stat.st_size != INK_OBL_BYTES:raise RuntimeError('Inkling OBLITERATED size differs from the Hugging Face file')
+    if registry.sha256_file(INK_OBL_MODEL) != INK_OBL_SHA256:raise RuntimeError('Inkling OBLITERATED checksum mismatch')
+    if gguf_metadata_string(INK_OBL_MODEL, 'general.architecture') != 'inkling2_loop':raise RuntimeError('unexpected architecture')
+    return dict(bytes=stat.st_size, mtime_ns=stat.st_mtime_ns)
+
+
+# Qwen4-35B-A3B on the pinned Strata runtime (2026-12-04 research: docs/qwen4-35b-a3b-research-20261204.md).
+# Model files are hard links of the converted UD-IQ4_XS trunk (byte-exact split of Unsloth's shard 1) and Unsloth's IQ4_NL engram shard.
+QWEN4_DIR = HOME / 'models/qwen4-35b-a3b-iq4xs'
+QWEN4_TRUNK = QWEN4_DIR / 'qwen4-35b-a3b-UD-IQ4_XS-trunk40.gguf'
+QWEN4_ENGRAM = QWEN4_DIR / 'Qwen4-35B-A3B-engram-IQ4_NL-shard2.gguf'
+QWEN4_ENGRAM_SHA256 = '419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4'   # Hugging Face LFS oid (UD-IQ3_XXS shard 2 = the IQ4_NL table)
+QWEN4_WRAPPER = Path(__file__).resolve().parent / 'strata/serve-strata.sh'
+QWEN4_PROFILES = (
+    ('qwen4-256k', 'Qwen4 35B Strata 256K', 'qwen4-35b-a3b-256k', 262144, 'int8'),
+    ('qwen4-1m', 'Qwen4 35B Strata 1M', 'qwen4-35b-a3b-1m', 1048576, 'q4_0'),
+)
+
+
+def verify_qwen4(measured, launch_configs):
+    for path in (QWEN4_WRAPPER, *(config['exe'] for config in launch_configs.values())):
+        if not os.access(path, os.X_OK):raise RuntimeError(f'not executable: {path}')
+    if registry.sha256_file(QWEN4_ENGRAM) != QWEN4_ENGRAM_SHA256:raise RuntimeError('Qwen4 engram checksum mismatch')
+    if gguf_metadata_string(QWEN4_TRUNK, 'general.architecture') != 'qwen4exp':raise RuntimeError('unexpected Qwen4 trunk architecture')
+    trunk_sha = registry.sha256_file(QWEN4_TRUNK)
+    if measured.get('trunk_sha256') and trunk_sha != measured['trunk_sha256']:raise RuntimeError('Qwen4 trunk checksum differs from the qualified file')
+    stat = QWEN4_TRUNK.stat()
+    return dict(bytes=stat.st_size, mtime_ns=stat.st_mtime_ns), trunk_sha
+
+
+def install_qwen4(profiles, measured, config_dir):
+    launch_configs = {key: load_config(QWEN4_WRAPPER.parent / f'strata-{key}.json', HOME)
+                      for key, *_ in QWEN4_PROFILES}
+    stat, sha = verify_qwen4(measured, launch_configs)
+    outputs = {}
+    for key, name, model_id, ctx, kv in QWEN4_PROFILES:
+        target = config_dir.resolve() / f'strata-{key}.runtime.json'
+        outputs[target] = launch_configs[key]
+        profiles[key] = registry.qwen4_strata_profile(key, QWEN4_WRAPPER, target, QWEN4_TRUNK, stat, sha, ctx, kv,
+                                                      measured[key], name, model_id)
+    return outputs
+
+
 def install_runtime():
     RUNTIME.mkdir(parents=True, exist_ok=True)
     manifest = {}
@@ -157,35 +272,60 @@ def install_model():
     return dict(bytes=stat.st_size, mtime_ns=stat.st_mtime_ns)
 
 
-def merge(config_path, dry_run=False, obliterated=None, swift_cache_ram=None):
+def merge(config_path, dry_run=False, obliterated=None, swift_cache_ram=None, gsq=None, inkling_obl=None, qwen4=None):
     """obliterated: None, or dict(kv='f16'|'q8_0', measured={...}) from the qualification run; swift_cache_ram: None (unchanged) or MiB."""
     config_path = Path(config_path)
     config = json.loads(config_path.read_text())
     existing = dict(config.get('profiles') or {})
     if 'swift' in existing:
         profiles = {'swift': existing['swift']}   # an existing Swift profile (possibly tuned by hand) is never rebuilt
+    elif existing or config.get('removed_profiles', {}).get('swift'):
+        profiles = {}   # Swift was removed on purpose (2026-12-04): never re-create it from the legacy top-level keys
     else:
         profiles = dict(registry.normalize({k: v for k, v in config.items() if k not in ('profiles', 'default_profile')})['profiles'])
     manifest = install_runtime() if not dry_run else {}
     model_stat = install_model() if not dry_run else dict(bytes=0, mtime_ns=0)
     inkling = registry.inkling_profiles(RUNTIME / 'llama-server', MODEL, model_stat, MODEL_SHA256, config['backend_port'], MEASURED)
     profiles.update(inkling)
-    swift = profiles['swift']
-    swift.setdefault('vram_loaded_mib', 19425)
-    swift.setdefault('qualification', 'Production configuration validated 2026-11-19 (262,144 context, Q4_0 KV, MTP3, 175 W).')
+    for key, value in existing.items():profiles.setdefault(key, value)   # keep profiles this script does not rebuild (e.g. obliterated)
+    swift = profiles.get('swift')
+    if swift:
+        swift.setdefault('vram_loaded_mib', 19425)
+        swift.setdefault('qualification', 'Production configuration validated 2026-11-19 (262,144 context, Q4_0 KV, MTP3, 175 W).')
     config['profiles'] = profiles
-    config.setdefault('default_profile', 'swift')
-    if swift_cache_ram is not None:apply_swift_cache(config, swift_cache_ram)
+    config.setdefault('default_profile', 'swift' if swift else next(iter(profiles)))
+    if swift_cache_ram is not None:
+        if not swift:raise SystemExit('--swift-cache-ram: the Swift profile was removed')
+        apply_swift_cache(config, swift_cache_ram)
     if obliterated:
         template_sha = install_template() if not dry_run else '0' * 64
         obl_stat = verify_obliterated() if not dry_run else dict(bytes=OBLITERATED_BYTES, mtime_ns=0)
         profiles['obliterated'] = registry.obliterated_profile(STOCK_RUNTIME, OBLITERATED_MODEL, obl_stat, OBLITERATED_SHA256, config['backend_port'],
                                                                TEMPLATE_FILE, template_sha, obliterated['kv'], obliterated['measured'],
                                                                cache_ram=obliterated.get('cache_ram', 8192))
+    if gsq:
+        if not dry_run:install_gsq_runtime()
+        gsq_stat = install_gsq_model() if not dry_run else dict(bytes=GSQ_BYTES, mtime_ns=0)
+        profiles['inkling-gsq'] = registry.gsq_profile(GSQ_RUNTIME / 'llama-server', GSQ_MODEL, gsq_stat, GSQ_SHA256, config['backend_port'], gsq)
+    if inkling_obl:
+        if not dry_run:install_gsq_runtime()
+        tsha = install_inkling_template() if not dry_run else '0' * 64
+        ostat = install_inkling_obliterated_model() if not dry_run else dict(bytes=INK_OBL_BYTES, mtime_ns=0)
+        profiles['inkling-obliterated'] = registry.inkling_obliterated_profile(GSQ_RUNTIME / 'llama-server', INK_OBL_MODEL, ostat, INK_OBL_SHA256,
+                                                                               config['backend_port'], INK_TEMPLATE_FILE, tsha, inkling_obl)
+    launch_configs = {}
+    if qwen4:
+        if dry_run:
+            for key in ('qwen4-256k', 'qwen4-1m'):profiles.pop(key, None)
+        else:launch_configs = install_qwen4(profiles, qwen4, config_path.parent)
     registry.normalize(config)   # validates before anything is written
     if dry_run:
         print(json.dumps({k: dict(model_id=p['model_id'], context=p['context'], kv=p['kv'], microbatch=p['microbatch']) for k, p in profiles.items()}, indent=1))
         return config
+    for target, launch_config in launch_configs.items():
+        temporary = target.with_suffix('.tmp')
+        temporary.write_text(json.dumps(launch_config, indent=2) + '\n', encoding='utf-8')
+        temporary.replace(target)
     backup = config_path.with_name(f'config.json.before-profiles-{time.strftime("%Y%m%dT%H%M%S")}')
     shutil.copy2(config_path, backup);backup.chmod(0o600)
     config_path.write_text(json.dumps(config, indent=2) + '\n');config_path.chmod(0o600)
@@ -201,9 +341,14 @@ if __name__ == '__main__':
     parser.add_argument('--obliterated-measured', help='JSON from the qualification run: loaded_mib, peak_mib, process_floor_mib, qualification, qualification_status')
     parser.add_argument('--obliterated-cache-ram', type=int, default=8192)
     parser.add_argument('--swift-cache-ram', type=int, help='set --cache-ram (MiB) on Swift only after the client-isolation qualification passed')
+    parser.add_argument('--gsq-measured', help='add/refresh the Inkling GSQ 256K profile; JSON: loaded_mib, peak_mib, process_floor_mib, qualification, qualification_status, notes')
+    parser.add_argument('--inkling-obliterated-measured', help='add/refresh the Inkling OBLITERATED 256K profile; JSON like --gsq-measured')
+    parser.add_argument('--qwen4-strata-measured', help='add/refresh the Strata Qwen4 profiles (256K int8, 1M q4); JSON {qwen4-256k: {...}, qwen4-1m: {...}}')
     args = parser.parse_args()
     obl = None
     if args.obliterated_kv:
         if not args.obliterated_measured:parser.error('--obliterated-kv needs --obliterated-measured')
         obl = dict(kv=args.obliterated_kv, measured=json.loads(Path(args.obliterated_measured).read_text()), cache_ram=args.obliterated_cache_ram)
-    merge(args.config, args.dry_run, obl, args.swift_cache_ram)
+    merge(args.config, args.dry_run, obl, args.swift_cache_ram, json.loads(Path(args.gsq_measured).read_text()) if args.gsq_measured else None,
+          json.loads(Path(args.inkling_obliterated_measured).read_text()) if args.inkling_obliterated_measured else None,
+          json.loads(Path(args.qwen4_strata_measured).read_text()) if args.qwen4_strata_measured else None)

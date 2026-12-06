@@ -108,6 +108,22 @@ class Base(unittest.IsolatedAsyncioTestCase):
 
 
 class ProfileRegistryTests(unittest.TestCase):
+    def test_qwen4_launch_templates_keep_the_runtime_pinned_per_profile(self):
+        from strata_config import load_config
+
+        templates = Path(__file__).with_name('strata')
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            for profile, runtime, kv, context in (
+                ('256k', 'runtimes/strata-qwen4-0.1.74/bin/strata', 'int8', '262144'),
+                ('1m', 'runtimes/strata-qwen4-ac85058/strata', 'q4_0', '1048576'),
+            ):
+                config = load_config(templates / f'strata-qwen4-{profile}.json', root)
+                flags = registry.parse_argv([config['exe'], *config['args']])
+                self.assertEqual(config['exe'], (root / runtime).as_posix())
+                self.assertEqual((flags['kv'], flags['max-context'], flags['spec'], flags['ple-io']), (kv, context, '3', 'ram'))
+                self.assertTrue(Path(flags['native']).is_relative_to(root))
+
     def test_legacy_single_model_config_becomes_one_swift_profile(self):
         legacy=dict(model_id='swift-1.5',argv=['/bin/server','-c','262144','-ub','128','-ctk','q4_0','-ctv','q4_0'],context=262144,sampling=dict(seed=42))
         config=registry.normalize(legacy)

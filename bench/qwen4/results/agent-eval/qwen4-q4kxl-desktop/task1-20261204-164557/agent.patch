@@ -1,0 +1,44 @@
+diff --git a/requests/models.py b/requests/models.py
+index e7d292d..1533925 100644
+--- a/requests/models.py
++++ b/requests/models.py
+@@ -397,13 +397,14 @@ class PreparedRequest(RequestEncodingMixin, RequestHooksMixin):
+         # In general, we want to try IDNA encoding the hostname if the string contains
+         # non-ASCII characters. This allows users to automatically get the correct IDNA
+         # behaviour. For strings containing only ASCII characters, we need to also verify
+-        # it doesn't start with a wildcard (*), before allowing the unencoded hostname.
++        # it doesn't start with a wildcard (*) or a dot (.), before allowing the
++        # unencoded hostname.
+         if not unicode_is_ascii(host):
+             try:
+                 host = self._get_idna_encoded_host(host)
+             except UnicodeError:
+                 raise InvalidURL('URL has an invalid label.')
+-        elif host.startswith(u'*'):
++        elif host.startswith((u'*', u'.')):
+             raise InvalidURL('URL has an invalid label.')
+ 
+         # Carefully reconstruct the network location
+diff --git a/tests/test_requests.py b/tests/test_requests.py
+index 463e8bf..2528161 100644
+--- a/tests/test_requests.py
++++ b/tests/test_requests.py
+@@ -81,6 +81,7 @@ class TestRequests:
+             (InvalidSchema, 'localhost.localdomain:3128/'),
+             (InvalidSchema, '10.122.1.1:3128/'),
+             (InvalidURL, 'http://'),
++            (InvalidURL, 'http://.example.com'),
+         ))
+     def test_invalid_url(self, exception, url):
+         with pytest.raises(exception):
+@@ -2486,8 +2487,10 @@ class TestPreparingURLs(object):
+         (
+             b"http://*.google.com",
+             b"http://*",
++            b"http://.google.com",
+             u"http://*.google.com",
+             u"http://*",
++            u"http://.google.com",
+             u"http://â˜ƒ.net/"
+         )
+     )

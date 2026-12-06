@@ -1,0 +1,32 @@
+diff --git a/CHANGES b/CHANGES
+index bc32362..39fb5c6 100644
+--- a/CHANGES
++++ b/CHANGES
+@@ -16,6 +16,11 @@ Features added
+ Bugs fixed
+ ----------
+ 
++* #9575: autodoc: Do not show the return type of a class in the description
++  when ``autodoc_typehints`` is set to ``"description"`` or ``"both"``.
++  A class has no return type of its own; the return annotation of its
++  constructor is shown on the ``__init__`` method instead.
++
+ Testing
+ --------
+ 
+diff --git a/sphinx/ext/autodoc/typehints.py b/sphinx/ext/autodoc/typehints.py
+index 0676816..70e8881 100644
+--- a/sphinx/ext/autodoc/typehints.py
++++ b/sphinx/ext/autodoc/typehints.py
+@@ -28,7 +28,10 @@ def record_typehints(app: Sphinx, objtype: str, name: str, obj: Any,
+             for param in sig.parameters.values():
+                 if param.annotation is not param.empty:
+                     annotation[param.name] = typing.stringify(param.annotation, mode)
+-            if sig.return_annotation is not sig.empty:
++            if sig.return_annotation is not sig.empty and objtype != 'class':
++                # A class has no return type of its own.  The return annotation of
++                # its constructor belongs to the ``__init__`` method, which is
++                # documented separately (see #9575).
+                 annotation['return'] = typing.stringify(sig.return_annotation, mode)
+     except (TypeError, ValueError):
+         pass

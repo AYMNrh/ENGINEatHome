@@ -1,0 +1,41 @@
+{
+  "label": "swift-server",
+  "model_id": "swift-1.5-qwen3.8-27b",
+  "task": "pytest-dev__pytest-10081",
+  "task_index": 2,
+  "passed": true,
+  "strict_passed": true,
+  "agent_finished": true,
+  "timed_out": false,
+  "agent_seconds": 710.5,
+  "grade": {
+    "passed": true,
+    "tests": 21,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "returncode": 0
+  },
+  "finish_reason": {
+    "kind": "completed"
+  },
+  "tool_calls": 30,
+  "tool_results": 30,
+  "tool_errors": 0,
+  "duplicate_calls": 0,
+  "tools_by_name": {
+    "bash": 22,
+    "read": 2,
+    "grep": 3,
+    "edit": 2,
+    "write": 1
+  },
+  "model_requests": 29,
+  "model_errors": 0,
+  "model_seconds": 650.0,
+  "prompt_tokens": 736752,
+  "completion_tokens": 17693,
+  "usage_reported_requests": 29,
+  "context_capacity": 262144,
+  "max_tokens": 32768
+}

@@ -1,0 +1,27 @@
+diff --git a/requests/models.py b/requests/models.py
+index e7d292d..e413c32 100644
+--- a/requests/models.py
++++ b/requests/models.py
+@@ -398,6 +398,10 @@ class PreparedRequest(RequestEncodingMixin, RequestHooksMixin):
+         # non-ASCII characters. This allows users to automatically get the correct IDNA
+         # behaviour. For strings containing only ASCII characters, we need to also verify
+         # it doesn't start with a wildcard (*), before allowing the unencoded hostname.
++        # We also validate ASCII hosts (e.g. rejecting empty labels such as
++        # http://.example.com) so that they raise a requests exception here rather
++        # than the UnicodeError raised later in the network layer. IPv6 literals
++        # are exempt, as they are not IDNA-encoded.
+         if not unicode_is_ascii(host):
+             try:
+                 host = self._get_idna_encoded_host(host)
+@@ -405,6 +409,11 @@ class PreparedRequest(RequestEncodingMixin, RequestHooksMixin):
+                 raise InvalidURL('URL has an invalid label.')
+         elif host.startswith(u'*'):
+             raise InvalidURL('URL has an invalid label.')
++        elif not (host.startswith('[') and host.endswith(']')):
++            try:
++                host.encode('idna')
++            except UnicodeError:
++                raise InvalidURL('URL has an invalid label.')
+ 
+         # Carefully reconstruct the network location
+         netloc = auth or ''

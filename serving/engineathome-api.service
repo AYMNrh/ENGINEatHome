@@ -1,5 +1,5 @@
 [Unit]
-Description=ENGINEatHome private stock Swift API gateway
+Description=ENGINEatHome private inference gateway (sample unit)
 Wants=network-online.target tailscaled.service
 After=network-online.target tailscaled.service
 StartLimitIntervalSec=300
@@ -7,13 +7,12 @@ StartLimitBurst=20
 
 [Service]
 Type=simple
-User=marvin
-Group=marvin
-WorkingDirectory=/home/marvin/llm/serving
-Environment=HOME=/home/marvin
+User=engineathome
+Group=engineathome
+WorkingDirectory=/opt/engineathome/serving
 Environment=PYTHONDONTWRITEBYTECODE=1
-ExecStartPre=+/usr/bin/nvidia-smi -i GPU-b126442a-6848-979a-7bc0-9bfbba279621 -pl 175
-ExecStart=/home/marvin/llm/serving-venv/bin/python /home/marvin/llm/serving/gateway.py --config /home/marvin/llm/serving/config.json
+ExecStartPre=+/usr/bin/nvidia-smi -i 0 -pl 175
+ExecStart=/opt/engineathome/venv/bin/python /opt/engineathome/serving/gateway.py --config /etc/engineathome/config.json
 StateDirectory=engineathome
 StateDirectoryMode=0700
 Restart=on-failure

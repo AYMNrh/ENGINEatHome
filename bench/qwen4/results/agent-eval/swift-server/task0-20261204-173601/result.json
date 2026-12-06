@@ -1,0 +1,40 @@
+{
+  "label": "swift-server",
+  "model_id": "swift-1.5-qwen3.8-27b",
+  "task": "psf__requests-1142",
+  "task_index": 0,
+  "passed": true,
+  "strict_passed": true,
+  "agent_finished": true,
+  "timed_out": false,
+  "agent_seconds": 330.9,
+  "grade": {
+    "passed": true,
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "returncode": 0
+  },
+  "finish_reason": {
+    "kind": "completed"
+  },
+  "tool_calls": 22,
+  "tool_results": 22,
+  "tool_errors": 0,
+  "duplicate_calls": 0,
+  "tools_by_name": {
+    "bash": 12,
+    "grep": 4,
+    "read": 5,
+    "edit": 1
+  },
+  "model_requests": 22,
+  "model_errors": 0,
+  "model_seconds": 330.4,
+  "prompt_tokens": 285134,
+  "completion_tokens": 9491,
+  "usage_reported_requests": 22,
+  "context_capacity": 262144,
+  "max_tokens": 32768
+}
