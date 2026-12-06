@@ -5,7 +5,8 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 from bench.qwen4.publication import fidelity_ranking
-from bench.render_cards import BORDER, CYAN, MUTED, ROOT, WHITE, Card, load
+from bench.render_cards import CYAN, GREEN, MUTED, ROOT, WHITE, Card, load
+from bench.swift_serving_cards import draw_throughput
 
 
 # Use the named captures from the leaderboard, keeping RAM and SSD runs separate.
@@ -40,45 +41,45 @@ def format_stat(value, decimals=0):
 
 
 def draw_performance(card, captures):
-    card.rect((52, 367, 1548, 870), outline=BORDER)
-    card.text(77, 387, 'INFERENCE BENCHMARK', 26, WHITE, True)
-    if not captures:
-        card.text(77, 456, 'No matched serving benchmark for this quality control.', 24, MUTED)
-        return
-
     run = captures[0][0]
-    draft = f'MTP depth {run["mtp"]}' if isinstance(run['mtp'], int) else run['mtp']
-    card.text(77, 427, f'{run["engine"]} · {run["context_capacity"]:,} capacity · {run["kv"].upper()} KV · {draft}',
-              22, MUTED)
-    columns = (77, 265, 453, 641, 813, 991, 1172, 1352)
-    labels = ('PROMPT TOKENS', 'DECODE tok/s', 'PREFILL tok/s', 'TTFT s', 'VRAM GiB',
-              'HOST RAM GiB', 'READ MiB', 'MEAN GPU W')
-    for x, label in zip(columns, labels):
-        card.text(x, 476, label, 20, MUTED, True, width=175)
-
-    y = 520
+    chart_rows = []
+    split_placement = len(captures) > 1
     for rows in captures:
-        run = rows[0]
-        details = [run['run'], f'{run["engram"]} Engram']
-        if run.get('startup_s') is not None:
-            details.append(f'{run["startup_s"]} s startup')
-        if run.get('windows_commit_gib') is not None:
-            details.append(f'{run["windows_commit_gib"]} GiB Windows commit')
-        card.text(77, y, ' · '.join(details), 20, MUTED)
-        y += 37
         for row in rows:
             m = row['metrics']
+            label = f'{m["prompt_tokens"]:,} tokens'
+            if split_placement:
+                label += f' / {row["engram"].split()[-1]}'
             vram = m['vram_peak_mib'] / 1024 if m.get('vram_peak_mib') is not None else None
-            values = (
-                format_stat(m['prompt_tokens']), format_stat(m['decode_tok_s'], 1),
-                format_stat(m['prefill_tok_s']), format_stat(m['ttft_s'], 2),
-                format_stat(vram, 2), format_stat(m.get('sys_ram_used_peak_gib'), 2),
-                format_stat(m.get('disk_read_mib'), 1), format_stat(m.get('power_mean_w'), 1),
+            details = (
+                f'{format_stat(m["ttft_s"], 2)} s TTFT / {format_stat(vram, 2)} GiB VRAM',
+                f'{format_stat(m.get("sys_ram_used_peak_gib"), 2)} GiB RAM / '
+                f'{format_stat(m.get("disk_read_mib"), 1)} MiB read / '
+                f'{format_stat(m.get("power_mean_w"), 1)} W avg',
             )
-            for x, value in zip(columns, values):
-                card.text(x, y, value, 26, CYAN if x == columns[1] else WHITE, width=175)
-            y += 41
-        y += 12
+            chart_rows.append((label, details, m['prefill_tok_s'], m['decode_tok_s']))
+    draw_throughput(card, chart_rows, input_heading='ACTUAL PROMPT TOKENS',
+                    prefill_max=10_000, decode_max=300, row_spacing=95 if split_placement else 126)
+
+    draft = f'MTP depth {run["mtp"]}' if isinstance(run['mtp'], int) else run['mtp']
+    engram = 'IQ4_NL RAM and SSD' if split_placement else run['engram']
+    card.text(70, 846,
+              f'{run["engine"]} / {run["context_capacity"]:,} capacity / {run["kv"].upper()} KV / {draft} / {engram} Engram',
+              20, MUTED)
+    card.text(70, 877, 'Bar scales: prefill 0–10,000 tok/s / decode 0–300 tok/s', 19, MUTED)
+
+
+def draw_quality_control(card, metrics):
+    card.text(70, 375, 'PERPLEXITY / CAMPAIGN CORPUS', 25, WHITE, True)
+    for i, (label, value, color) in enumerate((
+        ('Q8_0 quality control', metrics['perplexity'], CYAN),
+        ('UD-Q8_K_XL reference', metrics['reference_ppl'], GREEN),
+    )):
+        y = 453 + i * 126
+        card.text(70, y - 8, label, 29, WHITE, True)
+        card.bar(560, y + 32, 890, value, 7, color, f'{value:.4f}')
+    card.text(70, 755, 'No matched serving benchmark for this quality control.', 24, MUTED)
+    card.text(70, 877, 'Bar scale: perplexity 0–7', 19, MUTED)
 
 
 def render_card(model, record, captures, kld_rank, top_rank, count, filename):
@@ -90,11 +91,13 @@ def render_card(model, record, captures, kld_rank, top_rank, count, filename):
     card.metric(2, 'TOP-1 AGREEMENT', f'{m["top1_pct"]:.2f}%', 'Higher is closer')
     card.metric(3, 'PERPLEXITY', f'{m["perplexity"]:.4f}', f'Reference {m["reference_ppl"]:.4f}', CYAN)
 
-    draw_performance(card, captures)
-    card.text(77, 887, f'Experts: {model["experts"]} · Dense: {model["dense"]}', 19, MUTED)
+    if captures:
+        draw_performance(card, captures)
+    else:
+        draw_quality_control(card, m)
     card.footer([f'Fidelity reference: UD-Q8_K_XL + Q8_0 Engram. Scoring: {record["engine"]}, 16,320 tokens.',
-                 'KLD compares probability distributions. Top-1 counts matching most-probable tokens.',
-                 'Serving rows use actual prompt lengths. VRAM and host RAM are sampled device/system peaks.'])
+                 f'Routed experts: {model["experts"]}',
+                 f'Dense weights: {model["dense"]}'])
     card.save(filename)
 
 
@@ -106,7 +109,7 @@ def main():
         slug = record['model_id']
         model = data['models'][slug]
         title = f'#{kld_rank} · {model["name"]}'
-        filename = f'qwen4-fidelity-{slug}.png'
+        filename = f'qwen4-benchmark-{slug}.png'
         captures = performance_captures(slug, data['records'])
         render_card(model, record, captures, kld_rank, top_rank, len(ranked), filename)
         m = record['metrics']

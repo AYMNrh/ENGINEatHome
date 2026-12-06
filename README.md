@@ -30,81 +30,81 @@ The [leaderboard](docs/leaderboard.md) separates hardware, engine versions, draf
 
 ## Model fidelity cards
 
-Cards are ordered by mean KLD against the UD-Q8_K_XL + Q8_0 Engram reference. Expand a card for decode, prefill, time to first token, memory, disk reads, and GPU power at measured prompt lengths. Select the image for raw results and reproduction commands. [Fidelity leaderboard](docs/leaderboard.md#distribution-fidelity)
+Cards are ordered by mean KLD against the UD-Q8_K_XL + Q8_0 Engram reference. Expand a card for prefill and decode bar charts at measured prompt lengths, with time to first token, peak VRAM and host RAM, disk reads, and GPU power. Select the image for raw results and reproduction commands. [Fidelity leaderboard](docs/leaderboard.md#distribution-fidelity)
 
 <!-- QWEN4 FIDELITY CARDS START -->
 
 **#1 · Desktop custom Q6_K + BF16 + Q8_0 Engram · KLD 0.02361 · Top-1 94.33% (#1) · PPL 5.9382 · 29K decode 151.5 tok/s**
 
-[![#1 · Desktop custom Q6_K + BF16 + Q8_0 Engram · KLD 0.02361 · Top-1 94.33% (#1) · PPL 5.9382 · 29K decode 151.5 tok/s](docs/assets/qwen4-fidelity-desktop-mixq6.png)](docs/models/desktop-mixq6.md)
+[![#1 · Desktop custom Q6_K + BF16 + Q8_0 Engram · KLD 0.02361 · Top-1 94.33% (#1) · PPL 5.9382 · 29K decode 151.5 tok/s](docs/assets/qwen4-benchmark-desktop-mixq6.png)](docs/models/desktop-mixq6.md)
 
 <details>
 <summary>#2 · Qwen4 Q8_0 quality control · KLD 0.02853 · Top-1 93.44% (#2) · PPL 5.9236 · No matched serving run</summary>
 
-[![#2 · Qwen4 Q8_0 quality control · KLD 0.02853 · Top-1 93.44% (#2) · PPL 5.9236 · No matched serving run](docs/assets/qwen4-fidelity-q80.png)](docs/models/q80.md)
+[![#2 · Qwen4 Q8_0 quality control · KLD 0.02853 · Top-1 93.44% (#2) · PPL 5.9236 · No matched serving run](docs/assets/qwen4-benchmark-q80.png)](docs/models/q80.md)
 
 </details>
 
 <details>
 <summary>#3 · Desktop custom Q6 + BF16 + IQ4_NL Engram · KLD 0.02965 · Top-1 93.34% (#4) · PPL 5.9579 · 29K decode 100.3 tok/s</summary>
 
-[![#3 · Desktop custom Q6 + BF16 + IQ4_NL Engram · KLD 0.02965 · Top-1 93.34% (#4) · PPL 5.9579 · 29K decode 100.3 tok/s](docs/assets/qwen4-fidelity-desktop-mixq6-iq4.png)](docs/models/desktop-mixq6-iq4.md)
+[![#3 · Desktop custom Q6 + BF16 + IQ4_NL Engram · KLD 0.02965 · Top-1 93.34% (#4) · PPL 5.9579 · 29K decode 100.3 tok/s](docs/assets/qwen4-benchmark-desktop-mixq6-iq4.png)](docs/models/desktop-mixq6-iq4.md)
 
 </details>
 
 <details>
 <summary>#4 · Desktop Qwen4 UD-Q6_K_XL · KLD 0.03080 · Top-1 93.43% (#3) · PPL 5.9358 · 29K decode 153.1 tok/s</summary>
 
-[![#4 · Desktop Qwen4 UD-Q6_K_XL · KLD 0.03080 · Top-1 93.43% (#3) · PPL 5.9358 · 29K decode 153.1 tok/s](docs/assets/qwen4-fidelity-desktop-q6kxl.png)](docs/models/desktop-q6kxl.md)
+[![#4 · Desktop Qwen4 UD-Q6_K_XL · KLD 0.03080 · Top-1 93.43% (#3) · PPL 5.9358 · 29K decode 153.1 tok/s](docs/assets/qwen4-benchmark-desktop-q6kxl.png)](docs/models/desktop-q6kxl.md)
 
 </details>
 
 <details>
 <summary>#5 · Desktop Q4_K_XL + BF16 dense · KLD 0.04082 · Top-1 92.18% (#7) · PPL 5.9703 · 29K decode 150.4 / 160.5 tok/s (RAM / SSD)</summary>
 
-[![#5 · Desktop Q4_K_XL + BF16 dense · KLD 0.04082 · Top-1 92.18% (#7) · PPL 5.9703 · 29K decode 150.4 / 160.5 tok/s (RAM / SSD)](docs/assets/qwen4-fidelity-desktop-q4-bf16.png)](docs/models/desktop-q4-bf16.md)
+[![#5 · Desktop Q4_K_XL + BF16 dense · KLD 0.04082 · Top-1 92.18% (#7) · PPL 5.9703 · 29K decode 150.4 / 160.5 tok/s (RAM / SSD)](docs/assets/qwen4-benchmark-desktop-q4-bf16.png)](docs/models/desktop-q4-bf16.md)
 
 </details>
 
 <details>
 <summary>#6 · Desktop Q4_K_XL + Q8_0 Engram · KLD 0.04099 · Top-1 92.47% (#5) · PPL 5.9337 · 29K decode 189.7 tok/s</summary>
 
-[![#6 · Desktop Q4_K_XL + Q8_0 Engram · KLD 0.04099 · Top-1 92.47% (#5) · PPL 5.9337 · 29K decode 189.7 tok/s](docs/assets/qwen4-fidelity-desktop-q4-q8.png)](docs/models/desktop-q4-q8.md)
+[![#6 · Desktop Q4_K_XL + Q8_0 Engram · KLD 0.04099 · Top-1 92.47% (#5) · PPL 5.9337 · 29K decode 189.7 tok/s](docs/assets/qwen4-benchmark-desktop-q4-q8.png)](docs/models/desktop-q4-q8.md)
 
 </details>
 
 <details>
 <summary>#7 · Desktop Qwen4 UD-Q4_K_XL · KLD 0.04224 · Top-1 92.25% (#6) · PPL 5.9299 · 29K decode 202.2 tok/s</summary>
 
-[![#7 · Desktop Qwen4 UD-Q4_K_XL · KLD 0.04224 · Top-1 92.25% (#6) · PPL 5.9299 · 29K decode 202.2 tok/s](docs/assets/qwen4-fidelity-desktop-q4kxl.png)](docs/models/desktop-q4kxl.md)
+[![#7 · Desktop Qwen4 UD-Q4_K_XL · KLD 0.04224 · Top-1 92.25% (#6) · PPL 5.9299 · 29K decode 202.2 tok/s](docs/assets/qwen4-benchmark-desktop-q4kxl.png)](docs/models/desktop-q4kxl.md)
 
 </details>
 
 <details>
 <summary>#8 · Server IQ4_XS + full BF16 dense · KLD 0.04891 · Top-1 91.78% (#8) · PPL 5.9792 · 29K decode 103.5 tok/s</summary>
 
-[![#8 · Server IQ4_XS + full BF16 dense · KLD 0.04891 · Top-1 91.78% (#8) · PPL 5.9792 · 29K decode 103.5 tok/s](docs/assets/qwen4-fidelity-server-full-bf16.png)](docs/models/server-full-bf16.md)
+[![#8 · Server IQ4_XS + full BF16 dense · KLD 0.04891 · Top-1 91.78% (#8) · PPL 5.9792 · 29K decode 103.5 tok/s](docs/assets/qwen4-benchmark-server-full-bf16.png)](docs/models/server-full-bf16.md)
 
 </details>
 
 <details>
 <summary>#9 · Server IQ4_XS + selective BF16 · KLD 0.05297 · Top-1 91.45% (#9) · PPL 5.9843 · 29K decode 107.9 tok/s</summary>
 
-[![#9 · Server IQ4_XS + selective BF16 · KLD 0.05297 · Top-1 91.45% (#9) · PPL 5.9843 · 29K decode 107.9 tok/s](docs/assets/qwen4-fidelity-server-selective-bf16.png)](docs/models/server-selective-bf16.md)
+[![#9 · Server IQ4_XS + selective BF16 · KLD 0.05297 · Top-1 91.45% (#9) · PPL 5.9843 · 29K decode 107.9 tok/s](docs/assets/qwen4-benchmark-server-selective-bf16.png)](docs/models/server-selective-bf16.md)
 
 </details>
 
 <details>
 <summary>#10 · Server Qwen4 256K INT8 KV · KLD 0.05505 · Top-1 91.01% (#10) · PPL 5.9641 · 29K decode 121.9 tok/s</summary>
 
-[![#10 · Server Qwen4 256K INT8 KV · KLD 0.05505 · Top-1 91.01% (#10) · PPL 5.9641 · 29K decode 121.9 tok/s](docs/assets/qwen4-fidelity-server-256k.png)](docs/models/server-256k.md)
+[![#10 · Server Qwen4 256K INT8 KV · KLD 0.05505 · Top-1 91.01% (#10) · PPL 5.9641 · 29K decode 121.9 tok/s](docs/assets/qwen4-benchmark-server-256k.png)](docs/models/server-256k.md)
 
 </details>
 
 <details>
 <summary>#11 · Desktop Basalt NVFP4 + MTP · KLD 0.06616 · Top-1 90.06% (#11) · PPL 6.0103 · 29K decode 274.1 tok/s</summary>
 
-[![#11 · Desktop Basalt NVFP4 + MTP · KLD 0.06616 · Top-1 90.06% (#11) · PPL 6.0103 · 29K decode 274.1 tok/s](docs/assets/qwen4-fidelity-basalt-mtp.png)](docs/models/basalt-mtp.md)
+[![#11 · Desktop Basalt NVFP4 + MTP · KLD 0.06616 · Top-1 90.06% (#11) · PPL 6.0103 · 29K decode 274.1 tok/s](docs/assets/qwen4-benchmark-basalt-mtp.png)](docs/models/basalt-mtp.md)
 
 </details>
 
