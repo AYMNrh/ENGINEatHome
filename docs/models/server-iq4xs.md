@@ -22,7 +22,7 @@
 
 ## Distribution fidelity
 
-| Reference comparison | Mean KLD â†“ | Top-1 â†‘ | Perplexity |
+| Reference comparison | Mean KLD ↓ | Top-1 ↑ | Perplexity |
 | --- | --- | --- | --- |
 | [iq4xs-eiq4nl](../../bench/qwen4/results/release/quality.json) | 0.055053 | 91.011 | 5.964065 |
 

@@ -31,7 +31,7 @@ python -m bench.qwen4.recipes.prepare_strata E3d-0174-q4kxl-e8mmap --root "$LAB_
 
 ## Distribution fidelity
 
-| Reference comparison | Mean KLD â†“ | Top-1 â†‘ | Perplexity |
+| Reference comparison | Mean KLD ↓ | Top-1 ↑ | Perplexity |
 | --- | --- | --- | --- |
 | [q4kxl-e8](../../bench/qwen4/results/release/quality.json) | 0.040994 | 92.469 | 5.933733 |
 

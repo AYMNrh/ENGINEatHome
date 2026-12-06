@@ -28,6 +28,86 @@ The server's experimental `qwen4-1m` retains its earlier validated runtime and Q
 
 The [leaderboard](docs/leaderboard.md) separates hardware, engine versions, draft depth and workloads. Its context figures are populated input lengths. KLD measures the difference from a quantized probability distribution. The six-task coding subset and tool-replay results have separate success criteria. Earlier campaigns are indexed in the [benchmark archive](docs/benchmark-results.md).
 
+## Model fidelity cards
+
+Each card compares a set of weights against the UD-Q8_K_XL + Q8_0 Engram reference. The cards are ordered by mean KLD and also show each configuration's top-1 rank. [Fidelity leaderboard](docs/leaderboard.md#distribution-fidelity)
+
+<!-- QWEN4 FIDELITY CARDS START -->
+
+[![#1 · Desktop custom Q6_K + BF16 + Q8_0 Engram. Mean KLD 0.02361, top-1 94.33% (rank 1), perplexity 5.9382](docs/assets/qwen4-fidelity-desktop-mixq6.png)](docs/models/desktop-mixq6.md)
+
+<details>
+<summary>#2 · Qwen4 Q8_0 quality control</summary>
+
+[![#2 · Qwen4 Q8_0 quality control. Mean KLD 0.02853, top-1 93.44% (rank 2), perplexity 5.9236](docs/assets/qwen4-fidelity-q80.png)](docs/models/q80.md)
+
+</details>
+
+<details>
+<summary>#3 · Desktop custom Q6 + BF16 + IQ4_NL Engram</summary>
+
+[![#3 · Desktop custom Q6 + BF16 + IQ4_NL Engram. Mean KLD 0.02965, top-1 93.34% (rank 4), perplexity 5.9579](docs/assets/qwen4-fidelity-desktop-mixq6-iq4.png)](docs/models/desktop-mixq6-iq4.md)
+
+</details>
+
+<details>
+<summary>#4 · Desktop Qwen4 UD-Q6_K_XL</summary>
+
+[![#4 · Desktop Qwen4 UD-Q6_K_XL. Mean KLD 0.03080, top-1 93.43% (rank 3), perplexity 5.9358](docs/assets/qwen4-fidelity-desktop-q6kxl.png)](docs/models/desktop-q6kxl.md)
+
+</details>
+
+<details>
+<summary>#5 · Desktop Q4_K_XL + BF16 dense</summary>
+
+[![#5 · Desktop Q4_K_XL + BF16 dense. Mean KLD 0.04082, top-1 92.18% (rank 7), perplexity 5.9703](docs/assets/qwen4-fidelity-desktop-q4-bf16.png)](docs/models/desktop-q4-bf16.md)
+
+</details>
+
+<details>
+<summary>#6 · Desktop Q4_K_XL + Q8_0 Engram</summary>
+
+[![#6 · Desktop Q4_K_XL + Q8_0 Engram. Mean KLD 0.04099, top-1 92.47% (rank 5), perplexity 5.9337](docs/assets/qwen4-fidelity-desktop-q4-q8.png)](docs/models/desktop-q4-q8.md)
+
+</details>
+
+<details>
+<summary>#7 · Desktop Qwen4 UD-Q4_K_XL</summary>
+
+[![#7 · Desktop Qwen4 UD-Q4_K_XL. Mean KLD 0.04224, top-1 92.25% (rank 6), perplexity 5.9299](docs/assets/qwen4-fidelity-desktop-q4kxl.png)](docs/models/desktop-q4kxl.md)
+
+</details>
+
+<details>
+<summary>#8 · Server IQ4_XS + full BF16 dense</summary>
+
+[![#8 · Server IQ4_XS + full BF16 dense. Mean KLD 0.04891, top-1 91.78% (rank 8), perplexity 5.9792](docs/assets/qwen4-fidelity-server-full-bf16.png)](docs/models/server-full-bf16.md)
+
+</details>
+
+<details>
+<summary>#9 · Server IQ4_XS + selective BF16</summary>
+
+[![#9 · Server IQ4_XS + selective BF16. Mean KLD 0.05297, top-1 91.45% (rank 9), perplexity 5.9843](docs/assets/qwen4-fidelity-server-selective-bf16.png)](docs/models/server-selective-bf16.md)
+
+</details>
+
+<details>
+<summary>#10 · Server Qwen4 256K INT8 KV</summary>
+
+[![#10 · Server Qwen4 256K INT8 KV. Mean KLD 0.05505, top-1 91.01% (rank 10), perplexity 5.9641](docs/assets/qwen4-fidelity-server-256k.png)](docs/models/server-256k.md)
+
+</details>
+
+<details>
+<summary>#11 · Desktop Basalt NVFP4 + MTP</summary>
+
+[![#11 · Desktop Basalt NVFP4 + MTP. Mean KLD 0.06616, top-1 90.06% (rank 11), perplexity 6.0103](docs/assets/qwen4-fidelity-basalt-mtp.png)](docs/models/basalt-mtp.md)
+
+</details>
+
+<!-- QWEN4 FIDELITY CARDS END -->
+
 ## Gateway and clients
 
 The gateway owns a loopback inference process, publishes authenticated `/v1` endpoints, and manages profile changes, request leases, idle unloading, and local usage metrics. Home Assistant provides profile selection and observability. OpenCode connects through an OpenAI-compatible provider and a scoped inference key. The [serving guide](docs/production-serving.md) covers the trust boundary, deployment layout and client configuration. The [architecture audit](docs/architecture-audit.md) and [illustrated guide](docs/guide/guide.html) describe earlier system designs and their context.
@@ -44,6 +124,8 @@ Regenerate the public tables, model cards, JSON and SVG without running inferenc
 python -m bench.qwen4.publication
 python -m bench.qwen4.publication --check
 ```
+
+With Pillow installed, run `python -m bench.qwen4_fidelity_cards` to regenerate the PNG cards and their README entries from the published JSON.
 
 ## Limits and open questions
 

@@ -6,7 +6,7 @@
 
 KLD describes probability-distribution fidelity to the **quantized UD-Q8_K_XL + Q8_0 Engram reference**, with lower values closer. Top-1 agreement counts identical most-probable tokens. Neither metric ranks intelligence or agent performance. The reference perplexity is 5.932855. Basalt scored the same reference on its own decode path. The Q8_0 and Basalt figures below use raw precision (earlier rounded summaries gave 0.02850 and 0.06620).
 
-| KLD rank | Top-1 rank | Weights | Mean KLD â†“ | Top-1 â†‘ | PPL |
+| KLD rank | Top-1 rank | Weights | Mean KLD ↓ | Top-1 ↑ | PPL |
 | --- | --- | --- | --- | --- | --- |
 | 1 | 1 | [Desktop custom Q6_K + BF16 + Q8_0 Engram](models/desktop-mixq6.md) | 0.02361 | 94.33% | 5.9382 |
 | 2 | 2 | [Qwen4 Q8_0 quality control](models/q80.md) | 0.02853 | 93.44% | 5.9236 |

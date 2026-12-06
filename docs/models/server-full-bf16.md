@@ -30,7 +30,7 @@ python -m bench.qwen4.recipes.prepare_strata B4-iq4xs-all-bf16 --root "$LAB_ROOT
 
 ## Distribution fidelity
 
-| Reference comparison | Mean KLD â†“ | Top-1 â†‘ | Perplexity |
+| Reference comparison | Mean KLD ↓ | Top-1 ↑ | Perplexity |
 | --- | --- | --- | --- |
 | [iq4xs-bf16d-eiq4nl](../../bench/qwen4/results/release/quality.json) | 0.048911 | 91.777 | 5.979207 |
 

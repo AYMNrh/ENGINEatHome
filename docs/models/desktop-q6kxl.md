@@ -29,7 +29,7 @@ python -m bench.qwen4.recipes.prepare_strata E5a-0174-q6kxl-e8-q4kv-1m --root "$
 
 ## Distribution fidelity
 
-| Reference comparison | Mean KLD â†“ | Top-1 â†‘ | Perplexity |
+| Reference comparison | Mean KLD ↓ | Top-1 ↑ | Perplexity |
 | --- | --- | --- | --- |
 | [q6kxl-e8](../../bench/qwen4/results/release/quality.json) | 0.030800 | 93.431 | 5.935813 |
 

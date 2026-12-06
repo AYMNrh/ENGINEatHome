@@ -21,7 +21,7 @@
 
 ## Distribution fidelity
 
-| Reference comparison | Mean KLD â†“ | Top-1 â†‘ | Perplexity |
+| Reference comparison | Mean KLD ↓ | Top-1 ↑ | Perplexity |
 | --- | --- | --- | --- |
 | [basalt-nvfp4](../../bench/qwen4/results/release/quality.json) | 0.066160 | 90.060 | 6.010300 |
 

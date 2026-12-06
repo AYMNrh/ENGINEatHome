@@ -32,7 +32,7 @@ python -m bench.qwen4.recipes.prepare_strata E9e-mixq6-eiq4nl-direct --root "$LA
 
 ## Distribution fidelity
 
-| Reference comparison | Mean KLD â†“ | Top-1 â†‘ | Perplexity |
+| Reference comparison | Mean KLD ↓ | Top-1 ↑ | Perplexity |
 | --- | --- | --- | --- |
 | [mixq6-bf16-eiq4nl](../../bench/qwen4/results/release/quality.json) | 0.029648 | 93.339 | 5.957919 |
 

@@ -31,7 +31,7 @@ python -m bench.qwen4.recipes.prepare_strata E6b-0174-mixq6-reserve512 --root "$
 
 ## Distribution fidelity
 
-| Reference comparison | Mean KLD â†“ | Top-1 â†‘ | Perplexity |
+| Reference comparison | Mean KLD ↓ | Top-1 ↑ | Perplexity |
 | --- | --- | --- | --- |
 | [mix-q6e-bf16d-e8](../../bench/qwen4/results/release/quality.json) | 0.023606 | 94.332 | 5.938201 |
 

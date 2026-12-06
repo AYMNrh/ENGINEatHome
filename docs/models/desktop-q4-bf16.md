@@ -31,7 +31,7 @@ python -m bench.qwen4.recipes.prepare_strata E9f-q4bf16-eiq4nl-resident --root "
 
 ## Distribution fidelity
 
-| Reference comparison | Mean KLD â†“ | Top-1 â†‘ | Perplexity |
+| Reference comparison | Mean KLD ↓ | Top-1 ↑ | Perplexity |
 | --- | --- | --- | --- |
 | [q4bf16-eiq4nl](../../bench/qwen4/results/release/quality.json) | 0.040822 | 92.181 | 5.970308 |
 

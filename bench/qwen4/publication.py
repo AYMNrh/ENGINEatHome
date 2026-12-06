@@ -190,7 +190,7 @@ def card(slug, model, rows):
                                       for name in captured) + '\n```']
     quality = [r for r in rows if r['kind'].startswith('quality')]
     if quality:
-        parts += ['## Distribution fidelity\n\n' + table(['Reference comparison', 'Mean KLD â†“', 'Top-1 â†‘', 'Perplexity'], [
+        parts += ['## Distribution fidelity\n\n' + table(['Reference comparison', 'Mean KLD ↓', 'Top-1 ↑', 'Perplexity'], [
             (link(r, '../../'), show(r['metrics'].get('kld'), 6), show(r['metrics'].get('top1_pct'), 3), show(r['metrics'].get('perplexity'), 6)) for r in quality])]
     depths = [r for r in rows if r['kind'] == 'depth']
     if slug == 'server-iq4xs':
@@ -242,17 +242,24 @@ def agent_outcome(row):
     return f'{show(metrics["decode_median"], 1)} ({valid})' if metrics['eligible_for_headline'] else f'Excluded ({valid})'
 
 
+def fidelity_ranking(records):
+    # The second Basalt drafter and the server profile aliases share their weight scores.
+    rows = [r for r in records if r['kind'] == 'quality' and r['model_id'] not in ('basalt-dflash2', 'server-iq4xs')]
+    top = sorted(rows, key=lambda row: -row['metrics']['top1_pct'])
+    top_rank = {row['model_id']: rank for rank, row in enumerate(top, 1)}
+    return [(rank, top_rank[row['model_id']], row)
+            for rank, row in enumerate(sorted(rows, key=lambda row: row['metrics']['kld']), 1)]
+
+
 def leaderboard(data):
     all_rows = data['records']
     models = data['models']
     title = '# Qwen4 campaign leaderboard\n\n[Model catalog](models/README.md) Â· [Reproduction and methodology](qwen4-reproduction.md) Â· [Mixed precision](mixed-precision.md) Â· [Machine-readable data](results/qwen4-campaign.json). A dash means unavailable.'
     parts = [title, '## Distribution fidelity\n\nKLD describes probability-distribution fidelity to the **quantized UD-Q8_K_XL + Q8_0 Engram reference**, with lower values closer. Top-1 agreement counts identical most-probable tokens. Neither metric ranks intelligence or agent performance. The reference perplexity is 5.932855. Basalt scored the same reference on its own decode path. The Q8_0 and Basalt figures below use raw precision (earlier rounded summaries gave 0.02850 and 0.06620).']
-    quality = [r for r in all_rows if r['kind'] == 'quality' and r['model_id'] not in ('basalt-dflash2', 'server-iq4xs')]
-    top_rank = {r['model_id']: i for i, r in enumerate(sorted(quality, key=lambda x: -x['metrics']['top1_pct']), 1)}
-    parts += [table(['KLD rank', 'Top-1 rank', 'Weights', 'Mean KLD â†“', 'Top-1 â†‘', 'PPL'], [
-        (i, top_rank[r['model_id']], f'[{models[r["model_id"]]["name"]}](models/{r["model_id"]}.md)',
+    parts += [table(['KLD rank', 'Top-1 rank', 'Weights', 'Mean KLD ↓', 'Top-1 ↑', 'PPL'], [
+        (kld_rank, top_rank, f'[{models[r["model_id"]]["name"]}](models/{r["model_id"]}.md)',
          show(r['metrics']['kld'], 5), f'{show(r["metrics"]["top1_pct"], 2)}%', show(r['metrics']['perplexity'], 4))
-        for i, r in enumerate(sorted(quality, key=lambda x: x['metrics']['kld']), 1)])]
+        for kld_rank, top_rank, r in fidelity_ranking(all_rows)])]
     parts += ['## Inference by GPU and engine\n\nFigures are from fresh populated prompts unless the workload states otherwise. Each cell reports decode / prefill tok/s / TTFT seconds. Approximate bands use actual depths. Run IDs link to the raw capture; each row keeps its own MTP, KV, Engram and workload. The agent column shows medians only for replays that made valid tool calls on every requested turn.']
     sessions = group_by([r for r in all_rows if r['kind'] in ('depth', 'agent')], 'run')
     groups = defaultdict(list)
