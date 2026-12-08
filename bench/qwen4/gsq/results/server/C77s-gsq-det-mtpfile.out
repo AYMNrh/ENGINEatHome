@@ -1,0 +1,24 @@
+memlock: unlimited
+engine ~/llm/runtimes/strata-qwen4-0.1.77/bin/strata | args: --pack ~/llm/models/qwen4-35b-a3b-gsq-iq3xxs/pack-trunk40 --native ~/llm/models/qwen4-35b-a3b-gsq-iq3xxs/qwen4-35b-a3b-gsq-iq3xxs-trunk40.gguf --native-dense-gguf ~/llm/models/qwen4-35b-a3b-gsq-iq3xxs/qwen4-35b-a3b-gsq-iq3xxs-trunk40.gguf --ple-gguf ~/llm/models/qwen4-35b-a3b-iq4xs/Qwen4-35B-A3B-engram-IQ4_NL-shard2.gguf --ple-io ram --expert-profile ~/llm/models/qwen4-35b-a3b-iq4xs/expert-profile-uniform-40x256.bin --expert-cache auto --resident-experts --mtp ~/llm/models/qwen4-35b-a3b-gsq-iq3xxs/mtp-rt-blk40 --mtp-draft-vocab ~/llm/models/qwen4-35b-a3b-gsq-iq3xxs/mtp-rt-blk40/draft_vocab.bin --mtp-hnorm stream --mtp-q4 all --spec 4 --kv-resident 20480 --yarn-orig-ctx 1048576 --prefill 4096 --vram-reserve-mib 512 --kv int8 --max-context 262144 --suffix-draft 0 --spec 4 --deterministic | env: {'STRATA_NO_ARENA_THP': '1', 'STRATA_BF16_TC': '1'}
+=== C77s-gsq-det-mtpfile 17:12:27 depths=4096
+ready=1 after 79s  engine_pid=608274 (strata-host)  vram=15848 MiB rss=21.9G power_limit=175.00 W
+[strata] 2026-12-08 17:12:29 engine started: ~/llm/runtimes/strata-qwen4-0.1.77/bin/strata --serve --pack ~/llm/models/qwen4-35b-a3b-gsq-iq3xxs/pack-trunk40 --native ~/llm/models/qwen4-35
+strata generate: PLE table locked in RAM (--ple-io ram) in 0.9 s
+strata generate: KV streaming: 20480 of 262144 cells per QSA layer in VRAM, the K/V in 2.58 GiB of pinned RAM
+strata mtp: --mtp-q4: 9 projections as Q4_0 (20.8 MiB)
+strata mtp: draft layer loaded (native Q4_K/Q4_K), 561 MiB of VRAM (experts 432, dense 61), files read in 1.73 s (284 MiB/s)
+strata generate: expert cache auto: 17.55 GiB free, 512 MiB reserved (+174 MiB for the draft head, +256 MiB for what is allocated after the cache) -> 10240 slots
+strata generate: expert cache 10240 slots, 11.28 GiB of VRAM; policy is
+strata generate: R4 hit path ON - resident experts are computed on the GPU
+strata generate: session is up (engine 0.1.77)
+strata generate: token graph hit path: 10240 resident experts, decided on the device
+FileExpertSource: allocating 1.55 GiB page-locked cache complement
+FileExpertSource: 0.25 GiB really free for a 1.55 GiB page-locked complement; the model files' cached pages were released: 9.61 GiB free
+FileExpertSource: copied cache complement through layer 8/40 (0.26 GiB, 1 s)
+FileExpertSource: copied cache complement through layer 16/40 (0.60 GiB, 2 s)
+FileExpertSource: copied cache complement through layer 24/40 (0.90 GiB, 3 s)
+FileExpertSource: copied cache complement through layer 32/40 (1.33 GiB, 4 s)
+C77s-gsq-det-mtpfile answers 16 tokens 2774
+SYS C77s-gsq-det-mtpfile: swap in/out pages 899512 2741796 -> 899512 2741796 ; sda read/write sectors 3329625078 674997010 -> 3363373590 675057258
+PEAK C77s-gsq-det-mtpfile: VRAM 15894 MiB, power 176 W, min MemAvailable 8706 MiB, engine RSS 21.4 GiB
+=== end C77s-gsq-det-mtpfile 17:14:22 vram=1 MiB

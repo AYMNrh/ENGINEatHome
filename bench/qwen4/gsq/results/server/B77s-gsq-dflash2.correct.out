@@ -1,0 +1,70 @@
+B77s-gsq-dflash2 effort=off: IF 22/24 prompts (29/31 checks), code 20/20, tools 29/32, 95.2 s; failed [('if', 7), ('if', 11), ('tool', 5), ('tool', 6), ('tool', 15)] 
+{
+ "label": "B77s-gsq-dflash2",
+ "time": "2026-12-08 17:05:30",
+ "seconds": 191.5,
+ "fence_answers": "36/36",
+ "fence_code_pass": "36/36",
+ "fence_empty_by_cause": {},
+ "fence_reasoning_ended_with_fence": 1,
+ "multi_ok": "5/6",
+ "multi_parsed_calls": [
+  2,
+  2,
+  2,
+  1,
+  2,
+  2
+ ],
+ "multi_raw_blocks": [
+  0,
+  null,
+  null,
+  null,
+  null,
+  null
+ ],
+ "result_ok": "6/6",
+ "stream_identical": "6/6",
+ "stream_nondeterministic": 0,
+ "stream_preamble_only": [],
+ "stream_real_diffs": [],
+ "parser_failures": 0,
+ "qeval": {
+  "label": "B77s-gsq-dflash2",
+  "effort": "off",
+  "time": "2026-12-08 17:05:30",
+  "if_pass": 22,
+  "if_total": 24,
+  "if_checks": 29,
+  "if_checks_total": 31,
+  "code_pass": 20,
+  "code_total": 20,
+  "tool_pass": 29,
+  "tool_total": 32,
+  "seconds": 95.2,
+  "failed": [
+   [
+    "if",
+    7
+   ],
+   [
+    "if",
+    11
+   ],
+   [
+    "tool",
+    5
+   ],
+   [
+    "tool",
+    6
+   ],
+   [
+    "tool",
+    15
+   ]
+  ]
+ },
+ "gate_pass": true
+}

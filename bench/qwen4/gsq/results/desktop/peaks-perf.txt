@@ -1,0 +1,37 @@
+PEAK A77-gsq3xxs: min avail 6.1 GiB, max commit 93.5 GiB, max VRAM 14524 MiB, engine WS 34.8 GiB, engine private 48.3 GiB
+PERF: disk read 1.74 GiB, disk write 0.63 GiB, hard-fault page-ins 1357 MiB, pages written to pagefile 0 MiB, pagefile usage max 5.9 %, peak disk read 176 MiB/s, samples 80
+PEAK A77-q4kxl: min avail 6.0 GiB, max commit 94.1 GiB, max VRAM 14522 MiB, engine WS 34.8 GiB, engine private 48.3 GiB
+PERF: disk read 23.10 GiB, disk write 0.94 GiB, hard-fault page-ins 2992 MiB, pages written to pagefile 0 MiB, pagefile usage max 5.9 %, peak disk read 1490 MiB/s, samples 108
+PEAK A77-mixq6: min avail 3.1 GiB, max commit 97.8 GiB, max VRAM 14518 MiB, engine WS 34.8 GiB, engine private 48.3 GiB
+PERF: disk read 28.82 GiB, disk write 0.22 GiB, hard-fault page-ins 8027 MiB, pages written to pagefile 0 MiB, pagefile usage max 5.9 %, peak disk read 1452 MiB/s, samples 144
+PEAK A74-q4kxl: min avail 7.6 GiB, max commit 93.9 GiB, max VRAM 14123 MiB, engine WS 26.5 GiB, engine private 39.4 GiB
+PERF: disk read 23.24 GiB, disk write 0.26 GiB, hard-fault page-ins 2896 MiB, pages written to pagefile 0 MiB, pagefile usage max 5.9 %, peak disk read 1512 MiB/s, samples 119
+PEAK A77-gsq3xxs-r2: min avail 15.6 GiB, max commit 85.8 GiB, max VRAM 14004 MiB, engine WS 18.6 GiB, engine private 31.4 GiB
+PERF: disk read 15.68 GiB, disk write 0.19 GiB, hard-fault page-ins 3263 MiB, pages written to pagefile 0 MiB, pagefile usage max 5.9 %, peak disk read 4824 MiB/s, samples 91
+PEAK A77-q4kxl-r2: min avail 7.7 GiB, max commit 93.8 GiB, max VRAM 14118 MiB, engine WS 26.4 GiB, engine private 39.4 GiB
+PERF: disk read 21.79 GiB, disk write 0.16 GiB, hard-fault page-ins 2456 MiB, pages written to pagefile 0 MiB, pagefile usage max 5.9 %, peak disk read 1509 MiB/s, samples 102
+PEAK A77-mixq6-r2: min avail 3.1 GiB, max commit 98.0 GiB, max VRAM 14122 MiB, engine WS 30.9 GiB, engine private 43.3 GiB
+PERF: disk read 30.57 GiB, disk write 0.16 GiB, hard-fault page-ins 7116 MiB, pages written to pagefile 0 MiB, pagefile usage max 5.9 %, peak disk read 1547 MiB/s, samples 130
+PEAK B77-gsq-mtpfile-r2: min avail 15.9 GiB, max commit 86.2 GiB, max VRAM 14006 MiB, engine WS 18.8 GiB, engine private 31.7 GiB
+PERF: disk read 15.07 GiB, disk write 0.08 GiB, hard-fault page-ins 2681 MiB, pages written to pagefile 0 MiB, pagefile usage max 6.0 %, peak disk read 4090 MiB/s, samples 60
+PEAK B77-q4kxl-mtp1207: min avail 7.9 GiB, max commit 94.3 GiB, max VRAM 14060 MiB, engine WS 26.8 GiB, engine private 39.6 GiB
+PERF: disk read 20.41 GiB, disk write 0.09 GiB, hard-fault page-ins 2709 MiB, pages written to pagefile 0 MiB, pagefile usage max 6.0 %, peak disk read 1471 MiB/s, samples 90
+PEAK A77-gsq3xxs-e8: min avail 16.1 GiB, max commit 86.1 GiB, max VRAM 14104 MiB, engine WS 18.6 GiB, engine private 31.5 GiB
+PERF: disk read 14.90 GiB, disk write 0.08 GiB, hard-fault page-ins 2677 MiB, pages written to pagefile 0 MiB, pagefile usage max 6.0 %, peak disk read 3272 MiB/s, samples 79
+PEAK C77-gsq-det-nospec: min avail 16.7 GiB, max commit 85.9 GiB, max VRAM 14113 MiB, engine WS 17.8 GiB, engine private 30.7 GiB
+PEAK C77-gsq-det-mtp-rt-iq4nl: min avail 16.5 GiB, max commit 85.6 GiB, max VRAM 14071 MiB, engine WS 18.1 GiB, engine private 31.0 GiB
+PEAK C77-gsq-det-mtp-rt-iq4nl-1207: min avail 16.4 GiB, max commit 85.6 GiB, max VRAM 14060 MiB, engine WS 18.1 GiB, engine private 31.0 GiB
+PEAK C77-gsq-det-mtp-rt-blk40: min avail 16.5 GiB, max commit 85.6 GiB, max VRAM 14057 MiB, engine WS 18.1 GiB, engine private 31.0 GiB
+PEAK C77-gsq-det-dflash2: min avail 16.6 GiB, max commit 85.5 GiB, max VRAM 14067 MiB, engine WS 17.9 GiB, engine private 30.8 GiB
+PEAK B77-gsq-mtpold: min avail 16.0 GiB, max commit 86.1 GiB, max VRAM 13990 MiB, engine WS 18.8 GiB, engine private 31.6 GiB
+PERF: disk read 16.68 GiB, disk write 0.07 GiB, hard-fault page-ins 4092 MiB, pages written to pagefile 0 MiB, pagefile usage max 6.0 %, peak disk read 4683 MiB/s, samples 62
+PEAK B77-gsq-mtp1207: min avail 16.0 GiB, max commit 86.2 GiB, max VRAM 14064 MiB, engine WS 18.8 GiB, engine private 31.7 GiB
+PERF: disk read 15.89 GiB, disk write 0.06 GiB, hard-fault page-ins 3352 MiB, pages written to pagefile 0 MiB, pagefile usage max 6.0 %, peak disk read 4905 MiB/s, samples 59
+PEAK B77-gsq-mtpfile: min avail 15.8 GiB, max commit 86.4 GiB, max VRAM 14074 MiB, engine WS 18.8 GiB, engine private 31.7 GiB
+PERF: disk read 15.73 GiB, disk write 0.17 GiB, hard-fault page-ins 3254 MiB, pages written to pagefile 0 MiB, pagefile usage max 6.0 %, peak disk read 4448 MiB/s, samples 64
+PEAK B77-gsq-dflash2: min avail 16.1 GiB, max commit 86.1 GiB, max VRAM 14058 MiB, engine WS 18.8 GiB, engine private 31.6 GiB
+PERF: disk read 15.80 GiB, disk write 0.07 GiB, hard-fault page-ins 2929 MiB, pages written to pagefile 0 MiB, pagefile usage max 6.0 %, peak disk read 4217 MiB/s, samples 58
+PEAK C77-gsq-det-nospec: min avail 17.0 GiB, max commit 85.3 GiB, max VRAM 14104 MiB, engine WS 17.8 GiB, engine private 30.7 GiB
+PEAK C77-gsq-det-F: min avail 0.0 GiB, max commit 0.0 GiB, max VRAM 0 MiB, engine WS 0.0 GiB, engine private 0.0 GiB
+PEAK C77-gsq-det-F: min avail 0.0 GiB, max commit 0.0 GiB, max VRAM 0 MiB, engine WS 0.0 GiB, engine private 0.0 GiB
+PEAK C77-gsq-det-C: min avail 0.0 GiB, max commit 0.0 GiB, max VRAM 0 MiB, engine WS 0.0 GiB, engine private 0.0 GiB

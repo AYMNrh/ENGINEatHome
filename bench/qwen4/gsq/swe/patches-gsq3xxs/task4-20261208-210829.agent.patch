@@ -1,0 +1,68 @@
+diff --git a/CHANGES b/CHANGES
+index 7037723..09abcb7 100644
+--- a/CHANGES
++++ b/CHANGES
+@@ -72,6 +72,9 @@ Bugs fixed
+   bulding texinfo document
+ * #10000: LaTeX: glossary terms with common definition are rendered with
+   too much vertical whitespace
++* #9747: :rst:dir:`literalinclude`: The ``dedent`` option is now applied to the
++  included code only; it no longer strips whitespace from the lines added by
++  the ``prepend`` and ``append`` options
+ 
+ Testing
+ --------
+diff --git a/sphinx/directives/code.py b/sphinx/directives/code.py
+index dc44ed3..9437fe9 100644
+--- a/sphinx/directives/code.py
++++ b/sphinx/directives/code.py
+@@ -224,9 +224,9 @@ class LiteralIncludeReader:
+                        self.start_filter,
+                        self.end_filter,
+                        self.lines_filter,
++                       self.dedent_filter,
+                        self.prepend_filter,
+-                       self.append_filter,
+-                       self.dedent_filter]
++                       self.append_filter]
+             lines = self.read_file(self.filename, location=location)
+             for func in filters:
+                 lines = func(lines, location=location)
+diff --git a/tests/test_directive_code.py b/tests/test_directive_code.py
+index 98a9aa8..5a9942b 100644
+--- a/tests/test_directive_code.py
++++ b/tests/test_directive_code.py
+@@ -251,6 +251,33 @@ def test_LiteralIncludeReader_dedent(literal_inc_path):
+                        "\n")
+ 
+ 
++@pytest.mark.xfail(os.name != 'posix', reason="Not working on windows")
++def test_LiteralIncludeReader_dedent_with_prepend_and_append(literal_inc_path):
++    # dedent is applied only to the included lines; the content given by
++    # ``prepend`` and ``append`` is kept as-is (refs: #9747)
++    options = {'lines': '9-11', 'dedent': 2,
++               'prepend': 'Hello', 'append': 'Sphinx'}
++    reader = LiteralIncludeReader(literal_inc_path, options, DUMMY_CONFIG)
++    content, lines = reader.read()
++    assert content == ("Hello\n"
++                       "  def baz():\n"
++                       "      pass\n"
++                       "\n"
++                       "Sphinx\n")
++
++    # leading whitespace of the prepend / append values is preserved and
++    # is not stripped by dedent (refs: #9747)
++    options = {'lines': '9-11', 'dedent': 2,
++               'prepend': '  <plugin>', 'append': '      </plugin>'}
++    reader = LiteralIncludeReader(literal_inc_path, options, DUMMY_CONFIG)
++    content, lines = reader.read()
++    assert content == ("  <plugin>\n"
++                       "  def baz():\n"
++                       "      pass\n"
++                       "\n"
++                       "      </plugin>\n")
++
++
+ @pytest.mark.xfail(os.name != 'posix', reason="Not working on windows")
+ def test_LiteralIncludeReader_tabwidth(testroot):
+     # tab-width: 4

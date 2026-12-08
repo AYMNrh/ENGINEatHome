@@ -1,0 +1,3 @@
+PEAK A77-gsq3xxs: min avail 15.2 GiB, max commit 86.1 GiB, max VRAM 14091 MiB, engine WS 18.2 GiB, engine private 31.1 GiB
+PEAK A77-q4kxl: min avail 7.4 GiB, max commit 94.1 GiB, max VRAM 14103 MiB, engine WS 26.5 GiB, engine private 39.4 GiB
+PEAK A77-mixq6: min avail 3.1 GiB, max commit 97.8 GiB, max VRAM 14006 MiB, engine WS 30.9 GiB, engine private 43.1 GiB

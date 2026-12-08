@@ -1,0 +1,22 @@
+v24.15.0
+/usr/local/lib
+├── @deepseek-ai/dsh@0.2.2-rc.1
+├── corepack@0.34.6
+└── npm@11.12.1
+
+e6c63bec8a81a45c89280a64b332cd688104140dcba725704b27faa261672359  -
+qah-bonsai-dsh-ready:latest d48c9db0bfbf 2.55GB
+qah-bonsai-dsh-requests:latest ff666349f95b 2.55GB
+qah64-sphinx-doc-sphinx-10449:latest 21e3ccf3c125 869MB
+qah64-sphinx-doc-sphinx-10323:latest 910c6e3fafff 869MB
+qah64-pytest-dev-pytest-6202:latest d0929f4bc03c 772MB
+qah64-pytest-dev-pytest-10081:latest e0822fb79216 769MB
+qah64-psf-requests-5414:latest 2c365f6e828b 773MB
+qah64-psf-requests-1142:latest be344d55ec79 757MB
+qah-bonsai-dsh-task5:latest 44faa22d943d 2.25GB
+qah-bonsai-dsh-task4:latest 3a260f6c8220 2.25GB
+qah-bonsai-dsh-task3:latest 5e048342c41a 2.15GB
+qah-bonsai-dsh-task2:latest 5b9fa0294d47 2.15GB
+qah-bonsai-dsh-task1:latest 50c09825724e 2.15GB
+qah-bonsai-dsh-ready:latest 5fca6ef0da9d 2.55GB
+qah-bonsai-dsh-requests:latest ff666349f95b 2.55GB

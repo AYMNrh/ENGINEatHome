@@ -1,0 +1,184 @@
+diff --git a/doc/usage/restructuredtext/directives.rst b/doc/usage/restructuredtext/directives.rst
+index d1877bc..a8a840a 100644
+--- a/doc/usage/restructuredtext/directives.rst
++++ b/doc/usage/restructuredtext/directives.rst
+@@ -731,6 +731,19 @@ __ https://pygments.org/docs/lexers
+    ``prepend`` and ``append`` option, respectively.  This is useful e.g. for
+    highlighting PHP code that doesn't include the ``<?php``/``?>`` markers.
+ 
++   The ``prepend`` and ``append`` options preserve any leading whitespace
++   after the single separating space which follows the option marker, so the
++   added text can be indented to match the included code::
++
++      .. literalinclude:: example.xml
++         :language: xml
++         :prepend:    <plugin>
++         :start-at:   <groupId>com.example</groupId>
++         :end-at:     </plugin>
++
++   The ``dedent`` option is applied only to the included content; it does not
++   affect the text added by the ``prepend`` and ``append`` options.
++
+    If you want to show the diff of the code, you can specify the old file by
+    giving a ``diff`` option::
+ 
+@@ -769,6 +782,12 @@ __ https://pygments.org/docs/lexers
+    .. versionchanged:: 3.5
+       Support automatic dedent.
+ 
++   .. versionchanged:: 5.0
++      The ``dedent`` option is applied only to the included content, not to
++      the text added by the ``prepend`` and ``append`` options.  Leading
++      whitespace in the ``prepend`` and ``append`` option values is
++      preserved.
++
+ .. _glossary-directive:
+ 
+ Glossary
+diff --git a/sphinx/directives/code.py b/sphinx/directives/code.py
+index dc44ed3..fb9b924 100644
+--- a/sphinx/directives/code.py
++++ b/sphinx/directives/code.py
+@@ -1,7 +1,8 @@
++import re
+ import sys
+ import textwrap
+ from difflib import unified_diff
+-from typing import TYPE_CHECKING, Any, Dict, List, Tuple
++from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple
+ 
+ from docutils import nodes
+ from docutils.nodes import Element, Node
+@@ -220,13 +221,16 @@ class LiteralIncludeReader:
+         if 'diff' in self.options:
+             lines = self.show_diff()
+         else:
++            # note: the dedent filter is applied before the prepend/append
++            # filters so that the ``dedent`` option only affects the included
++            # content and not the text added by ``prepend``/``append``.
+             filters = [self.pyobject_filter,
+                        self.start_filter,
+                        self.end_filter,
+                        self.lines_filter,
++                       self.dedent_filter,
+                        self.prepend_filter,
+-                       self.append_filter,
+-                       self.dedent_filter]
++                       self.append_filter]
+             lines = self.read_file(self.filename, location=location)
+             for func in filters:
+                 lines = func(lines, location=location)
+@@ -396,6 +400,42 @@ class LiteralInclude(SphinxDirective):
+         'diff': directives.unchanged_required,
+     }
+ 
++    def _get_raw_option_value(self, name: str) -> Optional[str]:
++        """Get the value of a single-line directive option as it is written in
++        the source text.  Unlike the value parsed by docutils, the leading
++        whitespace is preserved (except for the single separating space which
++        follows the option marker), so that it can be used to indent the text
++        added by the ``prepend`` and ``append`` options.
++
++        Returns ``None`` if the option cannot be found in the directive block
++        text, or if its value spans multiple lines; in those cases the value
++        parsed by docutils (whose leading whitespace is stripped) is kept.
++        """
++        pattern = re.compile(r'^\s*:%s:(.*)$' % re.escape(name), re.IGNORECASE)
++        lines = self.block_text.splitlines()
++        for index, line in enumerate(lines):
++            match = pattern.match(line)
++            if match is None:
++                continue
++
++            value = match.group(1)
++            if not value.strip():
++                return None
++
++            # a following line indented deeper than the option line continues
++            # the value onto multiple lines
++            if index + 1 < len(lines):
++                next_line = lines[index + 1]
++                if (next_line.strip() and
++                        len(next_line) - len(next_line.lstrip()) >
++                        len(line) - len(line.lstrip())):
++                    return None
++
++            # drop the single separating space after the option marker
++            return value[1:] if value.startswith(' ') else value
++
++        return None
++
+     def run(self) -> List[Node]:
+         document = self.state.document
+         if not document.settings.file_insertion_enabled:
+@@ -406,6 +446,15 @@ class LiteralInclude(SphinxDirective):
+             _, path = self.env.relfn2path(self.options['diff'])
+             self.options['diff'] = path
+ 
++        # docutils strips leading whitespace from directive option values;
++        # for the prepend/append options the whitespace is significant, so
++        # restore the raw values written in the source text.
++        for option in ('prepend', 'append'):
++            if option in self.options:
++                raw_value = self._get_raw_option_value(option)
++                if raw_value is not None:
++                    self.options[option] = raw_value
++
+         try:
+             location = self.state_machine.get_source_and_line(self.lineno)
+             rel_filename, filename = self.env.relfn2path(self.arguments[0])
+diff --git a/tests/test_directive_code.py b/tests/test_directive_code.py
+index 98a9aa8..4fe3fd7 100644
+--- a/tests/test_directive_code.py
++++ b/tests/test_directive_code.py
+@@ -216,6 +216,21 @@ def test_LiteralIncludeReader_prepend(literal_inc_path):
+                        "Sphinx\n")
+ 
+ 
++@pytest.mark.xfail(os.name != 'posix', reason="Not working on windows")
++def test_LiteralIncludeReader_prepend_and_dedent(literal_inc_path):
++    # the dedent option is applied only to the included content, not to the
++    # text added by the prepend/append options
++    options = {'lines': '9-11', 'dedent': 2,
++               'prepend': '  Hello', 'append': '  Sphinx'}
++    reader = LiteralIncludeReader(literal_inc_path, options, DUMMY_CONFIG)
++    content, lines = reader.read()
++    assert content == ("  Hello\n"
++                       "  def baz():\n"
++                       "      pass\n"
++                       "\n"
++                       "  Sphinx\n")
++
++
+ @pytest.mark.xfail(os.name != 'posix', reason="Not working on windows")
+ def test_LiteralIncludeReader_dedent(literal_inc_path):
+     # dedent: 2
+@@ -385,6 +400,28 @@ def test_literal_include(app, status, warning):
+     assert actual == literal_src
+ 
+ 
++@pytest.mark.sphinx('xml', testroot='directive-code')
++def test_literal_include_prepend_append_whitespace(app, status, warning):
++    app.builder.build(['literal-preappend'])
++    et = etree_parse(app.outdir / 'literal-preappend.xml')
++    literal_blocks = et.findall('.//literal_block')
++    assert len(literal_blocks) == 2
++
++    # the leading whitespace of the prepend/append options is preserved
++    assert literal_blocks[0].text == ("   START CODE\n"
++                                      "# Literally included file using Python "
++                                      "highlighting\n"
++                                      "    END CODE\n")
++
++    # dedent is applied only to the included content, not to the prepended
++    # text, so no "non-whitespace stripped by dedent" warning is emitted
++    assert literal_blocks[1].text == ("START CODE\n"
++                                      "def baz():\n"
++                                      "    pass\n"
++                                      "\n")
++    assert 'non-whitespace stripped by dedent' not in warning.getvalue()
++
++
+ @pytest.mark.sphinx('xml', testroot='directive-code')
+ def test_literal_include_block_start_with_comment_or_brank(app, status, warning):
+     app.builder.build(['python'])

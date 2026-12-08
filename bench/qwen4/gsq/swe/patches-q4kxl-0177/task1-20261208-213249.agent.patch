@@ -1,0 +1,35 @@
+diff --git a/HISTORY.md b/HISTORY.md
+index 859bbcb..59efc8d 100644
+--- a/HISTORY.md
++++ b/HISTORY.md
+@@ -14,6 +14,10 @@ dev
+ - Catch `AttributeError` when calculating length of files obtained by
+   `Tarfile.extractfile()`
+ 
++- URLs with an invalid hostname label (e.g. `http://.example.com`, which has
++  an empty label) now raise `requests.exceptions.InvalidURL` instead of
++  letting a `UnicodeError` escape when the connection is attempted.
++
+ 2.26.0 (2021-07-13)
+ -------------------
+ 
+diff --git a/requests/models.py b/requests/models.py
+index e7d292d..b1e8841 100644
+--- a/requests/models.py
++++ b/requests/models.py
+@@ -405,6 +405,15 @@ class PreparedRequest(RequestEncodingMixin, RequestHooksMixin):
+                 raise InvalidURL('URL has an invalid label.')
+         elif host.startswith(u'*'):
+             raise InvalidURL('URL has an invalid label.')
++        else:
++            # Verify the hostname is encodable with the IDNA codec, so that
++            # hosts with invalid labels (e.g. '.example.com', which has an
++            # empty label) raise an InvalidURL here instead of a
++            # UnicodeError when the connection is attempted later.
++            try:
++                host.encode('idna')
++            except UnicodeError:
++                raise InvalidURL('URL has an invalid label.')
+ 
+         # Carefully reconstruct the network location
+         netloc = auth or ''

@@ -1,0 +1,58 @@
+A74s-iq4xs effort=off: IF 23/24 prompts (30/31 checks), code 20/20, tools 31/32, 97.0 s; failed [('if', 7), ('tool', 14)] 
+{
+ "label": "A74s-iq4xs",
+ "time": "2026-12-08 16:42:44",
+ "seconds": 224.6,
+ "fence_answers": "36/36",
+ "fence_code_pass": "36/36",
+ "fence_empty_by_cause": {},
+ "fence_reasoning_ended_with_fence": 0,
+ "multi_ok": "6/6",
+ "multi_parsed_calls": [
+  2,
+  2,
+  2,
+  3,
+  2,
+  2
+ ],
+ "multi_raw_blocks": [
+  null,
+  null,
+  null,
+  0,
+  null,
+  null
+ ],
+ "result_ok": "6/6",
+ "stream_identical": "6/6",
+ "stream_nondeterministic": 0,
+ "stream_preamble_only": [],
+ "stream_real_diffs": [],
+ "parser_failures": 0,
+ "qeval": {
+  "label": "A74s-iq4xs",
+  "effort": "off",
+  "time": "2026-12-08 16:42:44",
+  "if_pass": 23,
+  "if_total": 24,
+  "if_checks": 30,
+  "if_checks_total": 31,
+  "code_pass": 20,
+  "code_total": 20,
+  "tool_pass": 31,
+  "tool_total": 32,
+  "seconds": 97.0,
+  "failed": [
+   [
+    "if",
+    7
+   ],
+   [
+    "tool",
+    14
+   ]
+  ]
+ },
+ "gate_pass": true
+}

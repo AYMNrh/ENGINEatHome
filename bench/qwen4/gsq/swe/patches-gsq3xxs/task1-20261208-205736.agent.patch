@@ -1,0 +1,20 @@
+diff --git a/requests/models.py b/requests/models.py
+index e7d292d..e36f31a 100644
+--- a/requests/models.py
++++ b/requests/models.py
+@@ -405,6 +405,15 @@ class PreparedRequest(RequestEncodingMixin, RequestHooksMixin):
+                 raise InvalidURL('URL has an invalid label.')
+         elif host.startswith(u'*'):
+             raise InvalidURL('URL has an invalid label.')
++        else:
++            # Verify that the hostname doesn't contain invalid labels
++            # (e.g. empty labels as in "http://.example.com") using the same
++            # check urllib3 performs when connecting, so that such URLs raise
++            # InvalidURL instead of surfacing a UnicodeError later.
++            try:
++                host.encode('idna')
++            except UnicodeError:
++                raise InvalidURL('URL has an invalid label.')
+ 
+         # Carefully reconstruct the network location
+         netloc = auth or ''

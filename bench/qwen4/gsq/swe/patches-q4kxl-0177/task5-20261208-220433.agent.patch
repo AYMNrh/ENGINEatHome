@@ -1,0 +1,75 @@
+diff --git a/CHANGES b/CHANGES
+index bc32362..69d1ecf 100644
+--- a/CHANGES
++++ b/CHANGES
+@@ -16,6 +16,10 @@ Features added
+ Bugs fixed
+ ----------
+ 
++* #9575: autodoc: Don't put the return type of a class' constructor
++  (``__init__`` or ``__new__``) into the class description when
++  ``autodoc_typehints`` is set to ``'description'`` or ``'both'``
++
+ Testing
+ --------
+ 
+diff --git a/sphinx/ext/autodoc/typehints.py b/sphinx/ext/autodoc/typehints.py
+index 0676816..8dc7dda 100644
+--- a/sphinx/ext/autodoc/typehints.py
++++ b/sphinx/ext/autodoc/typehints.py
+@@ -28,7 +28,11 @@ def record_typehints(app: Sphinx, objtype: str, name: str, obj: Any,
+             for param in sig.parameters.values():
+                 if param.annotation is not param.empty:
+                     annotation[param.name] = typing.stringify(param.annotation, mode)
+-            if sig.return_annotation is not sig.empty:
++            # The return annotation of a class (taken from its ``__init__`` or
++            # ``__new__``) is not the return type of the object being documented,
++            # so it must not be recorded (fixes #9575).
++            if (sig.return_annotation is not sig.empty and
++                    objtype not in ('class', 'exception')):
+                 annotation['return'] = typing.stringify(sig.return_annotation, mode)
+     except (TypeError, ValueError):
+         pass
+diff --git a/tests/test_ext_autodoc_configs.py b/tests/test_ext_autodoc_configs.py
+index fdb82b1..2f1e792 100644
+--- a/tests/test_ext_autodoc_configs.py
++++ b/tests/test_ext_autodoc_configs.py
+@@ -914,6 +914,28 @@ def test_autodoc_typehints_description(app):
+             in context)
+ 
+ 
++@pytest.mark.sphinx('text', testroot='ext-autodoc',
++                    confoverrides={'autodoc_typehints': "description"})
++def test_autodoc_typehints_description_for_class(app):
++    # The return type of a class' constructor (``__init__`` or ``__new__``)
++    # is not the return type of the class itself, so it must not be
++    # documented as such (see gh-9575).
++    (app.srcdir / 'index.rst').write_text(
++        '.. autoclass:: target.typehints.Math\n',
++        encoding='utf8'
++    )
++    app.build()
++    context = (app.outdir / 'index.txt').read_text(encoding='utf8')
++    assert ('class target.typehints.Math(s, o=None)\n'
++            '\n'
++            '   Parameters:\n'
++            '      * **s** (*str*) --\n'
++            '\n'
++            '      * **o** (*Any*) --\n'
++            in context)
++    assert 'Return type' not in context
++
++
+ @pytest.mark.sphinx('text', testroot='ext-autodoc',
+                     confoverrides={'autodoc_typehints': "description",
+                                    'autodoc_typehints_description_target': 'documented'})
+@@ -1041,9 +1063,6 @@ def test_autodoc_typehints_description_with_documented_init(app):
+             '   Parameters:\n'
+             '      **x** (*int*) --\n'
+             '\n'
+-            '   Return type:\n'
+-            '      None\n'
+-            '\n'
+             '   __init__(x)\n'
+             '\n'
+             '      Init docstring.\n'
