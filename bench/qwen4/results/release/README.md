@@ -9,7 +9,8 @@ The files in this directory preserve measured numeric outcomes and run identifie
 | [strata-desktop.jsonl](strata-desktop.jsonl) | Native Strata performance, long-context runs, tool calls and invalid attempts |
 | [basalt-desktop.jsonl](basalt-desktop.jsonl) | NVFP4 MTP and DFlash2 timing and replay measurements |
 | [quality.json](quality.json) | Raw numerical extracts from llama.cpp KLD logs and the Basalt gate |
-| [coding.jsonl](coding.jsonl) | All 36 per-task results from six finished frozen-subset evaluations, plus patch-derived test edit counts |
+| [coding.jsonl](coding.jsonl) | All per-task results from the finished frozen-subset evaluations (eight runs, 48 tasks), plus patch-derived test edit counts |
+| [coding-controlled.json](coding-controlled.json) | 2026-12-08 controlled desktop comparison (Q4_K_XL vs GSQ-RCO IQ3_XXS on identical engine, drafter, Engram, KV and harness settings), rendered as its own leaderboard section |
 | [quick-eval.jsonl](quick-eval.jsonl) | Short instruction, code and tool-call totals |
 | [historical-notes.md](historical-notes.md) | Resource and reference microbench evidence |
 

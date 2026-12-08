@@ -301,14 +301,40 @@
       "quality": "q4kxl-eiq4nl",
       "recipe": "qwen4-reproduction.md"
     },
+    "desktop-gsq-iq3xxs": {
+      "name": "Desktop Qwen4 GSQ-RCO IQ3_XXS + Q8_0 Engram",
+      "status": "Desktop fast-mode profile (gsq-fast); recommended desktop default for agentic coding",
+      "hardware": "RTX 5070 Ti 16 GB, Ryzen 7 7800X3D, 64 GB DDR5",
+      "quantization": "ISTA-DASLab GSQ-RCO IQ3_XXS",
+      "experts": "GSQ mixed IQ1_M to IQ3_S, RCO-searched per layer",
+      "dense": "Published GSQ allocation, kept exactly (format check: 911/911 types)",
+      "notes": "Numerical fidelity and measured coding capability diverged: this checkpoint has about 2.9x the KLD of Q4_K_XL with the same Q8_0 Engram (0.118 vs 0.041; 87.0% vs 92.5% top-1), yet in the controlled six-task SWE-bench comparison it passed 6/6 strict, like Q4_K_XL, in 28.1 minutes instead of 42.6, with fewer generated tokens and about 5 GiB less engine RAM. Six tasks and one run per configuration do not establish general superiority, and KLD remains the better measure of output fidelity. Profile `gsq-fast` (bench/qwen4/desktop/maxq/serve_profile.sh): Strata 0.1.77, shard 1 of the GSQ file, the official 2026-12-07 MTP iq4_nl pack at depth 2, the Unsloth Q8_0 Engram read directly from the SSD (same tensor and PLE metadata as the GSQ shard 2), INT8 KV, 262,144 tokens and prompt lookup disabled. Ledger: bench/qwen4/gsq/LEDGER.md.",
+      "architecture": "Qwen4 MoE (qwen4exp), nominal 35B / 3B active, 40 trunk layers + MTP; GGUF storage includes a separate Engram table",
+      "checkpoints": [
+        {
+          "repository": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
+          "revision": "57c1c9fe",
+          "file": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
+          "sha256": "6c9edd5ee7913f23bb57160408b0f9c7acf9d92354b84dcaba7bdbc0a0e5b033"
+        },
+        {
+          "repository": "unsloth/Qwen4-35B-A3B-GGUF",
+          "revision": "85a51187d937d87d799be9a10fa30732ee31432c",
+          "file": "UD-Q8_K_XL/Qwen4-35B-A3B-UD-Q8_K_XL-00002-of-00002.gguf",
+          "sha256": "537fac733dd303202d4d13e517fd27eb0726b4e6452a45ae6540fa5db067ba0e"
+        }
+      ],
+      "quality": "gsq-iq3xxs-e8",
+      "recipe": "qwen4-reproduction.md"
+    },
     "desktop-q4-q8": {
       "name": "Desktop Q4_K_XL + Q8_0 Engram",
-      "status": "Experimental control",
+      "status": "Alternative profile (q4kxl-0177); controlled coding comparison",
       "hardware": "RTX 5070 Ti 16 GB, Ryzen 7 7800X3D, 64 GB DDR5",
       "quantization": "UD-Q4_K_XL trunk",
       "experts": "Q4_K / Q5_K with Q6_K exceptions",
       "dense": "Stock Q8_0 and canonical float tensors",
-      "notes": "The SSD-backed Q8_0 Engram uses a local read-only file and improves KLD modestly over IQ4_NL on the same trunk.",
+      "notes": "The SSD-backed Q8_0 Engram uses a local read-only file and improves KLD modestly over IQ4_NL on the same trunk. Profile `q4kxl-0177` runs it on Strata 0.1.77 with the 2026-12-07 MTP at depth 2 and prompt lookup disabled: the Q4_K_XL side of the controlled coding comparison (6/6 strict, 42.6 minutes).",
       "architecture": "Qwen4 MoE (qwen4exp), nominal 35B / 3B active, 40 trunk layers + MTP; GGUF storage includes a separate Engram table",
       "checkpoints": [
         {
@@ -10380,7 +10406,7 @@
         "reference_ppl": 5.932855
       },
       "engram": "IQ4_NL",
-      "workload": "64Ã—512 token probability-distribution comparison"
+      "workload": "64×512 token probability-distribution comparison"
     },
     {
       "hardware": "RTX 2080 Ti 22 GB, Ryzen 5 2600, 32 GB DDR4",
@@ -10408,7 +10434,7 @@
         "reference_ppl": 5.932855
       },
       "engram": "IQ4_NL",
-      "workload": "64Ã—512 token probability-distribution comparison"
+      "workload": "64×512 token probability-distribution comparison"
     },
     {
       "hardware": "RTX 2080 Ti 22 GB, Ryzen 5 2600, 32 GB DDR4",
@@ -10436,7 +10462,7 @@
         "reference_ppl": 5.932855
       },
       "engram": "IQ4_NL",
-      "workload": "64Ã—512 token probability-distribution comparison"
+      "workload": "64×512 token probability-distribution comparison"
     },
     {
       "hardware": "RTX 2080 Ti 22 GB, Ryzen 5 2600, 32 GB DDR4",
@@ -10464,7 +10490,7 @@
         "reference_ppl": 5.932855
       },
       "engram": "IQ4_NL",
-      "workload": "64Ã—512 token probability-distribution comparison"
+      "workload": "64×512 token probability-distribution comparison"
     },
     {
       "hardware": "RTX 5070 Ti 16 GB, Ryzen 7 7800X3D, 64 GB DDR5",
@@ -10492,7 +10518,35 @@
         "reference_ppl": 5.932855
       },
       "engram": "IQ4_NL",
-      "workload": "64Ã—512 token probability-distribution comparison"
+      "workload": "64×512 token probability-distribution comparison"
+    },
+    {
+      "hardware": "RTX 5070 Ti 16 GB, Ryzen 7 7800X3D, 64 GB DDR5",
+      "quantization": "ISTA-DASLab GSQ-RCO IQ3_XXS",
+      "notes": null,
+      "anomaly": null,
+      "context_capacity": null,
+      "kv": null,
+      "mtp": null,
+      "kind": "quality",
+      "model_id": "desktop-gsq-iq3xxs",
+      "run": "gsq-iq3xxs-e8",
+      "date": "2026-12-05",
+      "valid": true,
+      "engine": "llama.cpp b12977",
+      "commit": "1579b0254",
+      "source": {
+        "path": "bench/qwen4/results/release/quality.json",
+        "locator": "gsq-iq3xxs-e8"
+      },
+      "metrics": {
+        "kld": 0.118032,
+        "perplexity": 5.984729,
+        "top1_pct": 87.047,
+        "reference_ppl": 5.932855
+      },
+      "engram": "Q8_0",
+      "workload": "64×512 token probability-distribution comparison"
     },
     {
       "hardware": "RTX 5070 Ti 16 GB, Ryzen 7 7800X3D, 64 GB DDR5",
@@ -10520,7 +10574,7 @@
         "reference_ppl": 5.932855
       },
       "engram": "Q8_0",
-      "workload": "64Ã—512 token probability-distribution comparison"
+      "workload": "64×512 token probability-distribution comparison"
     },
     {
       "hardware": "RTX 5070 Ti 16 GB, Ryzen 7 7800X3D, 64 GB DDR5",
@@ -10548,7 +10602,7 @@
         "reference_ppl": 5.932855
       },
       "engram": "Q8_0",
-      "workload": "64Ã—512 token probability-distribution comparison"
+      "workload": "64×512 token probability-distribution comparison"
     },
     {
       "hardware": "RTX 5070 Ti 16 GB, Ryzen 7 7800X3D, 64 GB DDR5",
@@ -10576,7 +10630,7 @@
         "reference_ppl": 5.932855
       },
       "engram": "IQ4_NL",
-      "workload": "64Ã—512 token probability-distribution comparison"
+      "workload": "64×512 token probability-distribution comparison"
     },
     {
       "hardware": "RTX 5070 Ti 16 GB, Ryzen 7 7800X3D, 64 GB DDR5",
@@ -10604,7 +10658,7 @@
         "reference_ppl": 5.932855
       },
       "engram": "IQ4_NL",
-      "workload": "64Ã—512 token probability-distribution comparison"
+      "workload": "64×512 token probability-distribution comparison"
     },
     {
       "hardware": "RTX 5070 Ti 16 GB, Ryzen 7 7800X3D, 64 GB DDR5",
@@ -10632,7 +10686,7 @@
         "reference_ppl": 5.932855
       },
       "engram": "Q8_0",
-      "workload": "64Ã—512 token probability-distribution comparison"
+      "workload": "64×512 token probability-distribution comparison"
     },
     {
       "hardware": "RTX 5070 Ti 16 GB, Ryzen 7 7800X3D, 64 GB DDR5",
@@ -10660,7 +10714,7 @@
         "reference_ppl": 5.932855
       },
       "engram": "Q8_0",
-      "workload": "64Ã—512 token probability-distribution comparison"
+      "workload": "64×512 token probability-distribution comparison"
     },
     {
       "hardware": "RTX 5070 Ti 16 GB, Ryzen 7 7800X3D, 64 GB DDR5",
@@ -10688,7 +10742,7 @@
         "reference_ppl": 5.9329
       },
       "engram": "SSD Q8_0",
-      "workload": "64Ã—512 token probability-distribution comparison"
+      "workload": "64×512 token probability-distribution comparison"
     },
     {
       "hardware": "RTX 5070 Ti 16 GB, Ryzen 7 7800X3D, 64 GB DDR5",
@@ -10716,7 +10770,7 @@
         "reference_ppl": 5.9329
       },
       "engram": "SSD Q8_0",
-      "workload": "64Ã—512 token probability-distribution comparison"
+      "workload": "64×512 token probability-distribution comparison"
     },
     {
       "hardware": "RTX 5070 Ti 16 GB, Ryzen 7 7800X3D, 64 GB DDR5",
@@ -10741,7 +10795,7 @@
         "perplexity": 5.932855
       },
       "engram": "Q8_0",
-      "workload": "64Ã—512 token reference logits"
+      "workload": "64×512 token reference logits"
     },
     {
       "hardware": "RTX 2080 Ti 22 GB, Ryzen 5 2600, 32 GB DDR4",
@@ -12324,6 +12378,534 @@
           "files_added": 0,
           "existing_files_changed": 0,
           "existing_test_lines_removed_or_replaced": 0
+        }
+      }
+    },
+    {
+      "hardware": "RTX 5070 Ti 16 GB, Ryzen 7 7800X3D, 64 GB DDR5",
+      "quantization": "ISTA-DASLab GSQ-RCO IQ3_XXS",
+      "notes": null,
+      "anomaly": null,
+      "context_capacity": 262144,
+      "kv": "int8",
+      "mtp": 2,
+      "kind": "coding",
+      "model_id": "desktop-gsq-iq3xxs",
+      "run": "qwen4-gsq3xxs-desktop",
+      "date": "2026-12-08",
+      "valid": true,
+      "engine": "Strata 0.1.77 native Windows CUDA 13 (v0.2.29)",
+      "commit": "84b1e8307f54",
+      "engram": "Q8_0 read-only SSD",
+      "workload": "Frozen 6-task SWE-bench subset",
+      "source": {
+        "path": "bench/qwen4/results/release/coding.jsonl",
+        "locator": 37
+      },
+      "metrics": {
+        "task": "psf__requests-1142",
+        "task_index": 0,
+        "passed": true,
+        "strict_passed": true,
+        "agent_finished": true,
+        "timed_out": false,
+        "agent_seconds": 189.7,
+        "tool_calls": 27,
+        "tool_errors": 0,
+        "model_requests": 28,
+        "model_errors": 0,
+        "completion_tokens": 29428,
+        "prompt_tokens": 943332,
+        "usage_reported_requests": 28,
+        "max_tokens": 32768,
+        "test_edit_review": {
+          "files_added": 0,
+          "existing_files_changed": 0,
+          "existing_test_lines_removed_or_replaced": 0
+        }
+      }
+    },
+    {
+      "hardware": "RTX 5070 Ti 16 GB, Ryzen 7 7800X3D, 64 GB DDR5",
+      "quantization": "ISTA-DASLab GSQ-RCO IQ3_XXS",
+      "notes": null,
+      "anomaly": null,
+      "context_capacity": 262144,
+      "kv": "int8",
+      "mtp": 2,
+      "kind": "coding",
+      "model_id": "desktop-gsq-iq3xxs",
+      "run": "qwen4-gsq3xxs-desktop",
+      "date": "2026-12-08",
+      "valid": true,
+      "engine": "Strata 0.1.77 native Windows CUDA 13 (v0.2.29)",
+      "commit": "84b1e8307f54",
+      "engram": "Q8_0 read-only SSD",
+      "workload": "Frozen 6-task SWE-bench subset",
+      "source": {
+        "path": "bench/qwen4/results/release/coding.jsonl",
+        "locator": 38
+      },
+      "metrics": {
+        "task": "psf__requests-5414",
+        "task_index": 1,
+        "passed": true,
+        "strict_passed": true,
+        "agent_finished": true,
+        "timed_out": false,
+        "agent_seconds": 173.0,
+        "tool_calls": 38,
+        "tool_errors": 0,
+        "model_requests": 30,
+        "model_errors": 0,
+        "completion_tokens": 31518,
+        "prompt_tokens": 933538,
+        "usage_reported_requests": 30,
+        "max_tokens": 32768,
+        "test_edit_review": {
+          "files_added": 0,
+          "existing_files_changed": 0,
+          "existing_test_lines_removed_or_replaced": 0
+        }
+      }
+    },
+    {
+      "hardware": "RTX 5070 Ti 16 GB, Ryzen 7 7800X3D, 64 GB DDR5",
+      "quantization": "ISTA-DASLab GSQ-RCO IQ3_XXS",
+      "notes": null,
+      "anomaly": null,
+      "context_capacity": 262144,
+      "kv": "int8",
+      "mtp": 2,
+      "kind": "coding",
+      "model_id": "desktop-gsq-iq3xxs",
+      "run": "qwen4-gsq3xxs-desktop",
+      "date": "2026-12-08",
+      "valid": true,
+      "engine": "Strata 0.1.77 native Windows CUDA 13 (v0.2.29)",
+      "commit": "84b1e8307f54",
+      "engram": "Q8_0 read-only SSD",
+      "workload": "Frozen 6-task SWE-bench subset",
+      "source": {
+        "path": "bench/qwen4/results/release/coding.jsonl",
+        "locator": 39
+      },
+      "metrics": {
+        "task": "pytest-dev__pytest-10081",
+        "task_index": 2,
+        "passed": true,
+        "strict_passed": true,
+        "agent_finished": true,
+        "timed_out": false,
+        "agent_seconds": 179.3,
+        "tool_calls": 42,
+        "tool_errors": 0,
+        "model_requests": 35,
+        "model_errors": 0,
+        "completion_tokens": 26243,
+        "prompt_tokens": 1018920,
+        "usage_reported_requests": 35,
+        "max_tokens": 32768,
+        "test_edit_review": {
+          "files_added": 0,
+          "existing_files_changed": 1,
+          "existing_test_lines_removed_or_replaced": 0
+        }
+      }
+    },
+    {
+      "hardware": "RTX 5070 Ti 16 GB, Ryzen 7 7800X3D, 64 GB DDR5",
+      "quantization": "ISTA-DASLab GSQ-RCO IQ3_XXS",
+      "notes": null,
+      "anomaly": null,
+      "context_capacity": 262144,
+      "kv": "int8",
+      "mtp": 2,
+      "kind": "coding",
+      "model_id": "desktop-gsq-iq3xxs",
+      "run": "qwen4-gsq3xxs-desktop",
+      "date": "2026-12-08",
+      "valid": true,
+      "engine": "Strata 0.1.77 native Windows CUDA 13 (v0.2.29)",
+      "commit": "84b1e8307f54",
+      "engram": "Q8_0 read-only SSD",
+      "workload": "Frozen 6-task SWE-bench subset",
+      "source": {
+        "path": "bench/qwen4/results/release/coding.jsonl",
+        "locator": 40
+      },
+      "metrics": {
+        "task": "pytest-dev__pytest-6202",
+        "task_index": 3,
+        "passed": true,
+        "strict_passed": true,
+        "agent_finished": true,
+        "timed_out": false,
+        "agent_seconds": 289.6,
+        "tool_calls": 75,
+        "tool_errors": 0,
+        "model_requests": 66,
+        "model_errors": 0,
+        "completion_tokens": 48365,
+        "prompt_tokens": 2888391,
+        "usage_reported_requests": 66,
+        "max_tokens": 32768,
+        "test_edit_review": {
+          "files_added": 0,
+          "existing_files_changed": 0,
+          "existing_test_lines_removed_or_replaced": 0
+        }
+      }
+    },
+    {
+      "hardware": "RTX 5070 Ti 16 GB, Ryzen 7 7800X3D, 64 GB DDR5",
+      "quantization": "ISTA-DASLab GSQ-RCO IQ3_XXS",
+      "notes": null,
+      "anomaly": null,
+      "context_capacity": 262144,
+      "kv": "int8",
+      "mtp": 2,
+      "kind": "coding",
+      "model_id": "desktop-gsq-iq3xxs",
+      "run": "qwen4-gsq3xxs-desktop",
+      "date": "2026-12-08",
+      "valid": true,
+      "engine": "Strata 0.1.77 native Windows CUDA 13 (v0.2.29)",
+      "commit": "84b1e8307f54",
+      "engram": "Q8_0 read-only SSD",
+      "workload": "Frozen 6-task SWE-bench subset",
+      "source": {
+        "path": "bench/qwen4/results/release/coding.jsonl",
+        "locator": 41
+      },
+      "metrics": {
+        "task": "sphinx-doc__sphinx-10323",
+        "task_index": 4,
+        "passed": true,
+        "strict_passed": true,
+        "agent_finished": true,
+        "timed_out": false,
+        "agent_seconds": 404.2,
+        "tool_calls": 73,
+        "tool_errors": 2,
+        "model_requests": 67,
+        "model_errors": 0,
+        "completion_tokens": 44442,
+        "prompt_tokens": 4068038,
+        "usage_reported_requests": 67,
+        "max_tokens": 32768,
+        "test_edit_review": {
+          "files_added": 0,
+          "existing_files_changed": 1,
+          "existing_test_lines_removed_or_replaced": 0
+        }
+      }
+    },
+    {
+      "hardware": "RTX 5070 Ti 16 GB, Ryzen 7 7800X3D, 64 GB DDR5",
+      "quantization": "ISTA-DASLab GSQ-RCO IQ3_XXS",
+      "notes": null,
+      "anomaly": null,
+      "context_capacity": 262144,
+      "kv": "int8",
+      "mtp": 2,
+      "kind": "coding",
+      "model_id": "desktop-gsq-iq3xxs",
+      "run": "qwen4-gsq3xxs-desktop",
+      "date": "2026-12-08",
+      "valid": true,
+      "engine": "Strata 0.1.77 native Windows CUDA 13 (v0.2.29)",
+      "commit": "84b1e8307f54",
+      "engram": "Q8_0 read-only SSD",
+      "workload": "Frozen 6-task SWE-bench subset",
+      "source": {
+        "path": "bench/qwen4/results/release/coding.jsonl",
+        "locator": 42
+      },
+      "metrics": {
+        "task": "sphinx-doc__sphinx-10449",
+        "task_index": 5,
+        "passed": true,
+        "strict_passed": true,
+        "agent_finished": true,
+        "timed_out": false,
+        "agent_seconds": 449.3,
+        "tool_calls": 56,
+        "tool_errors": 0,
+        "model_requests": 53,
+        "model_errors": 0,
+        "completion_tokens": 65201,
+        "prompt_tokens": 2872494,
+        "usage_reported_requests": 53,
+        "max_tokens": 32768,
+        "test_edit_review": {
+          "files_added": 0,
+          "existing_files_changed": 0,
+          "existing_test_lines_removed_or_replaced": 0
+        }
+      }
+    },
+    {
+      "hardware": "RTX 5070 Ti 16 GB, Ryzen 7 7800X3D, 64 GB DDR5",
+      "quantization": "UD-Q4_K_XL trunk",
+      "notes": null,
+      "anomaly": null,
+      "context_capacity": 262144,
+      "kv": "int8",
+      "mtp": 2,
+      "kind": "coding",
+      "model_id": "desktop-q4-q8",
+      "run": "qwen4-q4kxl-0177-desktop",
+      "date": "2026-12-08",
+      "valid": true,
+      "engine": "Strata 0.1.77 native Windows CUDA 13 (v0.2.29)",
+      "commit": "84b1e8307f54",
+      "engram": "Q8_0 read-only SSD",
+      "workload": "Frozen 6-task SWE-bench subset",
+      "source": {
+        "path": "bench/qwen4/results/release/coding.jsonl",
+        "locator": 43
+      },
+      "metrics": {
+        "task": "psf__requests-1142",
+        "task_index": 0,
+        "passed": true,
+        "strict_passed": true,
+        "agent_finished": true,
+        "timed_out": false,
+        "agent_seconds": 165.7,
+        "tool_calls": 36,
+        "tool_errors": 0,
+        "model_requests": 34,
+        "model_errors": 0,
+        "completion_tokens": 29979,
+        "prompt_tokens": 1013045,
+        "usage_reported_requests": 34,
+        "max_tokens": 32768,
+        "test_edit_review": {
+          "files_added": 0,
+          "existing_files_changed": 0,
+          "existing_test_lines_removed_or_replaced": 0
+        }
+      }
+    },
+    {
+      "hardware": "RTX 5070 Ti 16 GB, Ryzen 7 7800X3D, 64 GB DDR5",
+      "quantization": "UD-Q4_K_XL trunk",
+      "notes": null,
+      "anomaly": null,
+      "context_capacity": 262144,
+      "kv": "int8",
+      "mtp": 2,
+      "kind": "coding",
+      "model_id": "desktop-q4-q8",
+      "run": "qwen4-q4kxl-0177-desktop",
+      "date": "2026-12-08",
+      "valid": true,
+      "engine": "Strata 0.1.77 native Windows CUDA 13 (v0.2.29)",
+      "commit": "84b1e8307f54",
+      "engram": "Q8_0 read-only SSD",
+      "workload": "Frozen 6-task SWE-bench subset",
+      "source": {
+        "path": "bench/qwen4/results/release/coding.jsonl",
+        "locator": 44
+      },
+      "metrics": {
+        "task": "psf__requests-5414",
+        "task_index": 1,
+        "passed": true,
+        "strict_passed": true,
+        "agent_finished": true,
+        "timed_out": false,
+        "agent_seconds": 419.7,
+        "tool_calls": 45,
+        "tool_errors": 0,
+        "model_requests": 36,
+        "model_errors": 0,
+        "completion_tokens": 54580,
+        "prompt_tokens": 1520261,
+        "usage_reported_requests": 36,
+        "max_tokens": 32768,
+        "test_edit_review": {
+          "files_added": 0,
+          "existing_files_changed": 0,
+          "existing_test_lines_removed_or_replaced": 0
+        }
+      }
+    },
+    {
+      "hardware": "RTX 5070 Ti 16 GB, Ryzen 7 7800X3D, 64 GB DDR5",
+      "quantization": "UD-Q4_K_XL trunk",
+      "notes": null,
+      "anomaly": null,
+      "context_capacity": 262144,
+      "kv": "int8",
+      "mtp": 2,
+      "kind": "coding",
+      "model_id": "desktop-q4-q8",
+      "run": "qwen4-q4kxl-0177-desktop",
+      "date": "2026-12-08",
+      "valid": true,
+      "engine": "Strata 0.1.77 native Windows CUDA 13 (v0.2.29)",
+      "commit": "84b1e8307f54",
+      "engram": "Q8_0 read-only SSD",
+      "workload": "Frozen 6-task SWE-bench subset",
+      "source": {
+        "path": "bench/qwen4/results/release/coding.jsonl",
+        "locator": 45
+      },
+      "metrics": {
+        "task": "pytest-dev__pytest-10081",
+        "task_index": 2,
+        "passed": true,
+        "strict_passed": true,
+        "agent_finished": true,
+        "timed_out": false,
+        "agent_seconds": 178.8,
+        "tool_calls": 29,
+        "tool_errors": 0,
+        "model_requests": 24,
+        "model_errors": 0,
+        "completion_tokens": 28295,
+        "prompt_tokens": 724313,
+        "usage_reported_requests": 24,
+        "max_tokens": 32768,
+        "test_edit_review": {
+          "files_added": 0,
+          "existing_files_changed": 0,
+          "existing_test_lines_removed_or_replaced": 0
+        }
+      }
+    },
+    {
+      "hardware": "RTX 5070 Ti 16 GB, Ryzen 7 7800X3D, 64 GB DDR5",
+      "quantization": "UD-Q4_K_XL trunk",
+      "notes": null,
+      "anomaly": null,
+      "context_capacity": 262144,
+      "kv": "int8",
+      "mtp": 2,
+      "kind": "coding",
+      "model_id": "desktop-q4-q8",
+      "run": "qwen4-q4kxl-0177-desktop",
+      "date": "2026-12-08",
+      "valid": true,
+      "engine": "Strata 0.1.77 native Windows CUDA 13 (v0.2.29)",
+      "commit": "84b1e8307f54",
+      "engram": "Q8_0 read-only SSD",
+      "workload": "Frozen 6-task SWE-bench subset",
+      "source": {
+        "path": "bench/qwen4/results/release/coding.jsonl",
+        "locator": 46
+      },
+      "metrics": {
+        "task": "pytest-dev__pytest-6202",
+        "task_index": 3,
+        "passed": true,
+        "strict_passed": true,
+        "agent_finished": true,
+        "timed_out": false,
+        "agent_seconds": 595.1,
+        "tool_calls": 66,
+        "tool_errors": 0,
+        "model_requests": 59,
+        "model_errors": 0,
+        "completion_tokens": 42742,
+        "prompt_tokens": 2561289,
+        "usage_reported_requests": 59,
+        "max_tokens": 32768,
+        "test_edit_review": {
+          "files_added": 0,
+          "existing_files_changed": 1,
+          "existing_test_lines_removed_or_replaced": 0
+        }
+      }
+    },
+    {
+      "hardware": "RTX 5070 Ti 16 GB, Ryzen 7 7800X3D, 64 GB DDR5",
+      "quantization": "UD-Q4_K_XL trunk",
+      "notes": null,
+      "anomaly": null,
+      "context_capacity": 262144,
+      "kv": "int8",
+      "mtp": 2,
+      "kind": "coding",
+      "model_id": "desktop-q4-q8",
+      "run": "qwen4-q4kxl-0177-desktop",
+      "date": "2026-12-08",
+      "valid": true,
+      "engine": "Strata 0.1.77 native Windows CUDA 13 (v0.2.29)",
+      "commit": "84b1e8307f54",
+      "engram": "Q8_0 read-only SSD",
+      "workload": "Frozen 6-task SWE-bench subset",
+      "source": {
+        "path": "bench/qwen4/results/release/coding.jsonl",
+        "locator": 47
+      },
+      "metrics": {
+        "task": "sphinx-doc__sphinx-10323",
+        "task_index": 4,
+        "passed": true,
+        "strict_passed": true,
+        "agent_finished": true,
+        "timed_out": false,
+        "agent_seconds": 694.2,
+        "tool_calls": 82,
+        "tool_errors": 0,
+        "model_requests": 76,
+        "model_errors": 0,
+        "completion_tokens": 81797,
+        "prompt_tokens": 6372132,
+        "usage_reported_requests": 76,
+        "max_tokens": 32768,
+        "test_edit_review": {
+          "files_added": 0,
+          "existing_files_changed": 1,
+          "existing_test_lines_removed_or_replaced": 0
+        }
+      }
+    },
+    {
+      "hardware": "RTX 5070 Ti 16 GB, Ryzen 7 7800X3D, 64 GB DDR5",
+      "quantization": "UD-Q4_K_XL trunk",
+      "notes": null,
+      "anomaly": null,
+      "context_capacity": 262144,
+      "kv": "int8",
+      "mtp": 2,
+      "kind": "coding",
+      "model_id": "desktop-q4-q8",
+      "run": "qwen4-q4kxl-0177-desktop",
+      "date": "2026-12-08",
+      "valid": true,
+      "engine": "Strata 0.1.77 native Windows CUDA 13 (v0.2.29)",
+      "commit": "84b1e8307f54",
+      "engram": "Q8_0 read-only SSD",
+      "workload": "Frozen 6-task SWE-bench subset",
+      "source": {
+        "path": "bench/qwen4/results/release/coding.jsonl",
+        "locator": 48
+      },
+      "metrics": {
+        "task": "sphinx-doc__sphinx-10449",
+        "task_index": 5,
+        "passed": true,
+        "strict_passed": true,
+        "agent_finished": true,
+        "timed_out": false,
+        "agent_seconds": 500.5,
+        "tool_calls": 61,
+        "tool_errors": 0,
+        "model_requests": 59,
+        "model_errors": 0,
+        "completion_tokens": 41310,
+        "prompt_tokens": 2930033,
+        "usage_reported_requests": 59,
+        "max_tokens": 32768,
+        "test_edit_review": {
+          "files_added": 0,
+          "existing_files_changed": 1,
+          "existing_test_lines_removed_or_replaced": 3
         }
       }
     },

@@ -12,13 +12,13 @@
 
 | Upstream / revision | File | SHA256 |
 | --- | --- | --- |
-| [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) Â· `85a51187d937d87d799be9a10fa30732ee31432c` | [`UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf`](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/85a51187d937d87d799be9a10fa30732ee31432c/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf) | `c70ce391c1a6bb464837e52c5c5648292cb48b7ab38fb01b2238ed0676b97cb8` |
-| [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) Â· `85a51187d937d87d799be9a10fa30732ee31432c` | [`UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf`](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/85a51187d937d87d799be9a10fa30732ee31432c/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf) | `419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4` |
+| [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) · `85a51187d937d87d799be9a10fa30732ee31432c` | [`UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf`](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/85a51187d937d87d799be9a10fa30732ee31432c/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf) | `c70ce391c1a6bb464837e52c5c5648292cb48b7ab38fb01b2238ed0676b97cb8` |
+| [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) · `85a51187d937d87d799be9a10fa30732ee31432c` | [`UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf`](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/85a51187d937d87d799be9a10fa30732ee31432c/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf) | `419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4` |
 
 
 ## Reproduction
 
-[Commands and benchmark conditions](../qwen4-reproduction.md) Â· [Methodology](../qwen4-reproduction.md) Â· [Data](../results/qwen4-campaign.json). A dash indicates an unavailable measurement.
+[Commands and benchmark conditions](../qwen4-reproduction.md) · [Methodology](../qwen4-reproduction.md) · [Data](../results/qwen4-campaign.json). A dash indicates an unavailable measurement.
 
 Render one of the recorded configurations. Pass your Linux `llm` directory or your Windows benchmark directory to `--root`.
 
@@ -37,15 +37,15 @@ python -m bench.qwen4.recipes.prepare_strata E3c-0174-q4kxl-eiq4nl-direct --root
 
 ## Inference
 
-| Capture | Engine Â· allocated context Â· KV Â· MTP Â· Engram | Startup s | GPU slots / 29K hit % | Peak RAM / Windows commit GiB | SSD R/W | Swap or page-outs |
+| Capture | Engine · allocated context · KV · MTP · Engram | Startup s | GPU slots / 29K hit % | Peak RAM / Windows commit GiB | SSD R/W | Swap or page-outs |
 | --- | --- | --- | --- | --- | --- | --- |
-| [S9-q4kxl-ple4nl-kvres-256k](../../bench/qwen4/results/strata.jsonl#L51) | Strata historical PR #7774 Â· `ac85058` Â· 270,336 ctx Â· int8 KV Â· 1 MTP Â· IQ4_NL locked RAM | â€” | â€” / â€” | 24.62 / â€” | â€” | â€” |
-| [N1-native-q4kxl-prod](../../bench/qwen4/results/strata-desk-native.jsonl#L1) | Strata historical PR #7774 Â· `ac85058` Â· 262,144 ctx Â· int8 KV Â· 2 MTP Â· IQ4_NL locked RAM | 91 | 3,878 / â€” | 61.61 / â€” | â€” | â€” |
-| [L1b-native-q4kxl-1m-q4kv-plemmap](../../bench/qwen4/results/strata-desk-native.jsonl#L12) | Strata historical PR #7774 Â· `ac85058` Â· 1,048,576 ctx Â· q4_0 KV Â· 2 MTP Â· IQ4_NL OS file cache | â€” | â€” / â€” | 59.19 / â€” | â€” | â€” |
-| [L1c-native-q4kxl-1m-actual](../../bench/qwen4/results/strata-desk-native.jsonl#L15) | Strata historical PR #7774 Â· `ac85058` Â· 1,048,576 ctx Â· q4_0 KV Â· 2 MTP Â· IQ4_NL OS file cache | â€” | â€” / â€” | 60.21 / â€” | â€” | â€” |
-| [E1a-ac85058-prod](../../bench/qwen4/results/release/strata-desktop.jsonl#L1) | Strata historical PR #7774 Â· `ac85058` Â· 262,144 ctx Â· int8 KV Â· 2 MTP Â· IQ4_NL locked RAM | 74 | â€” / â€” | 52.76 / 94.7 | â€” | â€” |
-| [E1b-0174-prod](../../bench/qwen4/results/release/strata-desktop.jsonl#L6) | Strata 0.1.74 native Windows CUDA 13 (v0.2.26) Â· `4b13772d7b0a` Â· 262,144 ctx Â· int8 KV Â· 2 MTP Â· IQ4_NL locked RAM | 54 | 4,224 / â€” | 53.06 / 94.8 | â€” | â€” |
-| [E3c-0174-q4kxl-eiq4nl-direct](../../bench/qwen4/results/release/strata-desktop.jsonl#L21) | Strata 0.1.74 native Windows CUDA 13 (v0.2.26) Â· `4b13772d7b0a` Â· 262,144 ctx Â· int8 KV Â· 2 MTP Â· IQ4_NL read-only SSD | â€” | â€” / â€” | 44.49 / â€” | â€” | â€” |
+| [S9-q4kxl-ple4nl-kvres-256k](../../bench/qwen4/results/strata.jsonl#L51) | Strata historical PR #7774 · `ac85058` · 270,336 ctx · int8 KV · 1 MTP · IQ4_NL locked RAM | — | — / — | 24.62 / — | — | — |
+| [N1-native-q4kxl-prod](../../bench/qwen4/results/strata-desk-native.jsonl#L1) | Strata historical PR #7774 · `ac85058` · 262,144 ctx · int8 KV · 2 MTP · IQ4_NL locked RAM | 91 | 3,878 / — | 61.61 / — | — | — |
+| [L1b-native-q4kxl-1m-q4kv-plemmap](../../bench/qwen4/results/strata-desk-native.jsonl#L12) | Strata historical PR #7774 · `ac85058` · 1,048,576 ctx · q4_0 KV · 2 MTP · IQ4_NL OS file cache | — | — / — | 59.19 / — | — | — |
+| [L1c-native-q4kxl-1m-actual](../../bench/qwen4/results/strata-desk-native.jsonl#L15) | Strata historical PR #7774 · `ac85058` · 1,048,576 ctx · q4_0 KV · 2 MTP · IQ4_NL OS file cache | — | — / — | 60.21 / — | — | — |
+| [E1a-ac85058-prod](../../bench/qwen4/results/release/strata-desktop.jsonl#L1) | Strata historical PR #7774 · `ac85058` · 262,144 ctx · int8 KV · 2 MTP · IQ4_NL locked RAM | 74 | — / — | 52.76 / 94.7 | — | — |
+| [E1b-0174-prod](../../bench/qwen4/results/release/strata-desktop.jsonl#L6) | Strata 0.1.74 native Windows CUDA 13 (v0.2.26) · `4b13772d7b0a` · 262,144 ctx · int8 KV · 2 MTP · IQ4_NL locked RAM | 54 | 4,224 / — | 53.06 / 94.8 | — | — |
+| [E3c-0174-q4kxl-eiq4nl-direct](../../bench/qwen4/results/release/strata-desktop.jsonl#L21) | Strata 0.1.74 native Windows CUDA 13 (v0.2.26) · `4b13772d7b0a` · 262,144 ctx · int8 KV · 2 MTP · IQ4_NL read-only SSD | — | — / — | 44.49 / — | — | — |
 
 
 | Capture | Actual prompt | Prefill tok/s | Decode tok/s | TTFT s | Peak VRAM MiB | SSD read MiB | Retrieval / validity |
@@ -60,7 +60,7 @@ python -m bench.qwen4.recipes.prepare_strata E3c-0174-q4kxl-eiq4nl-direct --root
 | [L1b-native-q4kxl-1m-q4kv-plemmap](../../bench/qwen4/results/strata-desk-native.jsonl#L12) | 105,834 | 3,642.3 | 129.99 | 29.057 | 15,131 | 3151.0 | Pass |
 | [L1b-native-q4kxl-1m-q4kv-plemmap](../../bench/qwen4/results/strata-desk-native.jsonl#L13) | 415,173 | 2,690.7 | 113.76 | 154.300 | 15,209 | 9824.4 | Pass |
 | [L1b-native-q4kxl-1m-q4kv-plemmap](../../bench/qwen4/results/strata-desk-native.jsonl#L14) | 811,392 | 2,097.8 | 96.68 | 386.785 | 15,281 | 24535.5 | Pass |
-| [L1c-native-q4kxl-1m-actual](../../bench/qwen4/results/strata-desk-native.jsonl#L15) | â€” | â€” | â€” | 319.609 | 14,964 | 8524.8 | Incomplete request or unverified prompt depth. |
+| [L1c-native-q4kxl-1m-actual](../../bench/qwen4/results/strata-desk-native.jsonl#L15) | — | — | — | 319.609 | 14,964 | 8524.8 | Incomplete request or unverified prompt depth. |
 | [E1a-ac85058-prod](../../bench/qwen4/results/release/strata-desktop.jsonl#L1) | 4,253 | 3,552.8 | 169.03 | 1.197 | 14,995 | 1631.0 | Pass |
 | [E1a-ac85058-prod](../../bench/qwen4/results/release/strata-desktop.jsonl#L2) | 29,355 | 5,081.8 | 183.86 | 5.777 | 14,989 | 4115.1 | Pass |
 | [E1a-ac85058-prod](../../bench/qwen4/results/release/strata-desktop.jsonl#L3) | 105,827 | 4,979.1 | 165.41 | 21.254 | 14,989 | 4097.3 | Pass |

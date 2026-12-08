@@ -12,28 +12,28 @@
 
 | Upstream / revision | File | SHA256 |
 | --- | --- | --- |
-| [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) Â· `85a51187d937d87d799be9a10fa30732ee31432c` | [`UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf`](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/85a51187d937d87d799be9a10fa30732ee31432c/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf) | `c70ce391c1a6bb464837e52c5c5648292cb48b7ab38fb01b2238ed0676b97cb8` |
-| [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) Â· `85a51187d937d87d799be9a10fa30732ee31432c` | [`UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf`](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/85a51187d937d87d799be9a10fa30732ee31432c/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf) | `419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4` |
-| [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) Â· `85a51187d937d87d799be9a10fa30732ee31432c` | [`UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf`](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/85a51187d937d87d799be9a10fa30732ee31432c/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf) | `e726deb276e49404c7f4c9f9b095755f658504fc7a2debd81c23f50be45f7d76` |
-| [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) Â· `85a51187d937d87d799be9a10fa30732ee31432c` | [`UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf`](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/85a51187d937d87d799be9a10fa30732ee31432c/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf) | `419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4` |
+| [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) · `85a51187d937d87d799be9a10fa30732ee31432c` | [`UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf`](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/85a51187d937d87d799be9a10fa30732ee31432c/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf) | `c70ce391c1a6bb464837e52c5c5648292cb48b7ab38fb01b2238ed0676b97cb8` |
+| [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) · `85a51187d937d87d799be9a10fa30732ee31432c` | [`UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf`](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/85a51187d937d87d799be9a10fa30732ee31432c/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf) | `419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4` |
+| [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) · `85a51187d937d87d799be9a10fa30732ee31432c` | [`UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf`](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/85a51187d937d87d799be9a10fa30732ee31432c/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf) | `e726deb276e49404c7f4c9f9b095755f658504fc7a2debd81c23f50be45f7d76` |
+| [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) · `85a51187d937d87d799be9a10fa30732ee31432c` | [`UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf`](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/85a51187d937d87d799be9a10fa30732ee31432c/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf) | `419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4` |
 
 
 ## Reproduction
 
-[Commands and benchmark conditions](../qwen4-reproduction.md) Â· [Methodology](../qwen4-reproduction.md) Â· [Data](../results/qwen4-campaign.json). A dash indicates an unavailable measurement.
+[Commands and benchmark conditions](../qwen4-reproduction.md) · [Methodology](../qwen4-reproduction.md) · [Data](../results/qwen4-campaign.json). A dash indicates an unavailable measurement.
 
 ## Inference
 
-| Capture | Engine Â· allocated context Â· KV Â· MTP Â· Engram | Startup s | GPU slots / 29K hit % | Peak RAM / Windows commit GiB | SSD R/W | Swap or page-outs |
+| Capture | Engine · allocated context · KV · MTP · Engram | Startup s | GPU slots / 29K hit % | Peak RAM / Windows commit GiB | SSD R/W | Swap or page-outs |
 | --- | --- | --- | --- | --- | --- | --- |
-| [D0-q4km-ple4nl-arena-mtp2](../../bench/qwen4/results/strata-desk.jsonl#L1) | Strata WSL2 PR #7774 Â· `ac85058` Â· â€” ctx Â· â€” KV Â· â€” MTP Â· IQ4_NL | â€” | â€” / â€” | 25.73 / â€” | â€” | â€” |
-| [D1-q4km-ple4nl-arena-lock-kvres-mtp2](../../bench/qwen4/results/strata-desk.jsonl#L5) | Strata WSL2 PR #7774 Â· `ac85058` Â· â€” ctx Â· â€” KV Â· â€” MTP Â· IQ4_NL locked RAM | â€” | â€” / â€” | 39.75 / â€” | â€” | â€” |
-| [D2-q4km-ple8-arena-lock-kvres-mtp2](../../bench/qwen4/results/strata-desk.jsonl#L9) | Strata WSL2 PR #7774 Â· `ac85058` Â· â€” ctx Â· â€” KV Â· â€” MTP Â· Q8_0 locked RAM | â€” | â€” / â€” | 49.80 / â€” | â€” | â€” |
-| [D3b-q4kxl-ple4nl-arena-kvres-mtp2](../../bench/qwen4/results/strata-desk.jsonl#L13) | Strata WSL2 PR #7774 Â· `ac85058` Â· â€” ctx Â· â€” KV Â· â€” MTP Â· IQ4_NL locked RAM | â€” | â€” / â€” | 41.26 / â€” | â€” | â€” |
-| [D4-q4kxl-ple4nl-arena-kvres-256k](../../bench/qwen4/results/strata-desk.jsonl#L18) | Strata WSL2 PR #7774 Â· `ac85058` Â· 262,144 ctx Â· int8 KV Â· 2 MTP Â· IQ4_NL locked RAM | â€” | â€” / â€” | 41.66 / â€” | â€” | â€” |
-| [D5-q4kxl-ple4nl-learnedprof](../../bench/qwen4/results/strata-desk.jsonl#L24) | Strata WSL2 PR #7774 Â· `ac85058` Â· 262,144 ctx Â· int8 KV Â· 2 MTP Â· IQ4_NL locked RAM | 330 | â€” / â€” | 41.28 / â€” | â€” | â€” |
-| [D4c-control-uniform](../../bench/qwen4/results/strata-desk.jsonl#L29) | Strata WSL2 PR #7774 Â· `ac85058` Â· 262,144 ctx Â· int8 KV Â· 2 MTP Â· IQ4_NL locked RAM | â€” | â€” / â€” | 41.28 / â€” | â€” | â€” |
-| [D6-q4kxl-learned-thinkhigh](../../bench/qwen4/results/strata-desk.jsonl#L33) | Strata WSL2 PR #7774 Â· `ac85058` Â· 262,144 ctx Â· int8 KV Â· 2 MTP Â· IQ4_NL locked RAM | â€” | â€” / â€” | 40.98 / â€” | â€” | â€” |
+| [D0-q4km-ple4nl-arena-mtp2](../../bench/qwen4/results/strata-desk.jsonl#L1) | Strata WSL2 PR #7774 · `ac85058` · — ctx · — KV · — MTP · IQ4_NL | — | — / — | 25.73 / — | — | — |
+| [D1-q4km-ple4nl-arena-lock-kvres-mtp2](../../bench/qwen4/results/strata-desk.jsonl#L5) | Strata WSL2 PR #7774 · `ac85058` · — ctx · — KV · — MTP · IQ4_NL locked RAM | — | — / — | 39.75 / — | — | — |
+| [D2-q4km-ple8-arena-lock-kvres-mtp2](../../bench/qwen4/results/strata-desk.jsonl#L9) | Strata WSL2 PR #7774 · `ac85058` · — ctx · — KV · — MTP · Q8_0 locked RAM | — | — / — | 49.80 / — | — | — |
+| [D3b-q4kxl-ple4nl-arena-kvres-mtp2](../../bench/qwen4/results/strata-desk.jsonl#L13) | Strata WSL2 PR #7774 · `ac85058` · — ctx · — KV · — MTP · IQ4_NL locked RAM | — | — / — | 41.26 / — | — | — |
+| [D4-q4kxl-ple4nl-arena-kvres-256k](../../bench/qwen4/results/strata-desk.jsonl#L18) | Strata WSL2 PR #7774 · `ac85058` · 262,144 ctx · int8 KV · 2 MTP · IQ4_NL locked RAM | — | — / — | 41.66 / — | — | — |
+| [D5-q4kxl-ple4nl-learnedprof](../../bench/qwen4/results/strata-desk.jsonl#L24) | Strata WSL2 PR #7774 · `ac85058` · 262,144 ctx · int8 KV · 2 MTP · IQ4_NL locked RAM | 330 | — / — | 41.28 / — | — | — |
+| [D4c-control-uniform](../../bench/qwen4/results/strata-desk.jsonl#L29) | Strata WSL2 PR #7774 · `ac85058` · 262,144 ctx · int8 KV · 2 MTP · IQ4_NL locked RAM | — | — / — | 41.28 / — | — | — |
+| [D6-q4kxl-learned-thinkhigh](../../bench/qwen4/results/strata-desk.jsonl#L33) | Strata WSL2 PR #7774 · `ac85058` · 262,144 ctx · int8 KV · 2 MTP · IQ4_NL locked RAM | — | — / — | 40.98 / — | — | — |
 
 
 | Capture | Actual prompt | Prefill tok/s | Decode tok/s | TTFT s | Peak VRAM MiB | SSD read MiB | Retrieval / validity |

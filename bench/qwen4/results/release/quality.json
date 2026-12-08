@@ -64,5 +64,11 @@
     "top1_pct": 90.06,
     "perplexity": 6.0103,
     "reference_ppl": 5.9329
+  },
+  "gsq-iq3xxs-e8": {
+    "kld": 0.118032,
+    "perplexity": 5.984729,
+    "top1_pct": 87.047,
+    "reference_ppl": 5.932855
   }
 }

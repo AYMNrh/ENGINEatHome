@@ -12,13 +12,13 @@
 
 | Upstream / revision | File | SHA256 |
 | --- | --- | --- |
-| [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) Â· `85a51187d937d87d799be9a10fa30732ee31432c` | [`UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf`](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/85a51187d937d87d799be9a10fa30732ee31432c/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf) | `513d029c8c267ee07c9d6742dd9958629bb73d4046604524ce3a6734b813120c` |
-| [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) Â· `85a51187d937d87d799be9a10fa30732ee31432c` | [`UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf`](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/85a51187d937d87d799be9a10fa30732ee31432c/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf) | `419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4` |
+| [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) · `85a51187d937d87d799be9a10fa30732ee31432c` | [`UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf`](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/85a51187d937d87d799be9a10fa30732ee31432c/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf) | `513d029c8c267ee07c9d6742dd9958629bb73d4046604524ce3a6734b813120c` |
+| [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) · `85a51187d937d87d799be9a10fa30732ee31432c` | [`UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf`](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/85a51187d937d87d799be9a10fa30732ee31432c/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf) | `419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4` |
 
 
 ## Reproduction
 
-[Commands and benchmark conditions](../qwen4-reproduction.md) Â· [Methodology](../qwen4-reproduction.md) Â· [Data](../results/qwen4-campaign.json). A dash indicates an unavailable measurement.
+[Commands and benchmark conditions](../qwen4-reproduction.md) · [Methodology](../qwen4-reproduction.md) · [Data](../results/qwen4-campaign.json). A dash indicates an unavailable measurement.
 
 ## Distribution fidelity
 
@@ -31,22 +31,22 @@ The [current 256K profile](server-256k.md) and [1M profile](server-1m.md) have s
 
 ## Inference
 
-| Capture | Engine Â· allocated context Â· KV Â· MTP Â· Engram | Startup s | GPU slots / 29K hit % | Peak RAM / Windows commit GiB | SSD R/W | Swap or page-outs |
+| Capture | Engine · allocated context · KV · MTP · Engram | Startup s | GPU slots / 29K hit % | Peak RAM / Windows commit GiB | SSD R/W | Swap or page-outs |
 | --- | --- | --- | --- | --- | --- | --- |
-| [S0-iq4xs-ple4nl-ram-mtp2](../../bench/qwen4/results/strata.jsonl#L1) | Strata historical PR #7774 Â· `ac85058` Â· 262,144 ctx Â· â€” KV Â· 1 MTP Â· IQ4_NL RAM | â€” | â€” / â€” | 20.75 / â€” | â€” | â€” |
-| [S1-iq4xs-ple4nl-lock-resexp-mtp2](../../bench/qwen4/results/strata.jsonl#L4) | Strata historical PR #7774 Â· `ac85058` Â· 262,144 ctx Â· â€” KV Â· 1 MTP Â· IQ4_NL locked RAM | â€” | â€” / â€” | 20.57 / â€” | â€” | â€” |
-| [S2-iq4xs-ple4nl-lock-resexp-mtp2-deep](../../bench/qwen4/results/strata.jsonl#L8) | Strata historical PR #7774 Â· `ac85058` Â· 270,336 ctx Â· int8 KV Â· 1 MTP Â· IQ4_NL locked RAM | â€” | â€” / â€” | 21.71 / â€” | â€” | â€” |
-| [S3-iq4xs-ple51-lock-resexp-mtp2](../../bench/qwen4/results/strata.jsonl#L12) | Strata historical PR #7774 Â· `ac85058` Â· 262,144 ctx Â· â€” KV Â· 1 MTP Â· Q5_1 locked RAM | â€” | â€” / â€” | 24.85 / â€” | â€” | â€” |
-| [S6-iq4xs-ple4nl-kvres-256k-cold](../../bench/qwen4/results/strata.jsonl#L19) | Strata historical PR #7774 Â· `ac85058` Â· 270,336 ctx Â· int8 KV Â· 1 MTP Â· IQ4_NL locked RAM | â€” | â€” / â€” | 11.93 / â€” | â€” | â€” |
-| [S6-iq4xs-ple4nl-kvres-256k-repeat](../../bench/qwen4/results/strata.jsonl#L25) | Strata historical PR #7774 Â· `ac85058` Â· 270,336 ctx Â· int8 KV Â· 1 MTP Â· IQ4_NL locked RAM | â€” | â€” / â€” | 22.67 / â€” | â€” | â€” |
-| [S8-mtp2](../../bench/qwen4/results/strata.jsonl#L33) | Strata historical PR #7774 Â· `ac85058` Â· 270,336 ctx Â· int8 KV Â· 1 MTP Â· IQ4_NL locked RAM | â€” | â€” / â€” | 21.21 / â€” | â€” | â€” |
-| [S8-mtp4](../../bench/qwen4/results/strata.jsonl#L36) | Strata historical PR #7774 Â· `ac85058` Â· 270,336 ctx Â· int8 KV Â· 3 MTP Â· IQ4_NL locked RAM | â€” | â€” / â€” | 21.21 / â€” | â€” | â€” |
-| [S8b-depth0](../../bench/qwen4/results/strata.jsonl#L39) | Strata historical PR #7774 Â· `ac85058` Â· 262,144 ctx Â· int8 KV Â· 0 MTP Â· IQ4_NL locked RAM | â€” | â€” / â€” | 20.85 / â€” | â€” | â€” |
-| [S8b-depth1](../../bench/qwen4/results/strata.jsonl#L42) | Strata historical PR #7774 Â· `ac85058` Â· 262,144 ctx Â· int8 KV Â· 1 MTP Â· IQ4_NL locked RAM | â€” | â€” / â€” | 21.08 / â€” | â€” | â€” |
-| [S8b-depth2](../../bench/qwen4/results/strata.jsonl#L45) | Strata historical PR #7774 Â· `ac85058` Â· 262,144 ctx Â· int8 KV Â· 2 MTP Â· IQ4_NL locked RAM | â€” | â€” / â€” | 21.10 / â€” | â€” | â€” |
-| [S8b-depth4](../../bench/qwen4/results/strata.jsonl#L48) | Strata historical PR #7774 Â· `ac85058` Â· 262,144 ctx Â· int8 KV Â· 4 MTP Â· IQ4_NL locked RAM | â€” | â€” / â€” | 21.19 / â€” | â€” | â€” |
-| [S10-adaptive-spec5-minp04-lc2](../../bench/qwen4/results/strata.jsonl#L57) | Strata historical PR #7774 Â· `ac85058` Â· 262,144 ctx Â· int8 KV Â· adaptive MTP Â· IQ4_NL locked RAM | â€” | â€” / â€” | 20.94 / â€” | â€” | â€” |
-| [S10-fixed-spec3](../../bench/qwen4/results/strata.jsonl#L60) | Strata historical PR #7774 Â· `ac85058` Â· 262,144 ctx Â· int8 KV Â· 2 MTP Â· IQ4_NL locked RAM | â€” | â€” / â€” | 20.90 / â€” | â€” | â€” |
+| [S0-iq4xs-ple4nl-ram-mtp2](../../bench/qwen4/results/strata.jsonl#L1) | Strata historical PR #7774 · `ac85058` · 262,144 ctx · — KV · 1 MTP · IQ4_NL RAM | — | — / — | 20.75 / — | — | — |
+| [S1-iq4xs-ple4nl-lock-resexp-mtp2](../../bench/qwen4/results/strata.jsonl#L4) | Strata historical PR #7774 · `ac85058` · 262,144 ctx · — KV · 1 MTP · IQ4_NL locked RAM | — | — / — | 20.57 / — | — | — |
+| [S2-iq4xs-ple4nl-lock-resexp-mtp2-deep](../../bench/qwen4/results/strata.jsonl#L8) | Strata historical PR #7774 · `ac85058` · 270,336 ctx · int8 KV · 1 MTP · IQ4_NL locked RAM | — | — / — | 21.71 / — | — | — |
+| [S3-iq4xs-ple51-lock-resexp-mtp2](../../bench/qwen4/results/strata.jsonl#L12) | Strata historical PR #7774 · `ac85058` · 262,144 ctx · — KV · 1 MTP · Q5_1 locked RAM | — | — / — | 24.85 / — | — | — |
+| [S6-iq4xs-ple4nl-kvres-256k-cold](../../bench/qwen4/results/strata.jsonl#L19) | Strata historical PR #7774 · `ac85058` · 270,336 ctx · int8 KV · 1 MTP · IQ4_NL locked RAM | — | — / — | 11.93 / — | — | — |
+| [S6-iq4xs-ple4nl-kvres-256k-repeat](../../bench/qwen4/results/strata.jsonl#L25) | Strata historical PR #7774 · `ac85058` · 270,336 ctx · int8 KV · 1 MTP · IQ4_NL locked RAM | — | — / — | 22.67 / — | — | — |
+| [S8-mtp2](../../bench/qwen4/results/strata.jsonl#L33) | Strata historical PR #7774 · `ac85058` · 270,336 ctx · int8 KV · 1 MTP · IQ4_NL locked RAM | — | — / — | 21.21 / — | — | — |
+| [S8-mtp4](../../bench/qwen4/results/strata.jsonl#L36) | Strata historical PR #7774 · `ac85058` · 270,336 ctx · int8 KV · 3 MTP · IQ4_NL locked RAM | — | — / — | 21.21 / — | — | — |
+| [S8b-depth0](../../bench/qwen4/results/strata.jsonl#L39) | Strata historical PR #7774 · `ac85058` · 262,144 ctx · int8 KV · 0 MTP · IQ4_NL locked RAM | — | — / — | 20.85 / — | — | — |
+| [S8b-depth1](../../bench/qwen4/results/strata.jsonl#L42) | Strata historical PR #7774 · `ac85058` · 262,144 ctx · int8 KV · 1 MTP · IQ4_NL locked RAM | — | — / — | 21.08 / — | — | — |
+| [S8b-depth2](../../bench/qwen4/results/strata.jsonl#L45) | Strata historical PR #7774 · `ac85058` · 262,144 ctx · int8 KV · 2 MTP · IQ4_NL locked RAM | — | — / — | 21.10 / — | — | — |
+| [S8b-depth4](../../bench/qwen4/results/strata.jsonl#L48) | Strata historical PR #7774 · `ac85058` · 262,144 ctx · int8 KV · 4 MTP · IQ4_NL locked RAM | — | — / — | 21.19 / — | — | — |
+| [S10-adaptive-spec5-minp04-lc2](../../bench/qwen4/results/strata.jsonl#L57) | Strata historical PR #7774 · `ac85058` · 262,144 ctx · int8 KV · adaptive MTP · IQ4_NL locked RAM | — | — / — | 20.94 / — | — | — |
+| [S10-fixed-spec3](../../bench/qwen4/results/strata.jsonl#L60) | Strata historical PR #7774 · `ac85058` · 262,144 ctx · int8 KV · 2 MTP · IQ4_NL locked RAM | — | — / — | 20.90 / — | — | — |
 
 
 | Capture | Actual prompt | Prefill tok/s | Decode tok/s | TTFT s | Peak VRAM MiB | SSD read MiB | Retrieval / validity |

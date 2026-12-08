@@ -12,9 +12,9 @@
 
 | Upstream / revision | File | SHA256 |
 | --- | --- | --- |
-| [OBLITERATUS/Qwen3.8-27B-OBLITERATED](https://huggingface.co/OBLITERATUS/Qwen3.8-27B-OBLITERATED) Â· `a58c3b53b3ce71551eafde2ed5ec8df48e0f4ff8` | [`Qwen3.8-27B-OBLITERATED-Q4_K_M.gguf`](https://huggingface.co/OBLITERATUS/Qwen3.8-27B-OBLITERATED/blob/a58c3b53b3ce71551eafde2ed5ec8df48e0f4ff8/Qwen3.8-27B-OBLITERATED-Q4_K_M.gguf) | `1f74330b211a8253c96f1bf586cba6eb56d37117c97ed9e6eec18c198a4e7fe5` |
+| [OBLITERATUS/Qwen3.8-27B-OBLITERATED](https://huggingface.co/OBLITERATUS/Qwen3.8-27B-OBLITERATED) · `a58c3b53b3ce71551eafde2ed5ec8df48e0f4ff8` | [`Qwen3.8-27B-OBLITERATED-Q4_K_M.gguf`](https://huggingface.co/OBLITERATUS/Qwen3.8-27B-OBLITERATED/blob/a58c3b53b3ce71551eafde2ed5ec8df48e0f4ff8/Qwen3.8-27B-OBLITERATED-Q4_K_M.gguf) | `1f74330b211a8253c96f1bf586cba6eb56d37117c97ed9e6eec18c198a4e7fe5` |
 
 
 ## Reproduction
 
-[Commands and benchmark conditions](../obliterated-profile-and-ram-cache.md) Â· [Methodology](../qwen4-reproduction.md) Â· [Data](../results/qwen4-campaign.json). A dash indicates an unavailable measurement.
+[Commands and benchmark conditions](../obliterated-profile-and-ram-cache.md) · [Methodology](../qwen4-reproduction.md) · [Data](../results/qwen4-campaign.json). A dash indicates an unavailable measurement.

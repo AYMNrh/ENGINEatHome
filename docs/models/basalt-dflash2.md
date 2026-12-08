@@ -12,12 +12,12 @@
 
 | Upstream / revision | File | SHA256 |
 | --- | --- | --- |
-| [jesdga/Qwen4-35B-A3B-Basalt](https://huggingface.co/jesdga/Qwen4-35B-A3B-Basalt) Â· `03fa7457eda12655d96f8aa13cfe3b5852ff6f0c` | [`Qwen4-35B-A3B-NVFP4.basalt`](https://huggingface.co/jesdga/Qwen4-35B-A3B-Basalt/blob/03fa7457eda12655d96f8aa13cfe3b5852ff6f0c/Qwen4-35B-A3B-NVFP4.basalt) | `40f7b2c0449eef1bc0d4002776a88d307df57a3ed9e11b0bddf198e9a153dee9` |
+| [jesdga/Qwen4-35B-A3B-Basalt](https://huggingface.co/jesdga/Qwen4-35B-A3B-Basalt) · `03fa7457eda12655d96f8aa13cfe3b5852ff6f0c` | [`Qwen4-35B-A3B-NVFP4.basalt`](https://huggingface.co/jesdga/Qwen4-35B-A3B-Basalt/blob/03fa7457eda12655d96f8aa13cfe3b5852ff6f0c/Qwen4-35B-A3B-NVFP4.basalt) | `40f7b2c0449eef1bc0d4002776a88d307df57a3ed9e11b0bddf198e9a153dee9` |
 
 
 ## Reproduction
 
-[Commands and benchmark conditions](../qwen4-reproduction.md) Â· [Methodology](../qwen4-reproduction.md) Â· [Data](../results/qwen4-campaign.json). A dash indicates an unavailable measurement.
+[Commands and benchmark conditions](../qwen4-reproduction.md) · [Methodology](../qwen4-reproduction.md) · [Data](../results/qwen4-campaign.json). A dash indicates an unavailable measurement.
 
 ## Distribution fidelity
 
@@ -28,9 +28,9 @@
 
 ## Inference
 
-| Capture | Engine Â· allocated context Â· KV Â· MTP Â· Engram | Startup s | GPU slots / 29K hit % | Peak RAM / Windows commit GiB | SSD R/W | Swap or page-outs |
+| Capture | Engine · allocated context · KV · MTP · Engram | Startup s | GPU slots / 29K hit % | Peak RAM / Windows commit GiB | SSD R/W | Swap or page-outs |
 | --- | --- | --- | --- | --- | --- | --- |
-| [E7a-basalt-nvfp4-df2](../../bench/qwen4/results/release/basalt-desktop.jsonl#L1) | Basalt native Windows Â· `fe03cb21` Â· 262,144 ctx Â· int8 KV Â· DFlash2 (default) MTP Â· Q8_0 read-only SSD | 59 | â€” / â€” | 46.67 / 91.8 | â€” | â€” |
+| [E7a-basalt-nvfp4-df2](../../bench/qwen4/results/release/basalt-desktop.jsonl#L1) | Basalt native Windows · `fe03cb21` · 262,144 ctx · int8 KV · DFlash2 (default) MTP · Q8_0 read-only SSD | 59 | — / — | 46.67 / 91.8 | — | — |
 
 
 | Capture | Actual prompt | Prefill tok/s | Decode tok/s | TTFT s | Peak VRAM MiB | SSD read MiB | Retrieval / validity |

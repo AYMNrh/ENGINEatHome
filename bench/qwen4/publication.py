@@ -111,11 +111,11 @@ def records():
             yield dict(kind='quality', model_id=model_id, run=key, date='2026-12-05', valid=True, engine=engine,
                        commit=commit, source=evidence(quality_path, key), metrics=raw_quality[key],
                        engram='SSD Q8_0' if key == 'basalt-nvfp4' else ('Q8_0' if key.endswith('-e8') else 'IQ4_NL'),
-                       workload='64Ã—512 token probability-distribution comparison')
+                       workload='64×512 token probability-distribution comparison')
     yield dict(kind='quality-reference', model_id='q8kxl', run='q8kxl-reference', date='2026-12-05', valid=True,
                engine=LLAMA_NEW[0], commit=LLAMA_NEW[1], source=evidence(quality_path, 'reference_ppl'),
                metrics={'perplexity': raw_quality['q80-e8']['reference_ppl']}, engram='Q8_0',
-               workload='64Ã—512 token reference logits')
+               workload='64×512 token reference logits')
     for line, row in read_jsonl(RELEASE / 'coding.jsonl'):
         label = row['label']
         model_id, (engine, commit), kv, mtp, engram = CODING[label]
@@ -148,7 +148,7 @@ def consolidated():
 
 def show(value, digits=None):
     if value is None:
-        return 'â€”'
+        return '—'
     if digits is not None:
         return f'{value:,.{digits}f}'
     if isinstance(value, int):
@@ -173,15 +173,15 @@ def table(headers, rows):
 
 def card(slug, model, rows):
     def terms(row):
-        return f'{row["engine"]} Â· `{show(row["commit"])}` Â· {show(row["context_capacity"])} ctx Â· {show(row["kv"])} KV Â· {show(row["mtp"])} MTP Â· {row["engram"]}'
+        return f'{row["engine"]} · `{show(row["commit"])}` · {show(row["context_capacity"])} ctx · {show(row["kv"])} KV · {show(row["mtp"])} MTP · {row["engram"]}'
 
     parts = [f'# {model["name"]}\n\n**{model["status"]}.** {model["notes"]}',
              f'- **Architecture** {model["architecture"]}\n- **Hardware** {model["hardware"]}\n- **Quantization** {model["quantization"]}\n- **Routed experts** {model["experts"]}\n- **Dense weights** {model["dense"]}',
              '## Checkpoints\n\n' + table(['Upstream / revision', 'File', 'SHA256'], [
-                 (f'[{x["repository"]}](https://huggingface.co/{x["repository"]}) Â· `{x["revision"] or "unavailable"}`',
+                 (f'[{x["repository"]}](https://huggingface.co/{x["repository"]}) · `{x["revision"] or "unavailable"}`',
                   f'[`{x["file"]}`](https://huggingface.co/{x["repository"]}/blob/{x["revision"] or "main"}/{x["file"]})', f'`{x["sha256"]}`')
                  for x in model['checkpoints']]),
-             f'## Reproduction\n\n[Commands and benchmark conditions](../{model["recipe"]}) Â· [Methodology](../qwen4-reproduction.md) Â· [Data](../results/qwen4-campaign.json). A dash indicates an unavailable measurement.']
+             f'## Reproduction\n\n[Commands and benchmark conditions](../{model["recipe"]}) · [Methodology](../qwen4-reproduction.md) · [Data](../results/qwen4-campaign.json). A dash indicates an unavailable measurement.']
     configs = read_json(Path('bench/qwen4/recipes/strata-runs.json'))
     captured = dict.fromkeys(r['run'] for r in rows if r['run'] in configs and r['valid'])
     if captured:
@@ -199,18 +199,18 @@ def card(slug, model, rows):
         sessions = defaultdict(list)
         for r in depths:
             sessions[r['run']].append(r)
-        parts += ['## Inference\n\n' + table(['Capture', 'Engine Â· allocated context Â· KV Â· MTP Â· Engram', 'Startup s', 'GPU slots / 29K hit %', 'Peak RAM / Windows commit GiB', 'SSD R/W', 'Swap or page-outs'], [
+        parts += ['## Inference\n\n' + table(['Capture', 'Engine · allocated context · KV · MTP · Engram', 'Startup s', 'GPU slots / 29K hit %', 'Peak RAM / Windows commit GiB', 'SSD R/W', 'Swap or page-outs'], [
             (link(r, '../../'), terms(r), show(r.get('startup_s')), f'{show(r.get("gpu_expert_slots"))} / {show(r.get("expert_hit_pct_29k"))}',
              f'{show(max((v["metrics"].get("sys_ram_used_peak_gib") or 0 for v in group), default=0) or None, 2)} / {show(r.get("windows_commit_gib"))}',
              f'{show(r["run_ssd_read_gib"], 2)} / {show(r["run_ssd_write_gib"], 2)} GiB run' if 'run_ssd_read_gib' in r else
-             f'{show(r["request_ssd_read_mib"], 2)} / {show(r["request_ssd_write_mib"], 2)} MiB requests' if 'request_ssd_read_mib' in r else 'â€”',
+             f'{show(r["request_ssd_read_mib"], 2)} / {show(r["request_ssd_write_mib"], 2)} MiB requests' if 'request_ssd_read_mib' in r else '—',
              f'{show(r["request_page_out_mib"])} MiB page-outs' if 'request_page_out_mib' in r else
-             f'{show(r["request_swap_in_mib"])} / {show(r["request_swap_out_mib"])} MiB swap in/out' if 'request_swap_in_mib' in r else 'â€”')
+             f'{show(r["request_swap_in_mib"])} / {show(r["request_swap_out_mib"])} MiB swap in/out' if 'request_swap_in_mib' in r else '—')
             for group in sessions.values() for r in group[:1]])]
         parts += [table(['Capture', 'Actual prompt', 'Prefill tok/s', 'Decode tok/s', 'TTFT s', 'Peak VRAM MiB', 'SSD read MiB', 'Retrieval / validity'], [
-            (link(r, '../../'), show(m.get('prompt_tokens') if r['valid'] else None), show(m.get('prefill_tok_s'), 1) if r['valid'] else 'â€”',
-             show(m.get('decode_tok_s'), 2) if r['valid'] else 'â€”', show(m.get('ttft_s', m.get('cold_prefill_s')), 3), show(m.get('vram_peak_mib')),
-             show(m.get('disk_read_mib')), (m.get('retrieval') or ('Pass' if m.get('needles_ok') is True else 'Miss' if m.get('needles_ok') is False else 'â€”'))
+            (link(r, '../../'), show(m.get('prompt_tokens') if r['valid'] else None), show(m.get('prefill_tok_s'), 1) if r['valid'] else '—',
+             show(m.get('decode_tok_s'), 2) if r['valid'] else '—', show(m.get('ttft_s', m.get('cold_prefill_s')), 3), show(m.get('vram_peak_mib')),
+             show(m.get('disk_read_mib')), (m.get('retrieval') or ('Pass' if m.get('needles_ok') is True else 'Miss' if m.get('needles_ok') is False else '—'))
              if r['valid'] else r['anomaly']) for r in depths for m in [r['metrics']]])]
     tool_rows = [r for r in rows if r['kind'] in ('tools', 'agent', 'short-eval') and r['valid']]
     if tool_rows:
@@ -254,8 +254,8 @@ def fidelity_ranking(records):
 def leaderboard(data):
     all_rows = data['records']
     models = data['models']
-    title = '# Qwen4 campaign leaderboard\n\n[Model catalog](models/README.md) Â· [Reproduction and methodology](qwen4-reproduction.md) Â· [Mixed precision](mixed-precision.md) Â· [Machine-readable data](results/qwen4-campaign.json). A dash means unavailable.'
-    parts = [title, '## Distribution fidelity\n\nKLD describes probability-distribution fidelity to the **quantized UD-Q8_K_XL + Q8_0 Engram reference**, with lower values closer. Top-1 agreement counts identical most-probable tokens. Neither metric ranks intelligence or agent performance. The reference perplexity is 5.932855. Basalt scored the same reference on its own decode path. The Q8_0 and Basalt figures below use raw precision (earlier rounded summaries gave 0.02850 and 0.06620).']
+    title = '# Qwen4 campaign leaderboard\n\n[Model catalog](models/README.md) · [Reproduction and methodology](qwen4-reproduction.md) · [Mixed precision](mixed-precision.md) · [Machine-readable data](results/qwen4-campaign.json). A dash means unavailable.'
+    parts = [title, '## Distribution fidelity\n\nKLD describes probability-distribution fidelity to the **quantized UD-Q8_K_XL + Q8_0 Engram reference**, with lower values closer. Top-1 agreement counts identical most-probable tokens. Neither metric ranks intelligence or agent performance: GSQ-RCO IQ3_XXS sits near the bottom of this table yet completed every task of the [controlled coding comparison](#controlled-desktop-coding-comparison-2026-12-08), so numerical fidelity and measured coding capability can diverge substantially. The reference perplexity is 5.932855. Basalt scored the same reference on its own decode path. The Q8_0 and Basalt figures below use raw precision (earlier rounded summaries gave 0.02850 and 0.06620).']
     parts += [table(['KLD rank', 'Top-1 rank', 'Weights', 'Mean KLD ↓', 'Top-1 ↑', 'PPL'], [
         (kld_rank, top_rank, f'[{models[r["model_id"]]["name"]}](models/{r["model_id"]}.md)',
          show(r['metrics']['kld'], 5), f'{show(r["metrics"]["top1_pct"], 2)}%', show(r['metrics']['perplexity'], 4))
@@ -277,7 +277,7 @@ def leaderboard(data):
         return None
 
     def summary(session):
-        by_depth = ['â€”'] * 3
+        by_depth = ['—'] * 3
         other = []
         for r in session:
             if r['kind'] == 'depth' and r['valid']:
@@ -290,17 +290,17 @@ def leaderboard(data):
                 else:
                     other.append(f'{show(tokens)}: {cell}')
         first = session[0]
-        agent = next((agent_outcome(r) for r in session if r['kind'] == 'agent' and r['valid']), 'â€”')
-        flags = f'{show(first["context_capacity"])} Â· {show(first["kv"])} Â· {show(first["mtp"])} Â· {first["engram"]}'
+        agent = next((agent_outcome(r) for r in session if r['kind'] == 'agent' and r['valid']), '—')
+        flags = f'{show(first["context_capacity"])} · {show(first["kv"])} · {show(first["mtp"])} · {first["engram"]}'
         if first['workload'] != 'q4bench':
-            flags += f' Â· {first["workload"]}'
-        return (link(first, '../'), flags, *by_depth, '<br>'.join(other) or 'â€”', show(first.get('startup_s')), agent)
+            flags += f' · {first["workload"]}'
+        return (link(first, '../'), flags, *by_depth, '<br>'.join(other) or '—', show(first.get('startup_s')), agent)
 
     for (gpu, engine), sessions_for_engine in sorted(groups.items()):
         def rate_at_29k(session):
             return next((r['metrics']['decode_tok_s'] for r in session if r['kind'] == 'depth' and r['valid'] and
                          band(r['metrics']['prompt_tokens']) == 1), -1)
-        parts += [f'### {gpu} Â· {engine}\n\n' + table(['Capture', 'Capacity Â· KV Â· MTP Â· Engram', '4K', '29â€“32K', '106K', 'Other populated depths', 'Ready s', 'Agent median'],
+        parts += [f'### {gpu} · {engine}\n\n' + table(['Capture', 'Capacity · KV · MTP · Engram', '4K', '29–32K', '106K', 'Other populated depths', 'Ready s', 'Agent median'],
                   [summary(session) for session in sorted(sessions_for_engine, key=rate_at_29k, reverse=True)])]
     parts += ['## Long-context leaderboard\n\nRanked by completed populated prompt length. TTFT and the historical Inkling cold-prefill measurement are shown separately in the same column. Retrieval on the Qwen4 benchmark is a two-needle check. The Inkling rows use historical offline coding and follow-ups.']
     long_rows = sorted((r for r in all_rows if r['kind'] == 'depth' and r['valid'] and r['metrics']['prompt_tokens'] >= 180000),
@@ -308,8 +308,8 @@ def leaderboard(data):
     parts += [table(['Capture', 'Actual prompt', 'Capacity / KV / MTP', 'Prefill tok/s', 'TTFT or cold prefill s', 'Decode tok/s', 'Retrieval', 'Memory / placement'], [
         (link(r, '../'), show(m['prompt_tokens']), f'{show(r["context_capacity"])} / {r["kv"]} / {show(r["mtp"])}',
          show(m.get('prefill_tok_s'), 1), show(m.get('ttft_s', m.get('cold_prefill_s')), 2), show(m.get('decode_tok_s'), 2),
-         m.get('retrieval') or ('Pass' if m.get('needles_ok') else 'â€”'),
-         f'{show(m.get("sys_ram_used_peak_gib"), 2)} GiB RAM Â· {r["engram"]}' + (f' Â· {r["notes"]}' if r['notes'] else ''))
+         m.get('retrieval') or ('Pass' if m.get('needles_ok') else '—'),
+         f'{show(m.get("sys_ram_used_peak_gib"), 2)} GiB RAM · {r["engram"]}' + (f' · {r["notes"]}' if r['notes'] else ''))
         for r in long_rows for m in [r['metrics']]])]
     parts += ['## Frozen coding subset\n\nSix selected SWE-bench Verified tasks, one run per configuration and a 40-minute timeout per task. Strict requires held-out test success and an agent that finished within the limit. Time is summed agent wall time. The grader replaces protected tests. The test edit audit flags suspicious removals or replacements of existing test lines and separates additive changes. It does not infer intent. A one-task difference cannot establish general coding ability.']
     coding = group_by([r for r in all_rows if r['kind'] == 'coding'], 'run')
@@ -324,6 +324,16 @@ def leaderboard(data):
         ranking.append((sum(x['strict_passed'] for x in m), sum(x['agent_seconds'] for x in m), summary_row))
     parts += [table(['Run', 'Engine', 'Strict', 'Minutes', 'Tools / errors', 'Generated tokens', 'Timeouts', 'Runs with existing test removals'],
                     [row for _, _, row in sorted(ranking, key=lambda x: (-x[0], x[1]))])]
+    controlled_path = RELEASE / 'coding-controlled.json'
+    if (ROOT / controlled_path).is_file():
+        ctl = read_json(controlled_path)
+        runs = ctl['runs']
+        parts += [f'## {ctl["title"]}\n\n{ctl["intro"]}']
+        parts += [table(['Metric', *(f'[{r["name"]}](models/{r["model_id"]}.md)' for r in runs)],
+                        [(name, *(r['summary'].get(key, '—') for r in runs)) for key, name in ctl['metrics']])]
+        parts += [table(['Task', *(r['name'] for r in runs)],
+                        [(task, *(r['tasks'][i] for r in runs)) for i, task in enumerate(ctl['tasks'])])]
+        parts += [ctl['finding']]
     for label, rows in coding.items():
         parts += [f'### {label}\n\n' + table(['Task', 'Grader / strict', 'Seconds', 'Calls / errors', 'Tokens', 'Timeout', 'Existing test lines removed or replaced'], [
             (f'[{m["task"]}]({"../" + r["source"]["path"]}#L{r["source"]["locator"]})',
@@ -341,7 +351,7 @@ def chart(data):
            '<desc id="desc">Compare 29.4K and 105.8K fresh prompt decode for three IQ4_XS configurations.</desc>',
            '<rect width="720" height="252" fill="#fff"/>', '<g font-family="sans-serif" fill="#182230">',
            '<text x="24" y="33" font-weight="bold" font-size="20">Server decode at 175 W</text>',
-           '<text x="24" y="56" font-size="13">Tokens per second Â· 29.4K (top) and 105.8K (bottom)</text>']
+           '<text x="24" y="56" font-size="13">Tokens per second · 29.4K (top) and 105.8K (bottom)</text>']
     for index, (run, name, color) in enumerate(series):
         points = [r['metrics'] for r in data['records'] if r['run'] == run and r['kind'] == 'depth' and r['valid'] and r['metrics']['prompt_tokens'] >= 29000]
         y = 81 + index * 51
@@ -360,7 +370,7 @@ def generate(check):
     by_model = group_by(data['records'], 'model_id')
     outputs = {DATASET: json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False) + '\n',
                Path('docs/leaderboard.md'): leaderboard(data), Path('docs/assets/qwen4-decode.svg'): chart(data),
-               Path('docs/models/README.md'): '# Model catalog\n\n[Leaderboard](../leaderboard.md) Â· [Reproduction](../qwen4-reproduction.md) Â· [Data](../results/qwen4-campaign.json)\n\n' +
+               Path('docs/models/README.md'): '# Model catalog\n\n[Leaderboard](../leaderboard.md) · [Reproduction](../qwen4-reproduction.md) · [Data](../results/qwen4-campaign.json)\n\n' +
                table(['Configuration', 'Status', 'Hardware'], [(f'[{m["name"]}]({slug}.md)', m['status'], m['hardware'].split(',')[0]) for slug, m in models.items()])}
     for slug, model in models.items():
         outputs[Path(f'docs/models/{slug}.md')] = card(slug, model, by_model.get(slug, []))

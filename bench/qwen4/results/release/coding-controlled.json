@@ -1,0 +1,137 @@
+{
+  "title": "Controlled desktop coding comparison (2026-12-08)",
+  "intro": "Both runs used the same RTX 5070 Ti desktop, Strata 0.1.77 native Windows (engine and serving layer), the official 2026-12-07 MTP iq4_nl pack at depth 2, the Q8_0 Engram read directly from the SSD, INT8 KV, 262,144 allocated tokens, a 1,024 MiB VRAM reserve and prompt lookup disabled. Only the weight trunk differs. The DSH harness, prompt, tools, sampling, 32,768-token budget, 40-minute limit, frozen Docker images and strict grader are the ones used by every run in the table above; the first tool-bearing request of each task is byte-identical in size across all desktop runs. These two rows are the controlled comparison. The table above mixes engines, drafters, Engram placements and prompt-lookup settings and is historical context only. One run per configuration on six tasks cannot establish general superiority.",
+  "metrics": [
+    [
+      "kld",
+      "Mean KLD vs Q8_K_XL reference (stored weights)"
+    ],
+    [
+      "strict",
+      "Strict passes"
+    ],
+    [
+      "total_minutes",
+      "Total minutes"
+    ],
+    [
+      "mean_median",
+      "Mean / median task seconds"
+    ],
+    [
+      "strict_per_hour",
+      "Strict passes per hour"
+    ],
+    [
+      "generated",
+      "Generated tokens (reasoning)"
+    ],
+    [
+      "tokens_per_strict_pass",
+      "Generated tokens per strict pass"
+    ],
+    [
+      "decode_tok_s",
+      "Agent decode tok/s (generation time only)"
+    ],
+    [
+      "prefill_tok_s",
+      "Agent prefill tok/s (uncached input)"
+    ],
+    [
+      "prompt_cache_pct",
+      "Prompt tokens served from prefix cache %"
+    ],
+    [
+      "calls",
+      "Tool calls / invalid (reliability)"
+    ],
+    [
+      "shell_refusals",
+      "Shell refusals"
+    ],
+    [
+      "timeouts",
+      "Timeouts"
+    ],
+    [
+      "tests",
+      "Runs changing existing test lines"
+    ],
+    [
+      "memory",
+      "Peak VRAM MiB / engine RAM GiB / Windows commit GiB / min available GiB"
+    ]
+  ],
+  "tasks": [
+    "psf__requests-1142",
+    "psf__requests-5414",
+    "pytest-dev__pytest-10081",
+    "pytest-dev__pytest-6202",
+    "sphinx-doc__sphinx-10323",
+    "sphinx-doc__sphinx-10449"
+  ],
+  "runs": [
+    {
+      "label": "qwen4-q4kxl-0177-desktop",
+      "name": "Q4_K_XL",
+      "model_id": "desktop-q4-q8",
+      "summary": {
+        "kld": "0.0410",
+        "strict": "6/6",
+        "total_minutes": "42.6",
+        "mean_median": "426 / 460",
+        "strict_per_hour": "8.5",
+        "generated": "278,703 (230,793)",
+        "tokens_per_strict_pass": "46,450",
+        "decode_tok_s": "216.3",
+        "prefill_tok_s": "2,198",
+        "prompt_cache_pct": "98.6",
+        "calls": "319 / 0 (100.0 %)",
+        "shell_refusals": 0,
+        "timeouts": 0,
+        "tests": 1,
+        "memory": "14,105 / 26.5 / 92.7 / 4.6"
+      },
+      "tasks": [
+        "Pass · 166 s",
+        "Pass · 420 s",
+        "Pass · 179 s",
+        "Pass · 595 s",
+        "Pass · 694 s",
+        "Pass · 500 s"
+      ]
+    },
+    {
+      "label": "qwen4-gsq3xxs-desktop",
+      "name": "GSQ-RCO IQ3_XXS",
+      "model_id": "desktop-gsq-iq3xxs",
+      "summary": {
+        "kld": "0.1180",
+        "strict": "6/6",
+        "total_minutes": "28.1",
+        "mean_median": "281 / 240",
+        "strict_per_hour": "12.8",
+        "generated": "245,197 (199,745)",
+        "tokens_per_strict_pass": "40,866",
+        "decode_tok_s": "265.7",
+        "prefill_tok_s": "2,497",
+        "prompt_cache_pct": "98.3",
+        "calls": "311 / 2 (99.4 %)",
+        "shell_refusals": 0,
+        "timeouts": 0,
+        "tests": 0,
+        "memory": "14,106 / 21.6 / 93.7 / 7.8"
+      },
+      "tasks": [
+        "Pass · 190 s",
+        "Pass · 173 s",
+        "Pass · 179 s",
+        "Pass · 290 s",
+        "Pass · 404 s",
+        "Pass · 449 s"
+      ]
+    }
+  ],
+  "finding": "**Finding.** Numerical fidelity and coding capability diverged in this comparison. GSQ-RCO IQ3_XXS has about 2.9× the mean KLD of Q4_K_XL (0.118 vs 0.041) and lower top-1 agreement, yet both completed 6/6 tasks under the strict rules. GSQ finished in 34% less total time (28.1 vs 42.6 minutes, 12.8 vs 8.5 strict passes per hour): it decoded 23% faster in agent use, generated 12% fewer tokens and spent less time in tools. It was faster on four tasks, tied on pytest-10081 and slower on requests-1142. Q4_K_XL made no invalid tool calls, while GSQ made two malformed bash calls and recovered from both. Neither refused the shell tool and neither timed out. Q4_K_XL's sphinx-10449 patch removed three existing test-expectation lines; these are the same lines the upstream held-out test patch removes, and the grader replaces the file. GSQ used about 5 GiB less engine RAM at the same VRAM. An idle image-generation service was stopped during the Q4_K_XL run only, to keep its 5.3 GB of committed (not resident) memory from triggering the memory guard, so the commit figures are not directly comparable. This is one run per configuration on six tasks: it shows that KLD alone did not predict coding outcomes here, not that GSQ is generally better. KLD still measures fidelity to the reference distribution, which matters for uses that need output close to the original model."
+}
