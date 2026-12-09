@@ -1,0 +1,26 @@
+# Optional OpenAI-compatible gateway (port 8080) in front of the mode's servers. Needs qwen4-mode.
+[Unit]
+Description=Qwen4 local inference - gateway
+After=qwen4-mode.service
+Wants=qwen4-mode.service
+
+[Service]
+Type=simple
+User=llm
+Group=llm
+EnvironmentFile=/etc/qwen4/qwen4.env
+WorkingDirectory=/opt/qwen4/kit
+ExecStart=/bin/sh -c 'exec "$PY" "$KIT/scripts/gateway/gateway.py" --config "$GATEWAY_CONFIG"'
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=30
+# the gateway only proxies HTTP: it needs no GPU and little memory
+MemoryMax=512M
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/log/qwen4
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

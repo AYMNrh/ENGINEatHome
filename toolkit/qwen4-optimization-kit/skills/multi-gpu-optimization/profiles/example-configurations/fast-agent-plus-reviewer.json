@@ -1,0 +1,29 @@
+{
+ "name": "fast-agent-plus-reviewer",
+ "status": "CONCEPTUAL - untested; check host RAM with memory-estimation first",
+ "purpose": "GPU 0: fast GSQ coder; GPU 1: UD-Q4_K_XL reviewer (higher fidelity, independent errors)",
+ "instances": [
+  {
+   "id": "coder",
+   "profile": "${KIT}/profiles/dual-fast/profile.json",
+   "gpu": "0",
+   "port": 8097,
+   "model_id": "qwen4-gsq-coder",
+   "override": [
+    "vram-reserve-mib=1024"
+   ]
+  },
+  {
+   "id": "reviewer",
+   "profile": "${KIT}/profiles/single-quality/profile.json",
+   "gpu": "1",
+   "port": 8098,
+   "model_id": "qwen4-q4kxl-reviewer",
+   "override": [
+    "vram-reserve-mib=512",
+    "max-context=131072"
+   ]
+  }
+ ],
+ "notes": "The reviewer runs Q4_K_XL on ONE 16 GB GPU: only ~50-60 % of its experts fit, the rest come from host RAM (resident mode). Measure before relying on it."
+}

@@ -1,0 +1,15 @@
+{
+ "name": "single-fast",
+ "status": "PROPOSED - not run on the target machine",
+ "purpose": "one GSQ model layer-split over both GPUs for one fast session (all experts on GPUs)",
+ "instances": [
+  {
+   "id": "split",
+   "profile": "${KIT}/profiles/single-fast/profile.json",
+   "gpu": "0,1",
+   "layer_split": "auto",
+   "port": 8099,
+   "model_id": "qwen4-gsq-distributed"
+  }
+ ]
+}

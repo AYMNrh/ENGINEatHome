@@ -1,0 +1,484 @@
+{
+ "configs": {
+  "d3on": {
+   "description": "MTP depth 3, prompt lookup on (production)",
+   "passes": [
+    "p1",
+    "p2"
+   ],
+   "depth": {
+    "4K": {
+     "n": 4,
+     "tokens": 4252,
+     "decode": 137.2,
+     "decode_by_pass": {
+      "p1": 129.4,
+      "p2": 140.0
+     },
+     "accept": 0.585,
+     "tokens_per_step": 2.76,
+     "prefill": 1494,
+     "ttft": 2.8,
+     "power_w": 161.7,
+     "j_per_token": 1.184,
+     "vram_mib": 21312,
+     "needles": true
+    },
+    "29K": {
+     "n": 4,
+     "tokens": 29359,
+     "decode": 128.4,
+     "decode_by_pass": {
+      "p1": 128.4,
+      "p2": 129.2
+     },
+     "accept": 0.608,
+     "tokens_per_step": 2.81,
+     "prefill": 1625,
+     "ttft": 18.1,
+     "power_w": 166.9,
+     "j_per_token": 1.302,
+     "vram_mib": 21314,
+     "needles": true
+    },
+    "106K": {
+     "n": 2,
+     "tokens": 105842,
+     "decode": 101.8,
+     "decode_by_pass": {
+      "p1": 98.8,
+      "p2": 104.8
+     },
+     "accept": 0.435,
+     "tokens_per_step": 2.31,
+     "prefill": 1586,
+     "ttft": 66.8,
+     "power_w": 169.7,
+     "j_per_token": 1.668,
+     "vram_mib": 21314,
+     "needles": true
+    },
+    "213K": {
+     "n": 2,
+     "tokens": 211906,
+     "decode": 101.2,
+     "decode_by_pass": {
+      "p1": 99.8,
+      "p2": 102.5
+     },
+     "accept": 0.454,
+     "tokens_per_step": 2.33,
+     "prefill": 1495,
+     "ttft": 141.8,
+     "power_w": 169.7,
+     "j_per_token": 1.678,
+     "vram_mib": 21314,
+     "needles": true
+    }
+   },
+   "agent": {
+    "decode_median_by_pass": {
+     "p2": 172.15,
+     "p1": 171.8
+    },
+    "decode_median": 171.6,
+    "accept": 0.822,
+    "tool_calls_valid": "12/12",
+    "completion_tokens": 912,
+    "cache_reuse": 0.771,
+    "final_prompt_tokens": 15308
+   },
+   "tools": {
+    "exact": "12/16",
+    "acceptable": "16/16"
+   },
+   "peak": [
+    {
+     "vram_mib": 21314,
+     "peak_power_w": 196,
+     "min_avail_mib": 7178,
+     "rss_gib": 22.8
+    },
+    {
+     "vram_mib": 21314,
+     "peak_power_w": 189,
+     "min_avail_mib": 7166,
+     "rss_gib": 23.1
+    }
+   ],
+   "vs_production": {
+    "agent_gain_by_pass": {
+     "p2": 0.0,
+     "p1": 0.0
+    },
+    "depth_gain_pct": {
+     "4K": 0.0,
+     "29K": 0.0,
+     "106K": 0.0,
+     "213K": 0.0
+    }
+   }
+  },
+  "d3off": {
+   "description": "MTP depth 3, prompt lookup off",
+   "passes": [
+    "p1",
+    "p2"
+   ],
+   "depth": {
+    "4K": {
+     "n": 4,
+     "tokens": 4252,
+     "decode": 136.5,
+     "decode_by_pass": {
+      "p1": 130.1,
+      "p2": 136.5
+     },
+     "accept": 0.576,
+     "tokens_per_step": 2.71,
+     "prefill": 1496,
+     "ttft": 2.8,
+     "power_w": 161.8,
+     "j_per_token": 1.184,
+     "vram_mib": 21228,
+     "needles": true
+    },
+    "29K": {
+     "n": 4,
+     "tokens": 29359,
+     "decode": 130.6,
+     "decode_by_pass": {
+      "p1": 130.6,
+      "p2": 128.0
+     },
+     "accept": 0.611,
+     "tokens_per_step": 2.81,
+     "prefill": 1623,
+     "ttft": 18.1,
+     "power_w": 165.8,
+     "j_per_token": 1.27,
+     "vram_mib": 21230,
+     "needles": true
+    },
+    "106K": {
+     "n": 2,
+     "tokens": 105842,
+     "decode": 97.7,
+     "decode_by_pass": {
+      "p1": 99.0,
+      "p2": 96.4
+     },
+     "accept": 0.403,
+     "tokens_per_step": 2.2,
+     "prefill": 1585,
+     "ttft": 66.8,
+     "power_w": 170.1,
+     "j_per_token": 1.741,
+     "vram_mib": 21230,
+     "needles": true
+    },
+    "213K": {
+     "n": 2,
+     "tokens": 211906,
+     "decode": 91.8,
+     "decode_by_pass": {
+      "p1": 92.2,
+      "p2": 91.5
+     },
+     "accept": 0.378,
+     "tokens_per_step": 2.12,
+     "prefill": 1495,
+     "ttft": 141.7,
+     "power_w": 170.0,
+     "j_per_token": 1.851,
+     "vram_mib": 21230,
+     "needles": true
+    }
+   },
+   "agent": {
+    "decode_median_by_pass": {
+     "p2": 171.68,
+     "p1": 171.59
+    },
+    "decode_median": 171.4,
+    "accept": 0.839,
+    "tool_calls_valid": "12/12",
+    "completion_tokens": 912,
+    "cache_reuse": 0.771,
+    "final_prompt_tokens": 15308
+   },
+   "tools": {
+    "exact": "12/16",
+    "acceptable": "16/16"
+   },
+   "peak": [
+    {
+     "vram_mib": 21230,
+     "peak_power_w": 186,
+     "min_avail_mib": 7191,
+     "rss_gib": 23.1
+    },
+    {
+     "vram_mib": 21230,
+     "peak_power_w": 186,
+     "min_avail_mib": 7233,
+     "rss_gib": 23.0
+    }
+   ],
+   "vs_production": {
+    "agent_gain_by_pass": {
+     "p2": -0.3,
+     "p1": -0.1
+    },
+    "depth_gain_pct": {
+     "4K": -0.5,
+     "29K": 1.7,
+     "106K": -4.0,
+     "213K": -9.3
+    }
+   }
+  },
+  "d2on": {
+   "description": "MTP depth 2, prompt lookup on",
+   "passes": [
+    "p1",
+    "p2"
+   ],
+   "depth": {
+    "4K": {
+     "n": 4,
+     "tokens": 4252,
+     "decode": 139.9,
+     "decode_by_pass": {
+      "p1": 145.5,
+      "p2": 136.1
+     },
+     "accept": 0.699,
+     "tokens_per_step": 2.42,
+     "prefill": 1492,
+     "ttft": 2.9,
+     "power_w": 162.1,
+     "j_per_token": 1.158,
+     "vram_mib": 21300,
+     "needles": true
+    },
+    "29K": {
+     "n": 4,
+     "tokens": 29359,
+     "decode": 129.4,
+     "decode_by_pass": {
+      "p1": 128.0,
+      "p2": 129.4
+     },
+     "accept": 0.663,
+     "tokens_per_step": 2.32,
+     "prefill": 1624,
+     "ttft": 18.1,
+     "power_w": 164.9,
+     "j_per_token": 1.27,
+     "vram_mib": 21304,
+     "needles": true
+    },
+    "106K": {
+     "n": 2,
+     "tokens": 105842,
+     "decode": 110.6,
+     "decode_by_pass": {
+      "p1": 108.2,
+      "p2": 113.0
+     },
+     "accept": 0.534,
+     "tokens_per_step": 2.09,
+     "prefill": 1585,
+     "ttft": 66.8,
+     "power_w": 170.6,
+     "j_per_token": 1.543,
+     "vram_mib": 21304,
+     "needles": true
+    },
+    "213K": {
+     "n": 2,
+     "tokens": 211906,
+     "decode": 109.5,
+     "decode_by_pass": {
+      "p1": 117.5,
+      "p2": 101.6
+     },
+     "accept": 0.544,
+     "tokens_per_step": 2.12,
+     "prefill": 1494,
+     "ttft": 141.8,
+     "power_w": 169.8,
+     "j_per_token": 1.558,
+     "vram_mib": 21304,
+     "needles": true
+    }
+   },
+   "agent": {
+    "decode_median_by_pass": {
+     "p2": 159.95,
+     "p1": 160.01
+    },
+    "decode_median": 154.6,
+    "accept": 0.852,
+    "tool_calls_valid": "12/12",
+    "completion_tokens": 912,
+    "cache_reuse": 0.771,
+    "final_prompt_tokens": 15308
+   },
+   "tools": {
+    "exact": "12/16",
+    "acceptable": "16/16"
+   },
+   "peak": [
+    {
+     "vram_mib": 21304,
+     "peak_power_w": 188,
+     "min_avail_mib": 7339,
+     "rss_gib": 23.1
+    },
+    {
+     "vram_mib": 21304,
+     "peak_power_w": 181,
+     "min_avail_mib": 7203,
+     "rss_gib": 23.1
+    }
+   ],
+   "vs_production": {
+    "agent_gain_by_pass": {
+     "p2": -7.1,
+     "p1": -6.9
+    },
+    "depth_gain_pct": {
+     "4K": 2.0,
+     "29K": 0.8,
+     "106K": 8.6,
+     "213K": 8.2
+    }
+   }
+  },
+  "d2off": {
+   "description": "MTP depth 2, prompt lookup off",
+   "passes": [
+    "p1",
+    "p2"
+   ],
+   "depth": {
+    "4K": {
+     "n": 4,
+     "tokens": 4252,
+     "decode": 147.9,
+     "decode_by_pass": {
+      "p1": 142.9,
+      "p2": 148.0
+     },
+     "accept": 0.735,
+     "tokens_per_step": 2.46,
+     "prefill": 1497,
+     "ttft": 2.8,
+     "power_w": 161.8,
+     "j_per_token": 1.105,
+     "vram_mib": 21210,
+     "needles": true
+    },
+    "29K": {
+     "n": 4,
+     "tokens": 29359,
+     "decode": 133.2,
+     "decode_by_pass": {
+      "p1": 129.6,
+      "p2": 135.8
+     },
+     "accept": 0.697,
+     "tokens_per_step": 2.38,
+     "prefill": 1621,
+     "ttft": 18.1,
+     "power_w": 166.9,
+     "j_per_token": 1.249,
+     "vram_mib": 21212,
+     "needles": true
+    },
+    "106K": {
+     "n": 2,
+     "tokens": 105842,
+     "decode": 112.3,
+     "decode_by_pass": {
+      "p1": 114.0,
+      "p2": 110.6
+     },
+     "accept": 0.545,
+     "tokens_per_step": 2.08,
+     "prefill": 1585,
+     "ttft": 66.8,
+     "power_w": 170.4,
+     "j_per_token": 1.517,
+     "vram_mib": 21212,
+     "needles": true
+    },
+    "213K": {
+     "n": 2,
+     "tokens": 211906,
+     "decode": 108.7,
+     "decode_by_pass": {
+      "p1": 104.7,
+      "p2": 112.8
+     },
+     "accept": 0.541,
+     "tokens_per_step": 2.07,
+     "prefill": 1496,
+     "ttft": 141.7,
+     "power_w": 169.7,
+     "j_per_token": 1.563,
+     "vram_mib": 21212,
+     "needles": true
+    }
+   },
+   "agent": {
+    "decode_median_by_pass": {
+     "p2": 160.77,
+     "p1": 160.49
+    },
+    "decode_median": 158.7,
+    "accept": 0.88,
+    "tool_calls_valid": "12/12",
+    "completion_tokens": 912,
+    "cache_reuse": 0.771,
+    "final_prompt_tokens": 15308
+   },
+   "tools": {
+    "exact": "12/16",
+    "acceptable": "16/16"
+   },
+   "peak": [
+    {
+     "vram_mib": 21212,
+     "peak_power_w": 189,
+     "min_avail_mib": 7399,
+     "rss_gib": 23.0
+    },
+    {
+     "vram_mib": 21212,
+     "peak_power_w": 183,
+     "min_avail_mib": 6820,
+     "rss_gib": 22.8
+    }
+   ],
+   "vs_production": {
+    "agent_gain_by_pass": {
+     "p2": -6.6,
+     "p1": -6.6
+    },
+    "depth_gain_pct": {
+     "4K": 7.8,
+     "29K": 3.7,
+     "106K": 10.3,
+     "213K": 7.4
+    }
+   }
+  }
+ },
+ "decision": {
+  "rule": "agent-replay median decode >= +3 % over production in both passes, 106K/213K decode not lower, tool calls not worse",
+  "qualifying": []
+ }
+}

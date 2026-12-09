@@ -1,0 +1,15 @@
+{
+ "name": "single-quality",
+ "status": "PROPOSED - third-party evidence only (Strata issue #8011)",
+ "purpose": "UD-Q4_K_XL layer-split over both GPUs: higher fidelity with all experts resident",
+ "instances": [
+  {
+   "id": "quality",
+   "profile": "${KIT}/profiles/single-quality/profile.json",
+   "gpu": "0,1",
+   "layer_split": "auto",
+   "port": 8099,
+   "model_id": "qwen4-q4kxl-distributed"
+  }
+ ]
+}

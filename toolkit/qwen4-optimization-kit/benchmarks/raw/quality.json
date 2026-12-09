@@ -1,0 +1,80 @@
+{
+  "iq4xs-bf16d-eiq4nl": {
+    "kld": 0.048911,
+    "perplexity": 5.979207,
+    "top1_pct": 91.777,
+    "reference_ppl": 5.932855
+  },
+  "iq4xs-eiq4nl": {
+    "kld": 0.055053,
+    "perplexity": 5.964065,
+    "top1_pct": 91.011,
+    "reference_ppl": 5.932855
+  },
+  "iq4xs-selective-bf16-eiq4nl": {
+    "kld": 0.052969,
+    "perplexity": 5.984291,
+    "top1_pct": 91.452,
+    "reference_ppl": 5.932855
+  },
+  "mix-q6e-bf16d-e8": {
+    "kld": 0.023606,
+    "perplexity": 5.938201,
+    "top1_pct": 94.332,
+    "reference_ppl": 5.932855
+  },
+  "mixq6-bf16-eiq4nl": {
+    "kld": 0.029648,
+    "perplexity": 5.957919,
+    "top1_pct": 93.339,
+    "reference_ppl": 5.932855
+  },
+  "q4bf16-eiq4nl": {
+    "kld": 0.040822,
+    "perplexity": 5.970308,
+    "top1_pct": 92.181,
+    "reference_ppl": 5.932855
+  },
+  "q4kxl-e8": {
+    "kld": 0.040994,
+    "perplexity": 5.933733,
+    "top1_pct": 92.469,
+    "reference_ppl": 5.932855
+  },
+  "q4kxl-eiq4nl": {
+    "kld": 0.042244,
+    "perplexity": 5.929899,
+    "top1_pct": 92.249,
+    "reference_ppl": 5.932855
+  },
+  "q6kxl-e8": {
+    "kld": 0.0308,
+    "perplexity": 5.935813,
+    "top1_pct": 93.431,
+    "reference_ppl": 5.932855
+  },
+  "q80-e8": {
+    "kld": 0.028532,
+    "perplexity": 5.923598,
+    "top1_pct": 93.438,
+    "reference_ppl": 5.932855
+  },
+  "basalt-nvfp4": {
+    "kld": 0.06616,
+    "top1_pct": 90.06,
+    "perplexity": 6.0103,
+    "reference_ppl": 5.9329
+  },
+  "gsq-iq3xxs-e8": {
+    "kld": 0.118032,
+    "perplexity": 5.984729,
+    "top1_pct": 87.047,
+    "reference_ppl": 5.932855
+  },
+  "gsq-iq3xxs-eiq4nl": {
+    "kld": 0.120188,
+    "perplexity": 5.986688,
+    "top1_pct": 87.071,
+    "reference_ppl": 5.932855
+  }
+}

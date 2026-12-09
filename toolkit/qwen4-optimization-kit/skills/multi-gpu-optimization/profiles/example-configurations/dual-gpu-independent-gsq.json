@@ -1,0 +1,28 @@
+{
+ "name": "dual-fast",
+ "status": "PROPOSED - not run on the target machine",
+ "purpose": "two independent GSQ instances, one per GPU: two coding agents at once, each with its own context and prompt cache",
+ "instances": [
+  {
+   "id": "gpu0",
+   "profile": "${KIT}/profiles/dual-fast/profile.json",
+   "gpu": "0",
+   "port": 8097,
+   "model_id": "qwen4-gsq-gpu0",
+   "override": [
+    "vram-reserve-mib=1024"
+   ]
+  },
+  {
+   "id": "gpu1",
+   "profile": "${KIT}/profiles/dual-fast/profile.json",
+   "gpu": "1",
+   "port": 8098,
+   "model_id": "qwen4-gsq-gpu1",
+   "override": [
+    "vram-reserve-mib=512"
+   ]
+  }
+ ],
+ "notes": "Put the 1024 MiB reserve on the GPU that drives the display. Start at 64K; raise max-context only after both run together without paging."
+}

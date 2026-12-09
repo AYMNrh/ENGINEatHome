@@ -1,0 +1,272 @@
+{
+  "title": "Controlled server comparison: GSQ-RCO on the RTX 2080 Ti (2026-12-09)",
+  "intro": "Server RTX 2080 Ti 22 GB at a 175 W cap, Ryzen 5 2600, 32 GB DDR4. Every run: Strata 0.1.77 (engine and serving layer), the official 2026-12-07 MTP pack, IQ4_NL Engram locked in RAM, 262,144 allocated tokens, STRATA_BF16_TC=1. **Identical settings:** MTP depth 2, prompt lookup off, INT8 KV with 20,480 GPU-resident cells per attention layer (the rest streamed from pinned RAM), 4,096-token prefill chunks, 512 MiB VRAM reserve. **Optimized:** MTP depth 3 with the engine's default prompt lookup; GSQ variants also keep the whole KV in VRAM (IQ4_XS = the production configuration). SWE-bench used the identical settings, the same DSH harness, frozen images, prompts, budgets and strict grader as every coding row above, served through the gateway guard and an SSH tunnel. One run per configuration; IQ3_S and selective BF16 were not run on SWE-bench (IQ3_S judged too slow; selective BF16 slowest at long context with no memory advantage). The 2026-12-04 server row above (6/6, 58.1 min) used the ac85058 engine and production settings and is historical context only.",
+  "metrics": [
+    [
+      "kld",
+      "Runtime KLD vs Q8_K_XL reference (16 chunks)"
+    ],
+    [
+      "vram",
+      "VRAM / GPU expert slots (identical settings)"
+    ],
+    [
+      "ram",
+      "Peak engine RAM (identical settings)"
+    ],
+    [
+      "dec_id",
+      "Decode tok/s, identical settings, 4.3K / 29K / 106K / 213K"
+    ],
+    [
+      "pf",
+      "Prefill tok/s at 29K / TTFT at 106K"
+    ],
+    [
+      "tps",
+      "Tokens per verify step at 29K"
+    ],
+    [
+      "jtok",
+      "GPU energy J/token at 29K"
+    ],
+    [
+      "dec_opt",
+      "Decode tok/s, optimized config, 4.3K / 29K / 106K / 213K"
+    ],
+    [
+      "kv",
+      "Whole 256K int8 KV in VRAM (probe)"
+    ],
+    [
+      "gate",
+      "Correctness and tool-call gate"
+    ],
+    [
+      "swe",
+      "SWE-bench strict passes"
+    ],
+    [
+      "swe_min",
+      "SWE-bench total minutes"
+    ],
+    [
+      "swe_h",
+      "Strict passes per hour"
+    ],
+    [
+      "swe_tok",
+      "Generated tokens (reasoning)"
+    ],
+    [
+      "swe_dec",
+      "Agent decode tok/s"
+    ],
+    [
+      "swe_calls",
+      "Tool calls / invalid"
+    ],
+    [
+      "swe_ref",
+      "Shell refusals"
+    ],
+    [
+      "swe_cache",
+      "Prompt tokens from prefix cache %"
+    ],
+    [
+      "swe_wh",
+      "GPU energy per strict pass (Wh)"
+    ]
+  ],
+  "tasks": [
+    "psf__requests-1142",
+    "psf__requests-5414",
+    "pytest-dev__pytest-10081",
+    "pytest-dev__pytest-6202",
+    "sphinx-doc__sphinx-10323",
+    "sphinx-doc__sphinx-10449"
+  ],
+  "runs": [
+    {
+      "name": "Stock IQ4_XS",
+      "model_id": "server-256k",
+      "summary": {
+        "kld": "0.0566",
+        "vram": "21,276 MiB / 10,240 slots",
+        "ram": "23.0 GiB",
+        "dec_id": "142 / 126 / 113 / 109",
+        "pf": "1,988 / 55 s",
+        "tps": "2.28",
+        "jtok": "1.25",
+        "dec_opt": "123 / 128 / 102 / 98",
+        "kv": "21,326 MiB, 8,654 slots, 22.3 GiB RAM",
+        "gate": "36/36 fences, 6/6 parallel, 6/6 stream, tools 31/32, parser failures 0",
+        "swe": "5/6",
+        "swe_min": "35.7",
+        "swe_h": "8.4",
+        "swe_tok": "196,794 (163,086)",
+        "swe_dec": "131.5",
+        "swe_calls": "266 / 2",
+        "swe_ref": 0,
+        "swe_cache": "98.5",
+        "swe_wh": "17.3"
+      },
+      "tasks": [
+        "Pass · 189 s",
+        "Pass · 160 s",
+        "Pass · 289 s",
+        "Pass · 616 s",
+        "Fail · 19 s",
+        "Pass · 871 s"
+      ]
+    },
+    {
+      "name": "IQ4_XS + selective BF16",
+      "model_id": "server-selective-bf16",
+      "summary": {
+        "kld": "0.0531",
+        "vram": "21,404 MiB / 9,857 slots",
+        "ram": "23.5 GiB",
+        "dec_id": "130 / 116 / 106 / 95",
+        "pf": "1,987 / 55 s",
+        "tps": "2.28",
+        "jtok": "1.40",
+        "dec_opt": "119 / 128 / 92 / 87",
+        "kv": "—",
+        "gate": "36/36 fences, 6/6 parallel, 4/6 stream, tools 30/32, parser failures 0",
+        "swe": "not run",
+        "swe_min": "—",
+        "swe_h": "—",
+        "swe_tok": "—",
+        "swe_dec": "—",
+        "swe_calls": "—",
+        "swe_ref": "—",
+        "swe_cache": "—",
+        "swe_wh": "—"
+      },
+      "tasks": [
+        "—",
+        "—",
+        "—",
+        "—",
+        "—",
+        "—"
+      ]
+    },
+    {
+      "name": "GSQ-RCO IQ3_XXS",
+      "model_id": "server-gsq-iq3xxs",
+      "summary": {
+        "kld": "0.1186",
+        "vram": "15,952 MiB / 10,240 slots",
+        "ram": "22.7 GiB",
+        "dec_id": "130 / 121 / 100 / 102",
+        "pf": "1,915 / 56 s",
+        "tps": "2.38",
+        "jtok": "1.37",
+        "dec_opt": "124 / 119 / 91 / 98",
+        "kv": "18,578 MiB, 10,240 slots, 18.0 GiB RAM",
+        "gate": "36/36 fences, 5/6 parallel, 6/6 stream, tools 29/32, parser failures 0",
+        "swe": "6/6",
+        "swe_min": "52.5",
+        "swe_h": "6.9",
+        "swe_tok": "238,718 (199,961)",
+        "swe_dec": "119.1",
+        "swe_calls": "268 / 0",
+        "swe_ref": 0,
+        "swe_cache": "97.9",
+        "swe_wh": "19.6"
+      },
+      "tasks": [
+        "Pass · 263 s",
+        "Pass · 395 s",
+        "Pass · 338 s",
+        "Pass · 474 s",
+        "Pass · 899 s",
+        "Pass · 780 s"
+      ]
+    },
+    {
+      "name": "GSQ-RCO IQ3_S",
+      "model_id": "server-gsq-iq3s",
+      "summary": {
+        "kld": "0.0929 (88.1 % top-1)",
+        "vram": "16,974 MiB / 10,240 slots",
+        "ram": "23.5 GiB",
+        "dec_id": "125 / 115 / 104 / 101",
+        "pf": "1,924 / 56 s",
+        "tps": "2.29",
+        "jtok": "1.45",
+        "dec_opt": "115 / 119 / 93 / 83",
+        "kv": "19,598 MiB, 10,240 slots, 18.0 GiB RAM",
+        "gate": "36/36 fences, 6/6 parallel, 6/6 stream, tools 32/32, parser failures 0",
+        "swe": "not run",
+        "swe_min": "—",
+        "swe_h": "—",
+        "swe_tok": "—",
+        "swe_dec": "—",
+        "swe_calls": "—",
+        "swe_ref": "—",
+        "swe_cache": "—",
+        "swe_wh": "—"
+      },
+      "tasks": [
+        "—",
+        "—",
+        "—",
+        "—",
+        "—",
+        "—"
+      ]
+    }
+  ],
+  "finding": "**Finding.** The desktop's GSQ advantage did not transfer to Turing. On the 2080 Ti stock IQ4_XS already keeps all 10,240 experts in VRAM, so GSQ's smaller experts buy no extra residency, and its IQ-quant expert kernels decode 4–12 % slower at every measured depth. In the coding subset GSQ IQ3_XXS passed 6/6 against IQ4_XS's 5/6 (IQ4_XS lost sphinx-10323 after 19 s by writing a hallucinated read_file call as text), but it needed 52.5 instead of 35.7 minutes, completed 6.9 rather than 8.4 strict passes per hour and used more GPU energy per pass; on the five tasks both solved the times were 37.5 vs 35.4 minutes. The freed VRAM was real but not productive here: the whole 256K INT8 KV fits beside every expert and cuts PCIe reads and about 3 GB of host RAM, yet decode at 106K and 213K did not improve, because the sparse attention reads only selected cells; larger prefill chunks raised prefill 26–31 % but displaced experts and lowered decode. Depth 3 with prompt lookup did not beat depth 2 without it on these fresh long prompts for any model; the drafting A/B below separates the two settings on the production configuration: drafting depth is the larger effect (depth 3 is +7 % on the agent replay and 8–16 % slower at 106K–213K), prompt lookup only helps depth 3 at long context, and no alternative met the promotion rule (≥ +3 % agent replay in both passes without a long-context loss), so production keeps depth 3 with prompt lookup. IQ3_S fits entirely in VRAM with a middle-ground KLD (0.093) and a perfect tool gate, but is no faster. One run per configuration on six tasks cannot establish general superiority; the single strict-pass difference is a tool-format slip, not a measured capability gap.",
+  "extra_tables": [
+    {
+      "caption": "**Drafting A/B, production IQ4_XS (2026-12-09).** The unchanged production qwen4-256k configuration (no STRATA_BF16_TC, unlike the identical-settings runs above); only the MTP drafting depth and prompt lookup vary. Two passes in opposite order; medians of both. Agent replay: 6 OpenCode-like turns (~3K-token tool results, 15.3K final prompt), median per-turn decode. Every run: 12/12 valid agent tool calls, tool test 16/16 acceptable, no swap, 175 W.",
+      "headers": [
+        "Configuration",
+        "Decode 4.3K / 29K / 106K / 213K",
+        "Draft acceptance 4.3K / 29K / 106K / 213K",
+        "Agent replay tok/s (pass 1 / 2)",
+        "Agent acceptance",
+        "J/token at 106K"
+      ],
+      "rows": [
+        [
+          "MTP depth 3, prompt lookup on (production)",
+          "137.2 / 128.4 / 101.8 / 101.2",
+          "0.58 / 0.61 / 0.43 / 0.45",
+          "171.8 / 172.2",
+          "0.82",
+          "1.67"
+        ],
+        [
+          "MTP depth 3, prompt lookup off",
+          "136.5 / 130.6 / 97.7 / 91.8",
+          "0.58 / 0.61 / 0.40 / 0.38",
+          "171.6 / 171.7",
+          "0.84",
+          "1.74"
+        ],
+        [
+          "MTP depth 2, prompt lookup on",
+          "139.9 / 129.4 / 110.6 / 109.5",
+          "0.70 / 0.66 / 0.53 / 0.54",
+          "160.0 / 159.9",
+          "0.85",
+          "1.54"
+        ],
+        [
+          "MTP depth 2, prompt lookup off",
+          "147.9 / 133.2 / 112.3 / 108.7",
+          "0.73 / 0.70 / 0.55 / 0.54",
+          "160.5 / 160.8",
+          "0.88",
+          "1.52"
+        ]
+      ]
+    }
+  ]
+}

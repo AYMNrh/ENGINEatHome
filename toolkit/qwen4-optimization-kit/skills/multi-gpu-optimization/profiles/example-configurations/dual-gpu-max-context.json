@@ -1,0 +1,42 @@
+{
+ "name": "single-long",
+ "status": "PROPOSED - not run on the target machine; 1M NOT validated",
+ "purpose": "one GSQ model over both GPUs for long documents: 256K first, then 512K, then 1M (q4_0 KV)",
+ "instances": [
+  {
+   "id": "long",
+   "profile": "${KIT}/profiles/single-long/profile.json",
+   "gpu": "0,1",
+   "layer_split": "auto",
+   "port": 8099,
+   "model_id": "qwen4-gsq-long"
+  }
+ ],
+ "stages": [
+  {
+   "context": 262144,
+   "override": [
+    "max-context=262144",
+    "kv=int8",
+    "kv-resident=0"
+   ]
+  },
+  {
+   "context": 524288,
+   "override": [
+    "max-context=524288",
+    "kv=int8",
+    "kv-resident=0"
+   ]
+  },
+  {
+   "context": 1048576,
+   "override": [
+    "max-context=1048576",
+    "kv=q4_0",
+    "kv-resident=0"
+   ],
+   "note": "if a card runs short, use kv-resident=20480 (KV in pinned RAM, ~5.6 GiB)"
+  }
+ ]
+}

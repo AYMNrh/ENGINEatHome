@@ -1,0 +1,34 @@
+# Qwen4 operating mode (one or more Strata servers on fixed GPUs), supervised.
+# Install: see ../README.md. Replace User/Group. Start: systemctl start qwen4-mode ; logs: journalctl -u qwen4-mode
+[Unit]
+Description=Qwen4 local inference - operating mode supervisor
+After=network-online.target nvidia-persistenced.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=llm
+Group=llm
+EnvironmentFile=/etc/qwen4/qwen4.env
+WorkingDirectory=/opt/qwen4/kit
+ExecStart=/bin/sh -c 'exec "$PY" "$KIT/scripts/launch/multi_serve.py" supervise "$MODE_FILE" --api-key-file "$BACKEND_KEY"'
+# Stop: SIGTERM to the supervisor only; it runs `multi_serve down` (engines stopped, GPU memory release verified).
+# Anything still alive after TimeoutStopSec is killed (KillMode=mixed).
+KillMode=mixed
+KillSignal=SIGTERM
+TimeoutStopSec=180
+Restart=on-failure
+RestartSec=30
+StartLimitIntervalSec=900
+StartLimitBurst=3
+# pinned (page-locked) host memory for the expert arena / KV hand-off
+LimitMEMLOCK=infinity
+LimitNOFILE=65536
+# Optional hard ceiling for everything this service starts (engines included). With 32 GB RAM, a cap keeps a
+# misconfigured mode from pushing the whole machine into swap: the cgroup is OOM-killed instead. Set it from your
+# MEASURED peak + 2 GiB, never below. Locked memory counts toward it.
+#MemoryMax=26G
+#MemorySwapMax=0
+
+[Install]
+WantedBy=multi-user.target

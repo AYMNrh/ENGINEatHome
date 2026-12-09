@@ -1,0 +1,106 @@
+{
+ "_comment": "Example for two RTX 5070 Ti. Paths are examples: replace KIT and the key-file locations. Modes must never share GPUs at the same time; multi_serve.py enforces it.",
+ "host": "127.0.0.1",
+ "port": 8080,
+ "client_keys_file": "D:/qwen4/secrets/client-keys.txt",
+ "admin_keys_file": "D:/qwen4/secrets/admin-keys.txt",
+ "queue_timeout_s": 600,
+ "max_queue_per_backend": 4,
+ "read_timeout_s": 1800,
+ "session_ttl_s": 7200,
+ "health_interval_s": 15,
+ "drain_timeout_s": 600,
+ "initial_mode": "dual-fast",
+ "backends": [
+  {
+   "id": "gpu0",
+   "url": "http://127.0.0.1:8097",
+   "model_id": "qwen4-gsq-gpu0",
+   "gpus": [
+    0
+   ],
+   "max_concurrent": 1,
+   "api_key_file": "D:/qwen4/secrets/backend-key.txt"
+  },
+  {
+   "id": "gpu1",
+   "url": "http://127.0.0.1:8098",
+   "model_id": "qwen4-gsq-gpu1",
+   "gpus": [
+    1
+   ],
+   "max_concurrent": 1,
+   "api_key_file": "D:/qwen4/secrets/backend-key.txt"
+  },
+  {
+   "id": "long",
+   "url": "http://127.0.0.1:8099",
+   "model_id": "qwen4-gsq-long",
+   "gpus": [
+    0,
+    1
+   ],
+   "max_concurrent": 1,
+   "api_key_file": "D:/qwen4/secrets/backend-key.txt"
+  },
+  {
+   "id": "distributed",
+   "url": "http://127.0.0.1:8099",
+   "model_id": "qwen4-gsq-distributed",
+   "gpus": [
+    0,
+    1
+   ],
+   "max_concurrent": 1,
+   "api_key_file": "D:/qwen4/secrets/backend-key.txt"
+  },
+  {
+   "id": "quality",
+   "url": "http://127.0.0.1:8099",
+   "model_id": "qwen4-q4kxl-distributed",
+   "gpus": [
+    0,
+    1
+   ],
+   "max_concurrent": 1,
+   "api_key_file": "D:/qwen4/secrets/backend-key.txt"
+  }
+ ],
+ "pools": {
+  "qwen4-gsq": [
+   "gpu0",
+   "gpu1"
+  ]
+ },
+ "modes": {
+  "dual-fast": {
+   "file": "D:/qwen4/kit/skills/multi-gpu-optimization/profiles/example-configurations/dual-gpu-independent-gsq.json",
+   "backends": [
+    "gpu0",
+    "gpu1"
+   ],
+   "api_key_file": "D:/qwen4/secrets/backend-key.txt"
+  },
+  "single-long": {
+   "file": "D:/qwen4/kit/skills/multi-gpu-optimization/profiles/example-configurations/dual-gpu-max-context.json",
+   "backends": [
+    "long"
+   ],
+   "api_key_file": "D:/qwen4/secrets/backend-key.txt"
+  },
+  "single-fast": {
+   "file": "D:/qwen4/kit/skills/multi-gpu-optimization/profiles/example-configurations/dual-gpu-balanced.json",
+   "backends": [
+    "distributed"
+   ],
+   "api_key_file": "D:/qwen4/secrets/backend-key.txt"
+  },
+  "single-quality": {
+   "file": "D:/qwen4/kit/skills/multi-gpu-optimization/profiles/example-configurations/dual-gpu-max-intelligence.json",
+   "backends": [
+    "quality"
+   ],
+   "api_key_file": "D:/qwen4/secrets/backend-key.txt"
+  }
+ }
+}

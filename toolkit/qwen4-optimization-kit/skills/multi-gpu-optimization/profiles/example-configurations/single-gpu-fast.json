@@ -1,0 +1,17 @@
+{
+ "name": "single-gpu-fast",
+ "status": "VALIDATED configuration (desktop-gsq-fast) on one RTX 5070 Ti with 64 GB RAM; on 32 GB RAM re-check memory",
+ "purpose": "the measured single-GPU GSQ profile on the GPU that does NOT drive the display; the baseline every dual mode must beat",
+ "instances": [
+  {
+   "id": "gpu1",
+   "profile": "${KIT}/profiles/desktop-gsq-fast/profile.json",
+   "gpu": "1",
+   "port": 8097,
+   "model_id": "qwen4-gsq-fast",
+   "override": [
+    "vram-reserve-mib=512"
+   ]
+  }
+ ]
+}

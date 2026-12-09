@@ -1,0 +1,396 @@
+{
+ "schema": "qwen4-optimization-kit/results/v1",
+ "units": {
+  "decode": "tok/s, fresh prompt, thinking off, 256 tokens",
+  "prefill": "tok/s",
+  "ttft": "s",
+  "kld": "mean KL divergence vs UD-Q8_K_XL + Q8_0 Engram, 64x512 tokens unless noted",
+  "memory": "GB (VRAM, decimal) / GiB (RAM)"
+ },
+ "machines": {
+  "desktop": {
+   "gpu": "RTX 5070 Ti 16 GB (sm_120)",
+   "cpu": "Ryzen 7 7800X3D",
+   "ram_gb": 64,
+   "os": "Windows 11, native",
+   "commit_limit_gib": 100.8,
+   "os_vram_share_gb": 1.9
+  },
+  "server": {
+   "gpu": "RTX 2080 Ti 22 GB modded (sm_75)",
+   "cpu": "Ryzen 5 2600",
+   "ram_gb": 32,
+   "os": "Ubuntu",
+   "power_limit_w": 175
+  }
+ },
+ "configurations": [
+  {
+   "id": "desktop-gsq-fast",
+   "status": "recommended",
+   "machine": "desktop",
+   "weights": "GSQ-RCO IQ3_XXS",
+   "engine": "Strata 0.1.77",
+   "mtp": "2026-12-07 depth 2",
+   "prompt_lookup": false,
+   "engram": "Q8_0 direct",
+   "kv": "int8",
+   "context": 262144,
+   "decode": {
+    "4.3K": 288.5,
+    "29K": [
+     270.4,
+     271.4
+    ]
+   },
+   "prefill": {
+    "4.3K": 4635.5,
+    "29K": [
+     6454.4,
+     6512.9
+    ]
+   },
+   "ttft": {
+    "4.3K": 0.92,
+    "29K": 4.5
+   },
+   "coding": {
+    "tasks": 6,
+    "strict": 6,
+    "minutes": 28.1,
+    "agent_decode": 265.7,
+    "agent_prefill": 2497,
+    "tool_calls": 311,
+    "invalid": 2,
+    "refusals": 0,
+    "prompt_cache_pct": 98.3
+   },
+   "quality": {
+    "kld": 0.118,
+    "top1_pct": 87.05,
+    "runtime_kld": 0.1192
+   },
+   "memory": {
+    "vram_gb": 14.1,
+    "engine_ram_gib": 21.6,
+    "peak_commit_gib": 93.7,
+    "min_available_gib": 7.8
+   },
+   "expert_slots": 8083,
+   "sources": [
+    "raw/strata-desktop-0177.jsonl",
+    "raw/desktop-20261208-swe-gsq3xxs.jsonl",
+    "raw/coding-controlled.json",
+    "raw/quality.json"
+   ]
+  },
+  {
+   "id": "desktop-q4kxl",
+   "status": "alternative (fidelity)",
+   "machine": "desktop",
+   "weights": "UD-Q4_K_XL",
+   "engine": "Strata 0.1.77",
+   "mtp": "2026-12-07 depth 2",
+   "prompt_lookup": false,
+   "engram": "Q8_0 direct",
+   "kv": "int8",
+   "context": 262144,
+   "decode": {
+    "4.3K": 206.9,
+    "29K": [
+     202.8,
+     204.2
+    ]
+   },
+   "prefill": {
+    "4.3K": 4469.6,
+    "29K": [
+     6872.6,
+     7059.1
+    ]
+   },
+   "coding": {
+    "tasks": 6,
+    "strict": 6,
+    "minutes": 42.6,
+    "agent_decode": 216.3,
+    "agent_prefill": 2198,
+    "tool_calls": 319,
+    "invalid": 0,
+    "refusals": 0,
+    "prompt_cache_pct": 98.6
+   },
+   "quality": {
+    "kld": 0.041,
+    "top1_pct": 92.47,
+    "runtime_kld": 0.0431
+   },
+   "memory": {
+    "vram_gb": 14.1,
+    "engine_ram_gib": 26.5,
+    "peak_commit_gib": 92.7,
+    "min_available_gib": 4.6
+   },
+   "expert_slots": 4335,
+   "sources": [
+    "raw/strata-desktop-0177.jsonl",
+    "raw/desktop-20261208-swe-q4kxl.jsonl",
+    "raw/coding-controlled.json"
+   ]
+  },
+  {
+   "id": "desktop-max-intelligence",
+   "status": "alternative (max fidelity)",
+   "machine": "desktop",
+   "weights": "custom Q6_K experts + BF16 dense (MIX-Q6E-BF16D)",
+   "engine": "Strata 0.1.74",
+   "mtp": "2026-12-04 depth 2",
+   "prompt_lookup": true,
+   "engram": "Q8_0 direct",
+   "kv": "int8",
+   "context": 262144,
+   "decode": {
+    "4.3K": 148.8,
+    "29K": 151.5,
+    "106K": 143.4
+   },
+   "agent_replay": 175.4,
+   "vram_reserve_mib": 512,
+   "coding": {
+    "tasks": 6,
+    "strict": 6,
+    "minutes": 54.0,
+    "note": "engine 0.1.74, older MTP"
+   },
+   "quality": {
+    "kld": 0.0236,
+    "top1_pct": 94.33
+   },
+   "memory": {
+    "vram_gb": 15.3,
+    "engine_private_gib": 47.0,
+    "peak_commit_gib": [
+     89.0,
+     90.6
+    ]
+   },
+   "expert_slots": 2509,
+   "sources": [
+    "raw/strata-desktop.jsonl",
+    "raw/quality.json",
+    "raw/coding.jsonl"
+   ]
+  },
+  {
+   "id": "desktop-max-context",
+   "status": "alternative (1M)",
+   "machine": "desktop",
+   "weights": "custom Q6_K experts + BF16 dense",
+   "engine": "Strata 0.1.74",
+   "kv": "q4_0",
+   "context": 1048576,
+   "engram": "Q8_0 direct",
+   "conversation_cache_mib": 1024,
+   "long_context": [
+    {
+     "tokens": 846782,
+     "prefill": 3036,
+     "ttft": 279,
+     "decode": 82.9,
+     "needles": true
+    },
+    {
+     "tokens": 1020043,
+     "prefill": 2790,
+     "ttft": 366,
+     "decode": 83.1,
+     "needles": true
+    }
+   ],
+   "memory": {
+    "peak_commit_gib": 92.2,
+    "min_available_gib": 8.5,
+    "engine_private_gib": 48.3
+   },
+   "sources": [
+    "raw/strata-desktop.jsonl"
+   ]
+  },
+  {
+   "id": "server-iq4xs",
+   "status": "recommended",
+   "machine": "server",
+   "weights": "UD-IQ4_XS",
+   "engine": "Strata 0.1.77",
+   "mtp": "2026-12-07 depth 3",
+   "prompt_lookup": true,
+   "engram": "IQ4_NL locked RAM",
+   "kv": "int8",
+   "context": 262144,
+   "decode": {
+    "4.3K": 137.2,
+    "29K": 128.4,
+    "106K": 101.8,
+    "213K": 101.2
+   },
+   "acceptance": {
+    "4.3K": 0.585,
+    "29K": 0.608,
+    "106K": 0.435,
+    "213K": 0.454
+   },
+   "agent_replay": {
+    "pass1": 171.8,
+    "pass2": 172.15
+   },
+   "tools": "12/16 exact, 16/16 acceptable (two passes)",
+   "quality": {
+    "kld": 0.0551,
+    "top1_pct": 91.01,
+    "runtime_kld": 0.0566
+   },
+   "memory": {
+    "vram_gb": 21.3,
+    "engine_rss_gib_max": 23.1,
+    "min_available_gb": 6.8
+   },
+   "expert_slots": 10240,
+   "coding": {
+    "tasks": 6,
+    "strict": 5,
+    "minutes": 35.7,
+    "note": "identical-settings run: depth 2, lookup off, STRATA_BF16_TC=1; miss = tool call written as text",
+    "wh_per_pass": 17.3
+   },
+   "sources": [
+    "raw/server-20261209-draft-ab.json",
+    "raw/server-20261209-q4bench.jsonl",
+    "raw/server-20261209-swe.json"
+   ]
+  },
+  {
+   "id": "server-iq4xs-longdoc-depth2",
+   "status": "alternative (fresh long documents)",
+   "machine": "server",
+   "weights": "UD-IQ4_XS",
+   "engine": "Strata 0.1.77",
+   "mtp": "2026-12-07 depth 2",
+   "prompt_lookup": false,
+   "decode": {
+    "4.3K": 147.9,
+    "29K": 133.2,
+    "106K": 112.3,
+    "213K": 108.7
+   },
+   "agent_replay": {
+    "pass1": 160.49,
+    "pass2": 160.77
+   },
+   "sources": [
+    "raw/server-20261209-draft-ab.json"
+   ]
+  },
+  {
+   "id": "server-long-context",
+   "status": "experimental",
+   "machine": "server",
+   "weights": "UD-IQ4_XS",
+   "engine": "Strata 0.1.77",
+   "mtp": "2026-12-04 depth 2",
+   "kv": "q4_0",
+   "context": 1048576,
+   "decode": {
+    "4.3K": 113.6,
+    "29K": 105.4,
+    "106K": 94.2,
+    "213K": 88.6,
+    "478K": 87.6,
+    "980K": 76.4
+   },
+   "long_context": [
+    {
+     "tokens": 979629,
+     "prefill": 934.2,
+     "ttft": 1048.7,
+     "decode": 76.4,
+     "needles": true
+    }
+   ],
+   "memory": {
+    "engine_rss_gib": 26.8,
+    "min_available_gb": 4.1,
+    "swapped_out_mib": 70
+   },
+   "sources": [
+    "raw/server-20261209-q4bench.jsonl"
+   ]
+  }
+ ],
+ "controlled_comparisons": {
+  "desktop_weights_20261208": {
+   "note": "only weights differ",
+   "q4kxl": {
+    "strict": "6/6",
+    "minutes": 42.6
+   },
+   "gsq_iq3xxs": {
+    "strict": "6/6",
+    "minutes": 28.1
+   }
+  },
+  "server_weights_20261209": {
+   "identical_settings": "0.1.77, MTP 1207 depth 2, lookup off, int8 KV, STRATA_BF16_TC=1, 175 W",
+   "decode_4_29_106_213": {
+    "iq4xs": [
+     142,
+     126,
+     113,
+     109
+    ],
+    "selective_bf16": [
+     130,
+     116,
+     106,
+     95
+    ],
+    "gsq_iq3xxs": [
+     130,
+     121,
+     100,
+     102
+    ],
+    "gsq_iq3s": [
+     125,
+     115,
+     104,
+     101
+    ]
+   },
+   "runtime_kld": {
+    "iq4xs": 0.0566,
+    "selective_bf16": 0.0531,
+    "gsq_iq3xxs": 0.1186,
+    "gsq_iq3s": 0.0929
+   },
+   "coding": {
+    "iq4xs": {
+     "strict": "5/6",
+     "minutes": 35.7,
+     "wh_per_pass": 17.3
+    },
+    "gsq_iq3xxs": {
+     "strict": "6/6",
+     "minutes": 52.5,
+     "wh_per_pass": 19.6
+    }
+   }
+  },
+  "server_drafting_ab_20261209": "raw/server-20261209-draft-ab.json"
+ },
+ "caveats": [
+  "two machines",
+  "one or two runs per configuration",
+  "six coding tasks, one attempt each: not a SWE-bench score",
+  "desktop session-to-session noise 15-20 %"
+ ]
+}
