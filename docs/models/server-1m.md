@@ -32,6 +32,8 @@ python -m bench.qwen4.recipes.prepare_strata S7-iq4xs-ple4nl-1M-kvq4 --root "$LA
 | --- | --- | --- | --- | --- | --- | --- |
 | [S5b-iq4xs-ple4nl-1M-kvres](../../bench/qwen4/results/strata.jsonl#L17) | Strata historical PR #7774 · `ac85058` · 1,048,576 ctx · int8 KV · 1 MTP · IQ4_NL locked RAM | — | — / — | 18.94 / — | — | — |
 | [S7-iq4xs-ple4nl-1M-kvq4](../../bench/qwen4/results/strata.jsonl#L31) | Strata historical PR #7774 · `ac85058` · 1,048,576 ctx · q4_0 KV · 1 MTP · IQ4_NL locked RAM | — | — / — | 24.27 / — | — | — |
+| [M1-ac85058](../../bench/qwen4/server/gsq2/results/q4bench.jsonl#L117) | Strata historical PR #7774 · `ac85058` · 1,048,576 ctx · q4_0 KV · 2 MTP · IQ4_NL locked RAM | — | — / — | 25.95 / — | — | — |
+| [M1-0177](../../bench/qwen4/server/gsq2/results/q4bench.jsonl#L123) | Strata 0.1.77 Linux CUDA 12.9 (v0.2.29) · `3f72fa282604` · 1,048,576 ctx · q4_0 KV · 2 MTP · IQ4_NL locked RAM | — | — / — | 26.24 / — | — | — |
 
 
 | Capture | Actual prompt | Prefill tok/s | Decode tok/s | TTFT s | Peak VRAM MiB | SSD read MiB | Retrieval / validity |
@@ -40,3 +42,17 @@ python -m bench.qwen4.recipes.prepare_strata S7-iq4xs-ple4nl-1M-kvq4 --root "$LA
 | [S5b-iq4xs-ple4nl-1M-kvres](../../bench/qwen4/results/strata.jsonl#L18) | 983,021 | 1,104.1 | 76.53 | 890.356 | 21,424 | 199.3 | Pass |
 | [S7-iq4xs-ple4nl-1M-kvq4](../../bench/qwen4/results/strata.jsonl#L31) | 479,610 | 1,054.8 | 95.28 | 454.688 | 21,426 | 84.0 | Pass |
 | [S7-iq4xs-ple4nl-1M-kvq4](../../bench/qwen4/results/strata.jsonl#L32) | 983,021 | 940.7 | 79.39 | 1,045.001 | 21,426 | 19.9 | Pass |
+| [M1-ac85058](../../bench/qwen4/server/gsq2/results/q4bench.jsonl#L117) | 4,254 | 1,127.6 | 96.10 | 3.773 | 21,448 | 0.1 | Pass |
+| [M1-ac85058](../../bench/qwen4/server/gsq2/results/q4bench.jsonl#L118) | 4,254 | 1,122.8 | 104.91 | 3.789 | 21,448 | 0.0 | Pass |
+| [M1-ac85058](../../bench/qwen4/server/gsq2/results/q4bench.jsonl#L119) | 29,361 | 1,230.2 | 100.47 | 23.866 | 21,448 | 0.1 | Pass |
+| [M1-ac85058](../../bench/qwen4/server/gsq2/results/q4bench.jsonl#L120) | 29,361 | 1,222.7 | 99.84 | 24.013 | 21,448 | 0.0 | Pass |
+| [M1-ac85058](../../bench/qwen4/server/gsq2/results/q4bench.jsonl#L121) | 105,844 | 1,223.1 | 89.63 | 86.536 | 21,448 | 3.8 | Pass |
+| [M1-ac85058](../../bench/qwen4/server/gsq2/results/q4bench.jsonl#L122) | 211,908 | 1,180.2 | 84.19 | 179.547 | 21,448 | 0.4 | Pass |
+| [M1-0177](../../bench/qwen4/server/gsq2/results/q4bench.jsonl#L123) | 4,253 | 1,163.2 | 115.18 | 3.656 | 21,452 | 0.1 | Pass |
+| [M1-0177](../../bench/qwen4/server/gsq2/results/q4bench.jsonl#L124) | 4,253 | 1,155.4 | 112.05 | 3.681 | 21,452 | 0.3 | Pass |
+| [M1-0177](../../bench/qwen4/server/gsq2/results/q4bench.jsonl#L125) | 29,360 | 1,224.0 | 107.57 | 23.987 | 21,452 | 0.4 | Pass |
+| [M1-0177](../../bench/qwen4/server/gsq2/results/q4bench.jsonl#L126) | 29,360 | 1,215.5 | 103.22 | 24.154 | 21,452 | 2.2 | Pass |
+| [M1-0177](../../bench/qwen4/server/gsq2/results/q4bench.jsonl#L127) | 105,843 | 1,204.2 | 94.23 | 87.898 | 21,452 | 2.7 | Pass |
+| [M1-0177](../../bench/qwen4/server/gsq2/results/q4bench.jsonl#L128) | 211,907 | 1,165.3 | 88.62 | 181.853 | 21,452 | 5.3 | Pass |
+| [M1-0177](../../bench/qwen4/server/gsq2/results/q4bench.jsonl#L129) | 477,788 | 1,073.4 | 87.62 | 445.097 | 21,452 | 7.8 | Pass |
+| [M1-0177](../../bench/qwen4/server/gsq2/results/q4bench.jsonl#L130) | 979,629 | 934.2 | 76.38 | 1,048.658 | 21,452 | 7.9 | Pass |

@@ -27,6 +27,23 @@
 | [gsq-iq3xxs-eiq4nl](../../bench/qwen4/results/release/quality.json) | 0.120188 | 87.071 | 5.986688 |
 
 
+## Inference
+
+| Capture | Engine · allocated context · KV · MTP · Engram | Startup s | GPU slots / 29K hit % | Peak RAM / Windows commit GiB | SSD R/W | Swap or page-outs |
+| --- | --- | --- | --- | --- | --- | --- |
+| [P2-xxs-id](../../bench/qwen4/server/gsq2/results/q4bench.jsonl#L13) | Strata 0.1.77 Linux CUDA 12.9 (v0.2.29) · `3f72fa282604` · 262,144 ctx · int8 KV · 2 MTP · IQ4_NL locked RAM | — | — / — | 23.06 / — | — | — |
+
+
+| Capture | Actual prompt | Prefill tok/s | Decode tok/s | TTFT s | Peak VRAM MiB | SSD read MiB | Retrieval / validity |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| [P2-xxs-id](../../bench/qwen4/server/gsq2/results/q4bench.jsonl#L13) | 4,252 | 1,559.2 | 126.95 | 2.727 | 15,952 | 0.0 | Pass |
+| [P2-xxs-id](../../bench/qwen4/server/gsq2/results/q4bench.jsonl#L14) | 4,252 | 1,566.5 | 132.90 | 2.714 | 15,952 | 23.6 | Pass |
+| [P2-xxs-id](../../bench/qwen4/server/gsq2/results/q4bench.jsonl#L15) | 29,359 | 1,917.7 | 122.89 | 15.309 | 15,952 | 11.9 | Pass |
+| [P2-xxs-id](../../bench/qwen4/server/gsq2/results/q4bench.jsonl#L16) | 29,359 | 1,912.4 | 119.46 | 15.352 | 15,952 | 0.1 | Pass |
+| [P2-xxs-id](../../bench/qwen4/server/gsq2/results/q4bench.jsonl#L17) | 105,842 | 1,884.4 | 100.41 | 56.166 | 15,952 | 0.2 | Pass |
+| [P2-xxs-id](../../bench/qwen4/server/gsq2/results/q4bench.jsonl#L18) | 211,906 | 1,766.1 | 101.48 | 119.985 | 15,952 | 0.8 | Pass |
+
+
 ## Frozen coding subset
 
 | Run | Engine | Strict passes | Minutes | Per-task evidence |

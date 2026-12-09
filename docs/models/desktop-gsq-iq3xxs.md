@@ -27,6 +27,20 @@
 | [gsq-iq3xxs-e8](../../bench/qwen4/results/release/quality.json) | 0.118032 | 87.047 | 5.984729 |
 
 
+## Inference
+
+| Capture | Engine · allocated context · KV · MTP · Engram | Startup s | GPU slots / 29K hit % | Peak RAM / Windows commit GiB | SSD R/W | Swap or page-outs |
+| --- | --- | --- | --- | --- | --- | --- |
+| [SWE-gsq3xxs-sd0](../../bench/qwen4/results/release/strata-desktop-0177.jsonl#L1) | Strata 0.1.77 native Windows CUDA 13 (v0.2.29) · `84b1e8307f54` · 262,144 ctx · int8 KV · 2 MTP · Q8_0 read-only SSD | — | — / — | 51.09 / — | — | — |
+
+
+| Capture | Actual prompt | Prefill tok/s | Decode tok/s | TTFT s | Peak VRAM MiB | SSD read MiB | Retrieval / validity |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| [SWE-gsq3xxs-sd0](../../bench/qwen4/results/release/strata-desktop-0177.jsonl#L1) | 4,252 | 4,635.5 | 288.47 | 0.917 | 14,069 | 111.6 | Pass |
+| [SWE-gsq3xxs-sd0](../../bench/qwen4/results/release/strata-desktop-0177.jsonl#L2) | 29,354 | 6,512.9 | 271.42 | 4.507 | 14,069 | 442.8 | Pass |
+| [SWE-gsq3xxs-sd0](../../bench/qwen4/results/release/strata-desktop-0177.jsonl#L3) | 29,354 | 6,454.4 | 270.43 | 4.548 | 14,069 | 13.8 | Pass |
+
+
 ## Frozen coding subset
 
 | Run | Engine | Strict passes | Minutes | Per-task evidence |

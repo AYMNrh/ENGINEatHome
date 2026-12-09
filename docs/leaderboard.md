@@ -39,6 +39,25 @@ Figures are from fresh populated prompts unless the workload states otherwise. E
 | [B4-iq4xs-all-bf16](../bench/qwen4/results/release/strata-server-mixed.jsonl#L9) | 262,144 · int8 · 2 · IQ4_NL locked RAM | 95.4 / 1,827 / 2.33 | 103.5 / 1,988 / 14.77 | 87.6 / 1,917 / 55.21 | — | 111 | — |
 
 
+### RTX 2080 Ti 22 GB · Strata 0.1.77 Linux CUDA 12.9 (v0.2.29)
+
+| Capture | Capacity · KV · MTP · Engram | 4K | 29–32K | 106K | Other populated depths | Ready s | Agent median |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| [A-d2on-p1](../bench/qwen4/server/gsq2/results/q4bench.jsonl#L101) | 262,144 · int8 · 2 · IQ4_NL locked RAM · q4bench + tools + 6-turn agent replay | — | — | — | 4,252: 140.6 / 1,488 / 2.86<br>4,252: 150.5 / 1,495 / 2.84<br>29,359: 138.1 / 1,630 / 18.01<br>29,359: 117.8 / 1,617 / 18.16<br>105,842: 108.2 / 1,584 / 66.82<br>211,906: 117.5 / 1,494 / 141.88 | — | 160.0 (6/6) |
+| [A-d3on-p2](../bench/qwen4/server/gsq2/results/q4bench.jsonl#L77) | 262,144 · int8 · 3 · IQ4_NL locked RAM · q4bench + tools + 6-turn agent replay | — | — | — | 4,252: 140.5 / 1,497 / 2.84<br>4,252: 139.4 / 1,493 / 2.85<br>29,359: 133.7 / 1,627 / 18.04<br>29,359: 124.7 / 1,622 / 18.10<br>105,842: 104.8 / 1,585 / 66.79<br>211,906: 102.5 / 1,493 / 141.91 | — | 172.2 (6/6) |
+| [A-d3off-p2](../bench/qwen4/server/gsq2/results/q4bench.jsonl#L69) | 262,144 · int8 · 3 · IQ4_NL locked RAM · q4bench + tools + 6-turn agent replay | — | — | — | 4,252: 139.6 / 1,496 / 2.84<br>4,252: 133.5 / 1,496 / 2.84<br>29,359: 133.6 / 1,630 / 18.02<br>29,359: 122.3 / 1,618 / 18.15<br>105,842: 96.4 / 1,584 / 66.84<br>211,906: 91.5 / 1,495 / 141.78 | — | 171.7 (6/6) |
+| [A-d3off-p1](../bench/qwen4/server/gsq2/results/q4bench.jsonl#L93) | 262,144 · int8 · 3 · IQ4_NL locked RAM · q4bench + tools + 6-turn agent replay | — | — | — | 4,252: 120.8 / 1,497 / 2.84<br>4,252: 139.5 / 1,495 / 2.85<br>29,359: 132.2 / 1,628 / 18.04<br>29,359: 129.0 / 1,619 / 18.14<br>105,842: 99.0 / 1,586 / 66.75<br>211,906: 92.2 / 1,496 / 141.66 | — | 171.6 (6/6) |
+| [A-d2off-p2](../bench/qwen4/server/gsq2/results/q4bench.jsonl#L53) | 262,144 · int8 · 2 · IQ4_NL locked RAM · q4bench + tools + 6-turn agent replay | — | — | — | 4,252: 147.4 / 1,500 / 2.83<br>4,252: 148.5 / 1,501 / 2.83<br>29,359: 132.1 / 1,629 / 18.02<br>29,359: 139.5 / 1,618 / 18.15<br>105,842: 110.6 / 1,585 / 66.77<br>211,906: 112.8 / 1,498 / 141.49 | — | 160.8 (6/6) |
+| [P2-iq4-id](../bench/qwen4/server/gsq2/results/q4bench.jsonl#L1) | 262,144 · int8 · 2 · IQ4_NL locked RAM | 144.0 / 1,817 / 2.34 | 123.5 / 1,988 / 14.77 | 112.7 / 1,922 / 55.07 | 211,906: 108.7 / 1,790 / 118.40 | — | — |
+| [A-d2on-p2](../bench/qwen4/server/gsq2/results/q4bench.jsonl#L61) | 262,144 · int8 · 2 · IQ4_NL locked RAM · q4bench + tools + 6-turn agent replay | — | — | — | 4,252: 133.1 / 1,503 / 2.83<br>4,252: 139.2 / 1,488 / 2.86<br>29,359: 127.7 / 1,629 / 18.02<br>29,359: 131.1 / 1,619 / 18.14<br>105,842: 113.0 / 1,586 / 66.75<br>211,906: 101.6 / 1,495 / 141.77 | — | 159.9 (6/6) |
+| [A-d2off-p1](../bench/qwen4/server/gsq2/results/q4bench.jsonl#L109) | 262,144 · int8 · 2 · IQ4_NL locked RAM · q4bench + tools + 6-turn agent replay | — | — | — | 4,252: 137.5 / 1,494 / 2.85<br>4,252: 148.3 / 1,487 / 2.86<br>29,359: 125.0 / 1,625 / 18.07<br>29,359: 134.3 / 1,618 / 18.14<br>105,842: 114.0 / 1,585 / 66.78<br>211,906: 104.7 / 1,494 / 141.88 | — | 160.5 (6/6) |
+| [A-d3on-p1](../bench/qwen4/server/gsq2/results/q4bench.jsonl#L85) | 262,144 · int8 · 3 · IQ4_NL locked RAM · q4bench + tools + 6-turn agent replay | — | — | — | 4,252: 123.8 / 1,488 / 2.86<br>4,252: 135.0 / 1,496 / 2.84<br>29,359: 124.7 / 1,628 / 18.03<br>29,359: 132.0 / 1,619 / 18.13<br>105,842: 98.8 / 1,586 / 66.72<br>211,906: 99.8 / 1,496 / 141.66 | — | 171.8 (6/6) |
+| [P2-xxs-id](../bench/qwen4/server/gsq2/results/q4bench.jsonl#L13) | 262,144 · int8 · 2 · IQ4_NL locked RAM | 132.9 / 1,566 / 2.71 | 119.5 / 1,912 / 15.35 | 100.4 / 1,884 / 56.17 | 211,906: 101.5 / 1,766 / 119.98 | — | — |
+| [P2-sel-id](../bench/qwen4/server/gsq2/results/q4bench.jsonl#L7) | 262,144 · int8 · 2 · IQ4_NL locked RAM | 129.8 / 1,799 / 2.36 | 113.7 / 1,985 / 14.79 | 105.8 / 1,918 / 55.17 | 211,905: 95.3 / 1,793 / 118.17 | — | — |
+| [P2-iq3s-id](../bench/qwen4/server/gsq2/results/q4bench.jsonl#L42) | 262,144 · int8 · 2 · IQ4_NL locked RAM | 120.5 / 1,576 / 2.70 | 113.0 / 1,922 / 15.28 | 104.1 / 1,893 / 55.92 | 211,907: 100.9 / 1,768 / 119.83 | — | — |
+| [M1-0177](../bench/qwen4/server/gsq2/results/q4bench.jsonl#L123) | 1,048,576 · q4_0 · 2 · IQ4_NL locked RAM | 112.0 / 1,155 / 3.68 | 103.2 / 1,216 / 24.15 | 94.2 / 1,204 / 87.90 | 211,907: 88.6 / 1,165 / 181.85<br>477,788: 87.6 / 1,073 / 445.10<br>979,629: 76.4 / 934 / 1,048.66 | — | — |
+
+
 ### RTX 2080 Ti 22 GB · Strata historical PR #7774
 
 | Capture | Capacity · KV · MTP · Engram | 4K | 29–32K | 106K | Other populated depths | Ready s | Agent median |
@@ -52,6 +71,7 @@ Figures are from fresh populated prompts unless the workload states otherwise. E
 | [S10-adaptive-spec5-minp04-lc2](../bench/qwen4/results/strata.jsonl#L57) | 262,144 · int8 · adaptive · IQ4_NL locked RAM | 114.8 / 1,372 / 3.10 | 103.6 / 1,628 / 18.04 | — | — | — | 145.0 (6/6) |
 | [S1-iq4xs-ple4nl-lock-resexp-mtp2](../bench/qwen4/results/strata.jsonl#L4) | 262,144 · — · 1 · IQ4_NL locked RAM | 106.5 / 1,383 / 3.10 | 103.3 / 1,640 / 18.01 | — | 59,151: 102.4 / 1,645 / 35.96 | — | — |
 | [S8b-depth2](../bench/qwen4/results/strata.jsonl#L45) | 262,144 · int8 · 2 · IQ4_NL locked RAM | 112.9 / 1,366 / 3.11 | 100.8 / 1,628 / 18.03 | — | — | — | 148.5 (6/6) |
+| [M1-ac85058](../bench/qwen4/server/gsq2/results/q4bench.jsonl#L117) | 1,048,576 · q4_0 · 2 · IQ4_NL locked RAM | 104.9 / 1,123 / 3.79 | 99.8 / 1,223 / 24.01 | 89.6 / 1,223 / 86.54 | 211,908: 84.2 / 1,180 / 179.55 | — | — |
 | [S8-mtp4](../bench/qwen4/results/strata.jsonl#L36) | 270,336 · int8 · 3 · IQ4_NL locked RAM | 94.8 / 1,366 / 3.11 | 91.4 / 1,628 / 18.03 | — | — | — | 144.9 (6/6) |
 | [S9-q4kxl-ple4nl-kvres-256k](../bench/qwen4/results/strata.jsonl#L51) | 270,336 · int8 · 1 · IQ4_NL locked RAM | 89.6 / 1,270 / 3.36 | 90.9 / 1,476 / 19.90 | 87.7 / 1,487 / 71.18 | 211,918: 82.0 / 1,416 / 149.62 | — | Excluded (9/10) |
 | [S8b-depth0](../bench/qwen4/results/strata.jsonl#L39) | 262,144 · int8 · 0 · IQ4_NL locked RAM | 89.6 / 1,377 / 3.09 | 87.8 / 1,636 / 17.95 | — | — | — | 88.7 (6/6) |
@@ -120,6 +140,14 @@ Figures are from fresh populated prompts unless the workload states otherwise. E
 | [E5c-0174-mixq6-e8-q4kv-true1m](../bench/qwen4/results/release/strata-desktop.jsonl#L36) | 1,048,576 · q4_0 · 2 · Q8_0 read-only SSD | — | — | — | 1,020,043: 83.1 / 2,790 / 365.65 | — | — |
 
 
+### RTX 5070 Ti 16 GB · Strata 0.1.77 native Windows CUDA 13 (v0.2.29)
+
+| Capture | Capacity · KV · MTP · Engram | 4K | 29–32K | 106K | Other populated depths | Ready s | Agent median |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| [SWE-gsq3xxs-sd0](../bench/qwen4/results/release/strata-desktop-0177.jsonl#L1) | 262,144 · int8 · 2 · Q8_0 read-only SSD | 288.5 / 4,636 / 0.92 | 270.4 / 6,454 / 4.55 | — | — | — | — |
+| [SWE-q4kxl-sd0](../bench/qwen4/results/release/strata-desktop-0177.jsonl#L4) | 262,144 · int8 · 2 · Q8_0 read-only SSD | 206.9 / 4,470 / 0.95 | 204.2 / 6,873 / 4.27 | — | — | — | — |
+
+
 ### RTX 5070 Ti 16 GB · Strata WSL2 PR #7774
 
 | Capture | Capacity · KV · MTP · Engram | 4K | 29–32K | 106K | Other populated depths | Ready s | Agent median |
@@ -162,10 +190,12 @@ Ranked by completed populated prompt length. TTFT and the historical Inkling col
 | [E5c-0174-mixq6-e8-q4kv-true1m](../bench/qwen4/results/release/strata-desktop.jsonl#L36) | 1,020,043 | 1,048,576 / q4_0 / 2 | 2,789.6 | 365.65 | 83.06 | Pass | 54.56 GiB RAM · Q8_0 read-only SSD · 1 GiB conversation cache; 8.5 GiB minimum available RAM; 80% of KV reads in VRAM |
 | [S5b-iq4xs-ple4nl-1M-kvres](../bench/qwen4/results/strata.jsonl#L18) | 983,021 | 1,048,576 / int8 / 1 | 1,104.1 | 890.36 | 76.53 | Pass | 18.51 GiB RAM · IQ4_NL locked RAM · INT8 KV memory stress; insufficient sustained headroom |
 | [S7-iq4xs-ple4nl-1M-kvq4](../bench/qwen4/results/strata.jsonl#L32) | 983,021 | 1,048,576 / q4_0 / 1 | 940.7 | 1,045.00 | 79.39 | Pass | 24.27 GiB RAM · IQ4_NL locked RAM · Qualified experimental capture, 24.3 GiB peak RAM |
+| [M1-0177](../bench/qwen4/server/gsq2/results/q4bench.jsonl#L130) | 979,629 | 1,048,576 / q4_0 / 2 | 934.2 | 1,048.66 | 76.38 | Pass | 26.24 GiB RAM · IQ4_NL locked RAM · qwen4-1m gateway configuration on 0.1.77 (since 2026-12-09) |
 | [E5b-0174-mixq6-e8-q4kv-1m](../bench/qwen4/results/release/strata-desktop.jsonl#L35) | 846,782 | 1,048,576 / q4_0 / 2 | 3,035.6 | 278.95 | 82.85 | Pass | 54.25 GiB RAM · Q8_0 read-only SSD · 1 GiB conversation cache; 8.9 GiB minimum available RAM |
 | [L1b-native-q4kxl-1m-q4kv-plemmap](../bench/qwen4/results/strata-desk-native.jsonl#L14) | 811,392 | 1,048,576 / q4_0 / 2 | 2,097.8 | 386.79 | 96.68 | Pass | 59.19 GiB RAM · IQ4_NL OS file cache · Normal desktop; stable up to 811,392 tokens |
 | [S5b-iq4xs-ple4nl-1M-kvres](../bench/qwen4/results/strata.jsonl#L17) | 479,610 | 1,048,576 / int8 / 1 | 1,325.5 | 361.84 | 80.32 | Pass | 18.94 GiB RAM · IQ4_NL locked RAM · INT8 KV memory stress; insufficient sustained headroom |
 | [S7-iq4xs-ple4nl-1M-kvq4](../bench/qwen4/results/strata.jsonl#L31) | 479,610 | 1,048,576 / q4_0 / 1 | 1,054.8 | 454.69 | 95.28 | Pass | 24.14 GiB RAM · IQ4_NL locked RAM · Qualified experimental capture, 24.3 GiB peak RAM |
+| [M1-0177](../bench/qwen4/server/gsq2/results/q4bench.jsonl#L129) | 477,788 | 1,048,576 / q4_0 / 2 | 1,073.4 | 445.10 | 87.62 | Pass | 26.14 GiB RAM · IQ4_NL locked RAM · qwen4-1m gateway configuration on 0.1.77 (since 2026-12-09) |
 | [E5a-0174-q6kxl-e8-q4kv-1m](../bench/qwen4/results/release/strata-desktop.jsonl#L28) | 415,175 | 1,048,576 / q4_0 / 2 | 3,774.4 | 110.00 | 113.37 | Pass | 53.08 GiB RAM · Q8_0 read-only SSD · The largest attempt overlapped a conversion and hit the RAM guard |
 | [L1b-native-q4kxl-1m-q4kv-plemmap](../bench/qwen4/results/strata-desk-native.jsonl#L13) | 415,173 | 1,048,576 / q4_0 / 2 | 2,690.7 | 154.30 | 113.76 | Pass | 55.93 GiB RAM · IQ4_NL OS file cache · Normal desktop; stable up to 811,392 tokens |
 | [inkling-maximum-qualification](../docs/inkling-turing-20261122.md) | 242,134 | 262,144 / q8_0 / 0 | 437.3 | 556.10 | 26.80 | 3/3 follow-ups; 7/7 hidden tests | — GiB RAM · None |
@@ -181,6 +211,20 @@ Ranked by completed populated prompt length. TTFT and the historical Inkling col
 | [V2-C-0174-kvfp8](../bench/qwen4/results/release/strata-server-engine-ab.jsonl#L16) | 211,912 | 262,144 / fp8 / 2 | 1,296.1 | 163.50 | 96.31 | Pass | 22.87 GiB RAM · IQ4_NL locked RAM · Experimental FP8 KV; software path on Turing |
 | [V0-A-ac85058-prod](../bench/qwen4/results/release/strata-server-engine-ab.jsonl#L4) | 211,911 | 262,144 / int8 / 2 | 1,523.6 | 139.09 | 89.25 | Pass | 22.74 GiB RAM · IQ4_NL locked RAM · Engine A/B control |
 | [V1-B-0174-prod](../bench/qwen4/results/release/strata-server-engine-ab.jsonl#L10) | 211,910 | 262,144 / int8 / 2 | 1,491.0 | 142.13 | 106.79 | Pass | 22.83 GiB RAM · IQ4_NL locked RAM · Engine A/B, first 0.1.74 run |
+| [M1-ac85058](../bench/qwen4/server/gsq2/results/q4bench.jsonl#L122) | 211,908 | 1,048,576 / q4_0 / 2 | 1,180.2 | 179.55 | 84.19 | Pass | 25.95 GiB RAM · IQ4_NL locked RAM · Same-config control on the previous ac85058 engine |
+| [P2-iq3s-id](../bench/qwen4/server/gsq2/results/q4bench.jsonl#L47) | 211,907 | 262,144 / int8 / 2 | 1,768.4 | 119.83 | 100.87 | Pass | 23.58 GiB RAM · IQ4_NL locked RAM · 2026-12-09 identical-settings comparison: MTP depth 2, prompt lookup off, STRATA_BF16_TC=1 |
+| [M1-0177](../bench/qwen4/server/gsq2/results/q4bench.jsonl#L128) | 211,907 | 1,048,576 / q4_0 / 2 | 1,165.3 | 181.85 | 88.62 | Pass | 26.08 GiB RAM · IQ4_NL locked RAM · qwen4-1m gateway configuration on 0.1.77 (since 2026-12-09) |
+| [P2-iq4-id](../bench/qwen4/server/gsq2/results/q4bench.jsonl#L6) | 211,906 | 262,144 / int8 / 2 | 1,789.7 | 118.40 | 108.74 | Pass | 23.10 GiB RAM · IQ4_NL locked RAM · 2026-12-09 identical-settings comparison: MTP depth 2, prompt lookup off, STRATA_BF16_TC=1 |
+| [P2-xxs-id](../bench/qwen4/server/gsq2/results/q4bench.jsonl#L18) | 211,906 | 262,144 / int8 / 2 | 1,766.1 | 119.98 | 101.48 | Pass | 23.06 GiB RAM · IQ4_NL locked RAM · 2026-12-09 identical-settings comparison: MTP depth 2, prompt lookup off, STRATA_BF16_TC=1 |
+| [A-d2off-p2](../bench/qwen4/server/gsq2/results/q4bench.jsonl#L58) | 211,906 | 262,144 / int8 / 2 | 1,497.7 | 141.49 | 112.75 | Pass | 23.59 GiB RAM · IQ4_NL locked RAM · Drafting A/B pass 2: MTP depth 2, prompt lookup off |
+| [A-d2on-p2](../bench/qwen4/server/gsq2/results/q4bench.jsonl#L66) | 211,906 | 262,144 / int8 / 2 | 1,494.7 | 141.77 | 101.59 | Pass | 23.24 GiB RAM · IQ4_NL locked RAM · Drafting A/B pass 2: MTP depth 2, prompt lookup on |
+| [A-d3off-p2](../bench/qwen4/server/gsq2/results/q4bench.jsonl#L74) | 211,906 | 262,144 / int8 / 3 | 1,494.7 | 141.78 | 91.52 | Pass | 23.21 GiB RAM · IQ4_NL locked RAM · Drafting A/B pass 2: MTP depth 3, prompt lookup off |
+| [A-d3on-p2](../bench/qwen4/server/gsq2/results/q4bench.jsonl#L82) | 211,906 | 262,144 / int8 / 3 | 1,493.3 | 141.91 | 102.45 | Pass | 23.27 GiB RAM · IQ4_NL locked RAM · Drafting A/B pass 2: MTP depth 3, prompt lookup on (production configuration) |
+| [A-d3on-p1](../bench/qwen4/server/gsq2/results/q4bench.jsonl#L90) | 211,906 | 262,144 / int8 / 3 | 1,495.9 | 141.66 | 99.85 | Pass | 23.25 GiB RAM · IQ4_NL locked RAM · Drafting A/B pass 1: MTP depth 3, prompt lookup on (production configuration) |
+| [A-d3off-p1](../bench/qwen4/server/gsq2/results/q4bench.jsonl#L98) | 211,906 | 262,144 / int8 / 3 | 1,495.9 | 141.66 | 92.15 | Pass | 23.24 GiB RAM · IQ4_NL locked RAM · Drafting A/B pass 1: MTP depth 3, prompt lookup off |
+| [A-d2on-p1](../bench/qwen4/server/gsq2/results/q4bench.jsonl#L106) | 211,906 | 262,144 / int8 / 2 | 1,493.6 | 141.88 | 117.50 | Pass | 23.10 GiB RAM · IQ4_NL locked RAM · Drafting A/B pass 1: MTP depth 2, prompt lookup on |
+| [A-d2off-p1](../bench/qwen4/server/gsq2/results/q4bench.jsonl#L114) | 211,906 | 262,144 / int8 / 2 | 1,493.6 | 141.88 | 104.71 | Pass | 23.05 GiB RAM · IQ4_NL locked RAM · Drafting A/B pass 1: MTP depth 2, prompt lookup off |
+| [P2-sel-id](../bench/qwen4/server/gsq2/results/q4bench.jsonl#L12) | 211,905 | 262,144 / int8 / 2 | 1,793.3 | 118.17 | 95.32 | Pass | 23.26 GiB RAM · IQ4_NL locked RAM · 2026-12-09 identical-settings comparison: MTP depth 2, prompt lookup off, STRATA_BF16_TC=1 |
 | [inkling-balanced-qualification](../docs/inkling-turing-20261122.md) | 185,099 | 204,800 / q8_0 / 0 | 652.5 | 285.70 | 30.50 | 3/3 follow-ups; 7/7 hidden tests | — GiB RAM · None |
 
 

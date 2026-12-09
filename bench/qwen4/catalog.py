@@ -162,6 +162,23 @@ RUNS = {
     'inkling-balanced-qualification': run('inkling-balanced', LLAMA_INKLING, 204800, 'q8_0', 0, 'None', bench='Inkling private offline coding + retrieval'),
     'inkling-maximum-qualification': run('inkling-maximum', LLAMA_INKLING, S2, 'q8_0', 0, 'None', bench='Inkling private offline coding + retrieval'),
     'gsq-256k-ub1024': run('inkling-gsq', LLAMA_STOCK, S2, 'q8_0', 0, 'None', bench='Inkling cold/cached depth sweep'),
+    # Final production configurations (2026-12-08 / 2026-12-09, Strata 0.1.77)
+    'SWE-gsq3xxs-sd0': run('desktop-gsq-iq3xxs', STRATA_WINDOWS_0177, S2, INT8, 2, Q8SSD, notes='gsq-fast production profile: 2026-12-07 MTP, prompt lookup off; the 6/6 SWE-bench configuration'),
+    'SWE-q4kxl-sd0': run('desktop-q4-q8', STRATA_WINDOWS_0177, S2, INT8, 2, Q8SSD, notes='q4kxl-0177 profile: same settings as gsq-fast (controlled comparison)'),
+    'A-d3on-p1': run('server-256k', STRATA_LINUX_0177, S2, INT8, 3, I4RAM, power_limit_w=175, bench='q4bench + tools + 6-turn agent replay', notes='Drafting A/B pass 1: MTP depth 3, prompt lookup on (production configuration)'),
+    'A-d3off-p1': run('server-256k', STRATA_LINUX_0177, S2, INT8, 3, I4RAM, power_limit_w=175, bench='q4bench + tools + 6-turn agent replay', notes='Drafting A/B pass 1: MTP depth 3, prompt lookup off'),
+    'A-d2on-p1': run('server-256k', STRATA_LINUX_0177, S2, INT8, 2, I4RAM, power_limit_w=175, bench='q4bench + tools + 6-turn agent replay', notes='Drafting A/B pass 1: MTP depth 2, prompt lookup on'),
+    'A-d2off-p1': run('server-256k', STRATA_LINUX_0177, S2, INT8, 2, I4RAM, power_limit_w=175, bench='q4bench + tools + 6-turn agent replay', notes='Drafting A/B pass 1: MTP depth 2, prompt lookup off'),
+    'A-d3on-p2': run('server-256k', STRATA_LINUX_0177, S2, INT8, 3, I4RAM, power_limit_w=175, bench='q4bench + tools + 6-turn agent replay', notes='Drafting A/B pass 2: MTP depth 3, prompt lookup on (production configuration)'),
+    'A-d3off-p2': run('server-256k', STRATA_LINUX_0177, S2, INT8, 3, I4RAM, power_limit_w=175, bench='q4bench + tools + 6-turn agent replay', notes='Drafting A/B pass 2: MTP depth 3, prompt lookup off'),
+    'A-d2on-p2': run('server-256k', STRATA_LINUX_0177, S2, INT8, 2, I4RAM, power_limit_w=175, bench='q4bench + tools + 6-turn agent replay', notes='Drafting A/B pass 2: MTP depth 2, prompt lookup on'),
+    'A-d2off-p2': run('server-256k', STRATA_LINUX_0177, S2, INT8, 2, I4RAM, power_limit_w=175, bench='q4bench + tools + 6-turn agent replay', notes='Drafting A/B pass 2: MTP depth 2, prompt lookup off'),
+    'M1-0177': run('server-1m', STRATA_LINUX_0177, M1, Q4, 2, I4RAM, power_limit_w=175, notes='qwen4-1m gateway configuration on 0.1.77 (since 2026-12-09)'),
+    'M1-ac85058': run('server-1m', STRATA_OLD, M1, Q4, 2, I4RAM, power_limit_w=175, notes='Same-config control on the previous ac85058 engine'),
+    'P2-iq4-id': run('server-256k', STRATA_LINUX_0177, S2, INT8, 2, I4RAM, power_limit_w=175, notes='2026-12-09 identical-settings comparison: MTP depth 2, prompt lookup off, STRATA_BF16_TC=1'),
+    'P2-sel-id': run('server-selective-bf16', STRATA_LINUX_0177, S2, INT8, 2, I4RAM, power_limit_w=175, notes='2026-12-09 identical-settings comparison: MTP depth 2, prompt lookup off, STRATA_BF16_TC=1'),
+    'P2-xxs-id': run('server-gsq-iq3xxs', STRATA_LINUX_0177, S2, INT8, 2, I4RAM, power_limit_w=175, notes='2026-12-09 identical-settings comparison: MTP depth 2, prompt lookup off, STRATA_BF16_TC=1'),
+    'P2-iq3s-id': run('server-gsq-iq3s', STRATA_LINUX_0177, S2, INT8, 2, I4RAM, power_limit_w=175, notes='2026-12-09 identical-settings comparison: MTP depth 2, prompt lookup off, STRATA_BF16_TC=1'),
 }
 
 # WSL runs share a runtime; the historic requested depth and measured placement remain separate by label.

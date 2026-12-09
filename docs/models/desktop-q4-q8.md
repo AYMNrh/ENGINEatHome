@@ -42,6 +42,7 @@ python -m bench.qwen4.recipes.prepare_strata E3d-0174-q4kxl-e8mmap --root "$LAB_
 | --- | --- | --- | --- | --- | --- | --- |
 | [E3a-0174-q4kxl-e8direct](../../bench/qwen4/results/release/strata-desktop.jsonl#L11) | Strata 0.1.74 native Windows CUDA 13 (v0.2.26) · `4b13772d7b0a` · 262,144 ctx · int8 KV · 2 MTP · Q8_0 read-only SSD | 54 | 4,246 / — | 45.10 / 85.8 | — | — |
 | [E3d-0174-q4kxl-e8mmap](../../bench/qwen4/results/release/strata-desktop.jsonl#L23) | Strata 0.1.74 native Windows CUDA 13 (v0.2.26) · `4b13772d7b0a` · 262,144 ctx · int8 KV · 2 MTP · Q8_0 OS file cache | — | — / — | 44.03 / — | — | — |
+| [SWE-q4kxl-sd0](../../bench/qwen4/results/release/strata-desktop-0177.jsonl#L4) | Strata 0.1.77 native Windows CUDA 13 (v0.2.29) · `84b1e8307f54` · 262,144 ctx · int8 KV · 2 MTP · Q8_0 read-only SSD | — | — / — | 58.78 / — | — | — |
 
 
 | Capture | Actual prompt | Prefill tok/s | Decode tok/s | TTFT s | Peak VRAM MiB | SSD read MiB | Retrieval / validity |
@@ -50,6 +51,9 @@ python -m bench.qwen4.recipes.prepare_strata E3d-0174-q4kxl-e8mmap --root "$LAB_
 | [E3a-0174-q4kxl-e8direct](../../bench/qwen4/results/release/strata-desktop.jsonl#L12) | 29,359 | 5,100.7 | 189.70 | 5.756 | 14,511 | 454.3 | Pass |
 | [E3a-0174-q4kxl-e8direct](../../bench/qwen4/results/release/strata-desktop.jsonl#L13) | 105,831 | 5,005.3 | 165.67 | 21.144 | 14,507 | 2332.7 | Pass |
 | [E3d-0174-q4kxl-e8mmap](../../bench/qwen4/results/release/strata-desktop.jsonl#L23) | 4,258 | 3,466.4 | 174.00 | 1.228 | 14,539 | 121.3 | Pass |
+| [SWE-q4kxl-sd0](../../bench/qwen4/results/release/strata-desktop-0177.jsonl#L4) | 4,251 | 4,469.6 | 206.89 | 0.951 | 14,072 | 112.4 | Pass |
+| [SWE-q4kxl-sd0](../../bench/qwen4/results/release/strata-desktop-0177.jsonl#L5) | 29,353 | 7,059.1 | 202.81 | 4.158 | 14,072 | 447.9 | Pass |
+| [SWE-q4kxl-sd0](../../bench/qwen4/results/release/strata-desktop-0177.jsonl#L6) | 29,353 | 6,872.6 | 204.16 | 4.271 | 14,063 | 113.8 | Pass |
 
 
 ## Tool calls and replay

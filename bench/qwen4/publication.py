@@ -39,7 +39,8 @@ def from_run(label, date, kind, source, pointer, metrics, *, valid=True, anomaly
 
 def inference_records():
     paths = [RAW / name for name in ('strata.jsonl', 'strata-desk-native.jsonl', 'strata-desk.jsonl', 'baselines.jsonl')]
-    paths += [RELEASE / name for name in ('strata-server-mixed.jsonl', 'strata-server-engine-ab.jsonl', 'strata-desktop.jsonl', 'basalt-desktop.jsonl')]
+    paths += [RELEASE / name for name in ('strata-server-mixed.jsonl', 'strata-server-engine-ab.jsonl', 'strata-desktop.jsonl', 'basalt-desktop.jsonl', 'strata-desktop-0177.jsonl')]
+    paths += [Path('bench/qwen4/server/gsq2/results/q4bench.jsonl')]   # 2026-12-09 server drafting A/B and qwen4-1m migration
     for path in paths:
         counts = defaultdict(int)
         for line, row in read_jsonl(path):

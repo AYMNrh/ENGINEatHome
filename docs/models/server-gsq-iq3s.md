@@ -19,3 +19,19 @@
 ## Reproduction
 
 [Commands and benchmark conditions](../qwen4-reproduction.md) · [Methodology](../qwen4-reproduction.md) · [Data](../results/qwen4-campaign.json). A dash indicates an unavailable measurement.
+
+## Inference
+
+| Capture | Engine · allocated context · KV · MTP · Engram | Startup s | GPU slots / 29K hit % | Peak RAM / Windows commit GiB | SSD R/W | Swap or page-outs |
+| --- | --- | --- | --- | --- | --- | --- |
+| [P2-iq3s-id](../../bench/qwen4/server/gsq2/results/q4bench.jsonl#L42) | Strata 0.1.77 Linux CUDA 12.9 (v0.2.29) · `3f72fa282604` · 262,144 ctx · int8 KV · 2 MTP · IQ4_NL locked RAM | — | — / — | 23.58 / — | — | — |
+
+
+| Capture | Actual prompt | Prefill tok/s | Decode tok/s | TTFT s | Peak VRAM MiB | SSD read MiB | Retrieval / validity |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| [P2-iq3s-id](../../bench/qwen4/server/gsq2/results/q4bench.jsonl#L42) | 4,253 | 1,566.5 | 128.65 | 2.715 | 16,974 | 0.2 | Pass |
+| [P2-iq3s-id](../../bench/qwen4/server/gsq2/results/q4bench.jsonl#L43) | 4,253 | 1,576.2 | 120.49 | 2.698 | 16,974 | 0.0 | Pass |
+| [P2-iq3s-id](../../bench/qwen4/server/gsq2/results/q4bench.jsonl#L44) | 29,360 | 1,927.1 | 117.25 | 15.236 | 16,974 | 0.0 | Pass |
+| [P2-iq3s-id](../../bench/qwen4/server/gsq2/results/q4bench.jsonl#L45) | 29,360 | 1,921.6 | 113.03 | 15.279 | 16,974 | 0.0 | Pass |
+| [P2-iq3s-id](../../bench/qwen4/server/gsq2/results/q4bench.jsonl#L46) | 105,843 | 1,892.9 | 104.13 | 55.916 | 16,974 | 0.0 | Pass |
+| [P2-iq3s-id](../../bench/qwen4/server/gsq2/results/q4bench.jsonl#L47) | 211,907 | 1,768.4 | 100.87 | 119.831 | 16,974 | 0.1 | Pass |

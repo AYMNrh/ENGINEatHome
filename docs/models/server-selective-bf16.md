@@ -40,6 +40,7 @@ python -m bench.qwen4.recipes.prepare_strata B3-iq4xs-selective-bf16 --root "$LA
 | Capture | Engine · allocated context · KV · MTP · Engram | Startup s | GPU slots / 29K hit % | Peak RAM / Windows commit GiB | SSD R/W | Swap or page-outs |
 | --- | --- | --- | --- | --- | --- | --- |
 | [B3-iq4xs-selective-bf16](../../bench/qwen4/results/release/strata-server-mixed.jsonl#L5) | Strata 0.1.74 Linux CUDA 12.9 (v0.2.26) · `119f81f2e` · 262,144 ctx · int8 KV · 2 MTP · IQ4_NL locked RAM | 102 | 9,858 / 99.8 | 22.31 / — | 0.26 / 15.97 MiB requests | 0 / 0 MiB swap in/out |
+| [P2-sel-id](../../bench/qwen4/server/gsq2/results/q4bench.jsonl#L7) | Strata 0.1.77 Linux CUDA 12.9 (v0.2.29) · `3f72fa282604` · 262,144 ctx · int8 KV · 2 MTP · IQ4_NL locked RAM | — | — / — | 23.26 / — | — | — |
 
 
 | Capture | Actual prompt | Prefill tok/s | Decode tok/s | TTFT s | Peak VRAM MiB | SSD read MiB | Retrieval / validity |
@@ -47,6 +48,12 @@ python -m bench.qwen4.recipes.prepare_strata B3-iq4xs-selective-bf16 --root "$LA
 | [B3-iq4xs-selective-bf16](../../bench/qwen4/results/release/strata-server-mixed.jsonl#L5) | 4,258 | 1,807.1 | 115.50 | 2.356 | 21,502 | 0.5 | Pass |
 | [B3-iq4xs-selective-bf16](../../bench/qwen4/results/release/strata-server-mixed.jsonl#L6) | 29,365 | 2,005.1 | 107.87 | 14.645 | 21,502 | 0.0 | Pass |
 | [B3-iq4xs-selective-bf16](../../bench/qwen4/results/release/strata-server-mixed.jsonl#L7) | 105,848 | 1,925.3 | 101.74 | 54.977 | 21,502 | 0.1 | Pass |
+| [P2-sel-id](../../bench/qwen4/server/gsq2/results/q4bench.jsonl#L7) | 4,251 | 1,775.8 | 130.98 | 2.394 | 21,404 | 0.0 | Pass |
+| [P2-sel-id](../../bench/qwen4/server/gsq2/results/q4bench.jsonl#L8) | 4,251 | 1,799.2 | 129.78 | 2.363 | 21,404 | 0.0 | Pass |
+| [P2-sel-id](../../bench/qwen4/server/gsq2/results/q4bench.jsonl#L9) | 29,358 | 1,989.2 | 118.91 | 14.758 | 21,404 | 0.0 | Pass |
+| [P2-sel-id](../../bench/qwen4/server/gsq2/results/q4bench.jsonl#L10) | 29,358 | 1,985.3 | 113.71 | 14.788 | 21,404 | 0.0 | Pass |
+| [P2-sel-id](../../bench/qwen4/server/gsq2/results/q4bench.jsonl#L11) | 105,841 | 1,918.3 | 105.80 | 55.174 | 21,404 | 0.1 | Pass |
+| [P2-sel-id](../../bench/qwen4/server/gsq2/results/q4bench.jsonl#L12) | 211,905 | 1,793.3 | 95.32 | 118.165 | 21,404 | 0.1 | Pass |
 
 
 ## Tool calls and replay
