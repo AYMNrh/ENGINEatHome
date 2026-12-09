@@ -275,6 +275,106 @@
       "quality": null,
       "recipe": "removed-models-20261115.md"
     },
+    "bonsai2-pq2": {
+      "name": "Ternary Bonsai 2 27B PQ2_0",
+      "status": "Historical benchmark; checkpoint removed",
+      "hardware": "RTX 5070 Ti 16 GB, Ryzen 7 7800X3D, 64 GB DDR5",
+      "quantization": "PQ2_0 ternary GGUF",
+      "experts": "Dense model",
+      "dense": "PQ2_0 ternary mixture",
+      "notes": "Run 2026-11-16/17 with Prism llama.cpp b12128 and the DeepSeek Harness at 256K on the six frozen SWE-bench tasks, three attempts each: 8/18 strict, 12/18 graded patches, 244.9 task minutes (Strata Coder: 18/18 in 74.0). The local file is gone; the revision used at benchmark time was not recorded, so the listed revision is upstream main (last changed 2026-11-04, before the benchmark) with the same file name.",
+      "architecture": "Ternary Bonsai 2, 27B dense",
+      "checkpoints": [
+        {
+          "repository": "prism-ml/Ternary-Bonsai-2-27B-gguf",
+          "revision": "839bd57023c1558945afea70a74fa83c054f35f9",
+          "file": "Ternary-Bonsai-2-27B-PQ2_0.gguf",
+          "sha256": "3907dc1658db1f78a9826bf8d5bcb8dc65db0d466388937af57f2294fae62ec1"
+        }
+      ],
+      "quality": null,
+      "recipe": "bonsai-dsh-256k-20261117.md"
+    },
+    "bonsai2-heretic-ptq1": {
+      "name": "Ternary Bonsai 2 27B Uncensored Heretic PTQ1_0",
+      "status": "Not benchmarked; checkpoint removed 2026-12-09",
+      "hardware": "RTX 5070 Ti 16 GB, Ryzen 7 7800X3D, 64 GB DDR5",
+      "quantization": "PTQ1_0 ternary GGUF",
+      "experts": "Dense model",
+      "dense": "PTQ1_0 ternary mixture",
+      "notes": "Downloaded 2026-10-07 (5,946,648,928 bytes, the same size and name as the upstream file) and kept on F: by request, but never used by a published benchmark or serving profile in this repository. Deleted on 2026-12-09 to free space; the checkpoint record below is for re-download.",
+      "architecture": "Ternary Bonsai 2, 27B dense (uncensored fine-tune)",
+      "checkpoints": [
+        {
+          "repository": "OS-Software/Ternary-Bonsai-2-27B-Uncensored-Heretic-GGUF",
+          "revision": "5ab50fd49410941a8d4f97912303b1c7d458ffa2",
+          "file": "Ternary-Bonsai-2-27B-Uncensored-Heretic-PTQ1_0.gguf",
+          "sha256": "a18c3e17da397838305522b3ee877f9d2cbf4facd04ba01a394b22f3f3a477be"
+        }
+      ],
+      "quality": null,
+      "recipe": "removed-models-20261115.md"
+    },
+    "dspine-drafter": {
+      "name": "Qwen3.8 27B DSpine b16 drafter",
+      "status": "Historical benchmark; checkpoint removed 2026-12-09",
+      "hardware": "RTX 5070 Ti 16 GB, Ryzen 7 7800X3D, 64 GB DDR5",
+      "quantization": "Q4_K_M community GGUF",
+      "experts": "Drafter (no routed experts)",
+      "dense": "Q4_K_M",
+      "notes": "Tencent DSpine block-16 drafter, run with the Huihui Qwen3.8-27B abliterated GSQ-RCO IQ3_S MTP target under WSL on a community llama.cpp port (2026-11-09): with the draft limited to three tokens it decoded 95.8 vs 79.8 tok/s for MTP3 on a near-filled 8K probe (+20.0 %, one probe per profile). Unused since the Qwen3.8 / Swift profiles were retired.",
+      "architecture": "DSpine drafter for Qwen3.8 27B: five layers, block 16, 8,192-token draft window",
+      "checkpoints": [
+        {
+          "repository": "aj9o9/Qwen3.8-27B-DSpine-b16-GGUF",
+          "revision": "62e92414e114702e792ea7a4c37eba57b25bac8b",
+          "file": "Qwen3.8-27B-DSpine-b16-Q4_K_M.gguf",
+          "sha256": "0c6c984ac18611288d7b8f497bc347c4921e8231b1b6abf28650481eaf35ff55"
+        }
+      ],
+      "quality": null,
+      "recipe": "dspine-results.md"
+    },
+    "ornith-dflash": {
+      "name": "Ornith 1.5 9B DFlash drafter",
+      "status": "Historical benchmark; checkpoint removed 2026-12-09",
+      "hardware": "RTX 5070 Ti 16 GB, Ryzen 7 7800X3D, 64 GB DDR5",
+      "quantization": "Q4_K_M community GGUF",
+      "experts": "Drafter (no routed experts)",
+      "dense": "Q4_K_M",
+      "notes": "DFlash drafter for Ornith 1.5 9B Uncensored Q5_K_M on llama.cpp b12110 (2026-11-13): at 64K fresh input, depth 8 averaged 136.5 decode tok/s across two synthetic coding prompts versus 89.9 with drafting off (one run per cell). The target GGUF publisher was unverified; speed only, coding quality not scored.",
+      "architecture": "DFlash block drafter for Ornith 1.5 9B",
+      "checkpoints": [
+        {
+          "repository": "abenzerps/Ornith-1.5-9B-DFlash-GGUF",
+          "revision": "4ba29c7a17fb17ba07deb79e25ebdeb00fd01e01",
+          "file": "Ornith-1.5-9B-DFlash-Q4_K_M.gguf",
+          "sha256": "a6730c2bc06cd855946decd88ac392c413f74cdfe25903ec5dd6b922c2c173e1"
+        }
+      ],
+      "quality": null,
+      "recipe": "ornith-9b-testing-20261113.md"
+    },
+    "eagle3-qwen35-9b": {
+      "name": "EAGLE-3 Qwen3.5 9B head",
+      "status": "Historical benchmark; checkpoint removed 2026-12-09",
+      "hardware": "RTX 5070 Ti 16 GB, Ryzen 7 7800X3D, 64 GB DDR5",
+      "quantization": "Q8_0 community GGUF",
+      "experts": "Drafter (no routed experts)",
+      "dense": "Q8_0",
+      "notes": "Cross-model drafter tried with the Ornith 1.5 9B target (2026-11-13): 51.8 decode tok/s at 64K with 4.95 % of proposals accepted on the code prompt, slower than drafting off (89.8); the edit run was skipped. The result applies to this target pairing only.",
+      "architecture": "EAGLE-3 draft head trained for Qwen3.5 9B",
+      "checkpoints": [
+        {
+          "repository": "dobriak/Eagle3-Qwen3.5-9B",
+          "revision": "ceaaaed6a006ba661a133b05225ab9439009cc8b",
+          "file": "Eagle3-Qwen3.5-9B-Q8_0.gguf",
+          "sha256": "303f3ed518207abe8679fda382828141083800b02dc6e06688631d4a3d508a76"
+        }
+      ],
+      "quality": null,
+      "recipe": "ornith-9b-testing-20261113.md"
+    },
     "desktop-q4kxl": {
       "name": "Desktop Qwen4 UD-Q4_K_XL",
       "status": "Previous desktop default (until 2026-12-09); rollback launcher",
@@ -583,7 +683,7 @@
     },
     "desktop-q6kxl": {
       "name": "Desktop Qwen4 UD-Q6_K_XL",
-      "status": "Experimental",
+      "status": "Historical benchmark; converted trunk removed",
       "hardware": "RTX 5070 Ti 16 GB, Ryzen 7 7800X3D, 64 GB DDR5",
       "quantization": "Unsloth UD-Q6_K_XL",
       "experts": "Q6_K",
@@ -640,7 +740,7 @@
       "quantization": "UD-Q8_K_XL",
       "experts": "Q8_0",
       "dense": "BF16 selected dense projections",
-      "notes": "Quantized reference for the 64-chunk KLD comparison. Logit dump PPL 5.932855. The bulky reference trunk was removed after scoring; weight hashes and recipe describe its reconstruction.",
+      "notes": "Quantized reference for the 64-chunk KLD comparison. Logit dump PPL 5.932855. The bulky reference trunk was removed after scoring, and the 8.1 GB 64-chunk logit file was deleted on 2026-12-09 once the research campaign closed; weight hashes and recipe describe how to rebuild both.",
       "architecture": "Qwen4 MoE (qwen4exp), nominal 35B / 3B active, 40 trunk layers + MTP; GGUF storage includes a separate Engram table",
       "checkpoints": [
         {

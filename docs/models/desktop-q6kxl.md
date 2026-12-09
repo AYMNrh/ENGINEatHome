@@ -1,6 +1,6 @@
 # Desktop Qwen4 UD-Q6_K_XL
 
-**Experimental.** Timed profile uses a read-only Q8_0 Engram. The earlier IQ4_NL/locked resident attempt fell back to SSD experts and failed some depths. The superseded local Strata conversion was removed.
+**Historical benchmark; converted trunk removed.** Timed profile uses a read-only Q8_0 Engram. The earlier IQ4_NL/locked resident attempt fell back to SSD experts and failed some depths. The superseded local Strata conversion was removed.
 
 - **Architecture** Qwen4 MoE (qwen4exp), nominal 35B / 3B active, 40 trunk layers + MTP; GGUF storage includes a separate Engram table
 - **Hardware** RTX 5070 Ti 16 GB, Ryzen 7 7800X3D, 64 GB DDR5

@@ -1,6 +1,6 @@
 # Qwen4 UD-Q8_K_XL logit reference
 
-**Quality reference.** Quantized reference for the 64-chunk KLD comparison. Logit dump PPL 5.932855. The bulky reference trunk was removed after scoring; weight hashes and recipe describe its reconstruction.
+**Quality reference.** Quantized reference for the 64-chunk KLD comparison. Logit dump PPL 5.932855. The bulky reference trunk was removed after scoring, and the 8.1 GB 64-chunk logit file was deleted on 2026-12-09 once the research campaign closed; weight hashes and recipe describe how to rebuild both.
 
 - **Architecture** Qwen4 MoE (qwen4exp), nominal 35B / 3B active, 40 trunk layers + MTP; GGUF storage includes a separate Engram table
 - **Hardware** RTX 5070 Ti 16 GB, Ryzen 7 7800X3D, 64 GB DDR5

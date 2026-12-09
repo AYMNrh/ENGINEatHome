@@ -15,6 +15,11 @@
 | [Inkling 2 Mini OBLITERATED](inkling-obliterated.md) | Available experimental profile | RTX 2080 Ti 22 GB |
 | [Qwen3.8 27B OBLITERATED](qwen38-obliterated.md) | Historical benchmark and optional profile | RTX 2080 Ti 22 GB |
 | [Swift 1.5 Qwen3.8 27B](swift.md) | Retired historical baseline | RTX 2080 Ti 22 GB |
+| [Ternary Bonsai 2 27B PQ2_0](bonsai2-pq2.md) | Historical benchmark; checkpoint removed | RTX 5070 Ti 16 GB |
+| [Ternary Bonsai 2 27B Uncensored Heretic PTQ1_0](bonsai2-heretic-ptq1.md) | Not benchmarked; checkpoint removed 2026-12-09 | RTX 5070 Ti 16 GB |
+| [Qwen3.8 27B DSpine b16 drafter](dspine-drafter.md) | Historical benchmark; checkpoint removed 2026-12-09 | RTX 5070 Ti 16 GB |
+| [Ornith 1.5 9B DFlash drafter](ornith-dflash.md) | Historical benchmark; checkpoint removed 2026-12-09 | RTX 5070 Ti 16 GB |
+| [EAGLE-3 Qwen3.5 9B head](eagle3-qwen35-9b.md) | Historical benchmark; checkpoint removed 2026-12-09 | RTX 5070 Ti 16 GB |
 | [Desktop Qwen4 UD-Q4_K_XL](desktop-q4kxl.md) | Previous desktop default (until 2026-12-09); rollback launcher | RTX 5070 Ti 16 GB |
 | [Desktop Qwen4 GSQ-RCO IQ3_XXS + Q8_0 Engram](desktop-gsq-iq3xxs.md) | Desktop default coding profile since 2026-12-09 (gsq-fast); best measured coding productivity | RTX 5070 Ti 16 GB |
 | [Server GSQ-RCO IQ3_XXS + IQ4_NL Engram](server-gsq-iq3xxs.md) | Measured 2026-12-09; not adopted | RTX 2080 Ti 22 GB |
@@ -24,7 +29,7 @@
 | [Desktop custom Q6 + BF16 maximum context](desktop-mixq6-1m.md) | Recommended long-context alternative | RTX 5070 Ti 16 GB |
 | [Desktop custom Q6 + BF16 + IQ4_NL Engram](desktop-mixq6-iq4.md) | Experimental; RAM variant blocked | RTX 5070 Ti 16 GB |
 | [Desktop Q4_K_XL + BF16 dense](desktop-q4-bf16.md) | Historical benchmark; checkpoint removed 2026-12-09 | RTX 5070 Ti 16 GB |
-| [Desktop Qwen4 UD-Q6_K_XL](desktop-q6kxl.md) | Experimental | RTX 5070 Ti 16 GB |
+| [Desktop Qwen4 UD-Q6_K_XL](desktop-q6kxl.md) | Historical benchmark; converted trunk removed | RTX 5070 Ti 16 GB |
 | [Qwen4 Q8_0 quality control](q80.md) | Historical quality reference | RTX 5070 Ti 16 GB |
 | [Qwen4 UD-Q8_K_XL logit reference](q8kxl.md) | Quality reference | RTX 5070 Ti 16 GB |
 | [Desktop Basalt NVFP4 + MTP](basalt-mtp.md) | Historical benchmark; checkpoint removed | RTX 5070 Ti 16 GB |
