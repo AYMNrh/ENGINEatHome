@@ -80,9 +80,9 @@ guard() {         # guard TAG KILLCMD...: background watcher; runs KILLCMD on lo
 $PY - "$NAME" "$RT" "$EXE" "$EXTRA" <<'PY'
 import json, os, sys
 name, rt, exe, extra = sys.argv[1:5]
-c = json.load(open(os.environ.get('BASE_CONFIG') or os.path.expanduser('~/llm/serving/strata/strata-qwen4-256k.json'))))
+c = json.load(open(os.environ.get('BASE_CONFIG') or os.path.expanduser('~/llm/serving/strata/strata-qwen4-256k.json')))
 c.update(exe=exe, cwd=rt + '/terminal', port=8097, model_name='qwen4-35b-a3b', display_name=name,
-         log=os.path.expanduser(f'~/llm/q4lab/gsq2/logs/{name}.engine.log'))))
+         log=os.path.expanduser(f'~/llm/q4lab/gsq2/logs/{name}.engine.log'))
 a = c['args']; E = os.environ
 def put(flag, val):
     if flag in a: a[a.index(flag) + 1] = val
@@ -96,7 +96,7 @@ for env, flag in (('SPEC', '--spec'), ('KVRES', '--kv-resident'), ('KV', '--kv')
     if E.get(env, '') != '': put(flag, E[env])
 if E.get('BF16TC') == '1': c.setdefault('env', {})['STRATA_BF16_TC'] = '1'
 c['args'] = a + extra.split()
-json.dump(c, open(os.path.expanduser(f'~/llm/q4lab/gsq2/logs/{name}.json')), 'w'), indent=1)
+json.dump(c, open(os.path.expanduser(f'~/llm/q4lab/gsq2/logs/{name}.json'), 'w'), indent=1)
 print('engine', exe, '| args:', ' '.join(c['args']), '| env:', c.get('env'))
 PY
 echo "=== $NAME $(date +%T) depths=$DEPTHS"
