@@ -207,3 +207,30 @@ GSQ SWE config, `q4kxl-0177` = the control config (both DRY-run-diffed against t
 no references; server 24 GB free; 175 W, gpu-power-limit enabled, gateway up). Desktop GSQ checkpoint kept.
 Leaderboard: separate "Controlled desktop coding comparison" section (`bench/qwen4/results/release/coding-controlled.json`,
 `swe/controlled_release.py`), historical table unchanged and labelled as context.
+
+## 9. Promotion (2026-12-09, user-approved)
+
+**Desktop default = `gsq-fast`.** `win_serve.sh` is now a profile launcher (`win_serve.sh [PROFILE] [PORT]`, default gsq-fast/8097;
+stops whatever serves the port first; `stop`). Profiles from `maxq/serve_profile.sh`: gsq-fast (default), q4kxl-0177 (higher-fidelity
+general purpose), max-intelligence (highest numerical fidelity, 0.1.74), max-context. Rollback: the previous launcher is kept verbatim
+as `win_serve-legacy-pr7774.sh` (F: and repo; also `win_serve.sh.bak-gsqdefault` on F:); old-style calls (model dir as 2nd arg) forward to it.
+Verification (no benchmarking): default start 16 s, engine config identical to the SWE run (JSON diff), engine 0.1.77, 14.5 GB VRAM;
+`correctness.py --quick --skip-qeval` gate pass (fence 8/8 answers, 8/8 tests, multi 6/6, result 6/6, stream: 0 real diffs, 3/6
+byte-identical + preamble/nondeterminism only, 0 parser failures); `prod/verify_cache.py`: continued conversation reused 13,836 of
+13,860 prompt tokens (first token 0.09 s, streamed usage OK), a diverging branch reused 0 (single-conversation cache); OpenCode 1.18.16
+(new local provider `desktop/gsq-fast`, config backed up as opencode.json.bak-20261209-desktop): file write + bash tool, correct output, 7 s;
+`prod/switch_check.sh`: q4kxl-0177 29 s, max-intelligence 74 s (0.1.74), back to gsq-fast 16 s, a correct tool call and answer on each,
+one engine process left. gsq-fast left running on 8097.
+
+**Server production upgraded to 0.1.77** (qwen4-256k, stock UD-IQ4_XS; arguments unchanged: 1207 MTP --spec 4, IQ4_NL engram
+locked RAM, int8 KV, 262,144 ctx). Qualification under gpuexec (`Q77-prod-iq4xs`): correctness gate pass (fence 36/36 answers, 35/36
+tests, multi 6/6, result 6/6, stream 6/6, 0 parser failures), decode 125.6 / 137.2 tok/s at 4.3K / 29.4K, prefill 1,462 / 1,616,
+VRAM 21.3 GB, swap negligible. Deployed: backups `~/llm/serving/backups/strata-0177-20261209T010813` (+ add_profiles' own
+config.json.before-profiles-20261209T011039); qwen4-measured.json runtime/qualification/notes/description; `add_profiles.py
+--qwen4-strata-measured` (checksums re-verified; every other profile byte-identical); strata-qwen4-256k.json exe/cwd -> 0.1.77;
+serve-strata.sh comment; 0.1.77 MANIFEST purpose; gateway restarted. Post-deploy: gateway autoload on 0.1.77, cache reuse 13,838/13,863
+(first token 0.15 s), gate pass on the live backend (fence 8/8, multi 6/6, result 6/6, stream 6/6, 0 parser failures), OpenCode
+through the gateway (qwen4-256k-low): file write + bash, correct, 13 s; Home Assistant polling /admin/status every 15 s (its decode-speed
+template error appears only while the gateway is paused: 1,184 times in 72 h, none after the restart); 175 W, gpu-power-limit enabled.
+qwen4-1m and the Inkling profiles unchanged. Rollback: exe/cwd back to strata-qwen4-0.1.74 + gateway restart.
+SWE-bench Docker images kept (C:, ~10 GB) for future evaluations.

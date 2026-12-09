@@ -5,10 +5,10 @@
     "process_floor_mib": 18000,
     "load_timeout": 420,
     "qualification_status": "qualified",
-    "description": "Qwen4-35B-A3B UD-IQ4_XS on Strata: 10,240 GPU expert slots with a pinned RAM complement, IQ4_NL engram locked in RAM, int8 KV streamed from pinned RAM, compact MTP depth 2, 262,144 context, 175 W.",
-    "qualification": "Engine 0.1.74 since 2026-12-05, measured 2026-12-05 against the previous ac85058 engine in one guarded session (same config, MTP depth 2 / --spec 3, int8 KV, thinking off, strict needles): decode 125-127 / 113-118 / 101 / 95-107 tok/s at 4.3K / 29K / 106K / 212K (ac85058: 114 / 104 / 90 / 89), prefill 1,490 / 1,621-1,626 / 1,581 / 1,489-1,491 tok/s, agent replay median 137-140 tok/s (ac85058: 124), needles 4/4, tools 6 exact / 8 acceptable of 8, VRAM 21.3 GB, RAM peak 23.2 GiB. On ac85058 it scored 6/6 strict on the frozen SWE-bench agent set (58 min, 0 tool errors).",
-    "notes": "Strata 0.1.74. Verified SIGTERM unload and GPU release within 4?5 s. LimitMEMLOCK=infinity is required for locked Engram.",
-    "runtime": "Strata v0.2.26 release, engine strata 0.1.74 (Niko1221/Strata@119f81f2e, linux-x86_64 cuda12.9 package, sm_75 in its build), serving layer from the same tag"
+    "description": "Qwen4-35B-A3B UD-IQ4_XS on Strata: 10,240 GPU expert slots with a pinned RAM complement, IQ4_NL engram locked in RAM, int8 KV streamed from pinned RAM, official 2026-12-07 MTP depth 3, 262,144 context, 175 W.",
+    "qualification": "Engine and serving layer 0.1.77 since 2026-12-09, qualified 2026-12-09 in one guarded session with the production arguments unchanged (UD-IQ4_XS, official 2026-12-07 MTP depth 3 / --spec 4, IQ4_NL Engram locked in RAM, INT8 KV, 262,144 context): correctness gate passed (36/36 code-fence answers present, 35/36 pass hidden tests; parallel tool calls 6/6; tool-result continuation 6/6; streamed = non-streamed 6/6; 0 parser failures), decode 125.6 / 137.2 tok/s at 4.3K / 29.4K, prefill 1,462 / 1,616 tok/s, VRAM 21.3 GB. 0.1.77 fixes the 0.1.74 serving-layer bug that returned an empty answer when the thinking ended in a closed code fence. On ac85058 this profile scored 6/6 strict on the frozen SWE-bench agent set (58 min).",
+    "notes": "Strata 0.1.77. Rollback: point the launch config back to the 0.1.74 runtime. Verified SIGTERM unload and GPU release within 4-5 s. LimitMEMLOCK=infinity is required to lock the Engram.",
+    "runtime": "Strata v0.2.29 release, engine strata-q4-lite 0.1.77 (linux-x86_64 cuda12 package release-0.1.77-cuda12-12.9, sm_75 in its build), serving layer from the same tag (Niko1221/Strata@3f72fa282604)"
   },
   "qwen4-1m": {
     "loaded_mib": 21426,

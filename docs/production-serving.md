@@ -4,10 +4,27 @@
 
 | Profile | Status | Runtime and placement |
 | --- | --- | --- |
-| `qwen4-256k` | Qualified default | Strata 0.1.74 Linux CUDA 12.9 package, release v0.2.26, engine revision `119f81f2e`. UD-IQ4_XS, INT8 KV, IQ4_NL Engram in RAM and MTP depth 2 |
+| `qwen4-256k` | Qualified default (server production) | Strata 0.1.77 Linux CUDA 12.9 package, release v0.2.29, engine and serving layer from the same tag (since 2026-12-09; 0.1.74 kept for rollback). Stock UD-IQ4_XS, INT8 KV, IQ4_NL Engram locked in RAM, official 2026-12-07 MTP at depth 3, 262,144 tokens |
 | `qwen4-1m` | Experimental, validated for long prompts | Strata `ac85058`, Q4 KV, IQ4_NL Engram in RAM. The configured MTP depth is 2. The 983,021-token benchmark used depth 1 |
 | Inkling Balanced, Maximum and OBLITERATED | Available as selectable profiles | See the [catalog](models/README.md) and [profile controls](multi-model-control-center.md) |
 | Swift 1.5 | Retired | [Historical checkpoint record](removed-models-20261115.md) |
+
+The 0.1.77 upgrade was qualified with the production arguments unchanged: correctness gate passed (code fences after thinking, parallel tool calls, tool-result continuation, streamed = non-streamed, 0 parser failures), decode 125.6 / 137.2 tok/s at 4.3K / 29.4K, 21.3 GB VRAM. It fixes the 0.1.74 serving-layer bug that returned an empty answer when the thinking ended in a closed code fence. Rollback: point the profile's launch config back to the 0.1.74 runtime and restart the gateway.
+
+## Desktop profiles
+
+The Windows desktop runs Strata natively and is not behind the gateway. `win_serve.sh [PROFILE] [PORT]` stops whatever serves the port and starts the profile, so it also switches models; `win_serve.sh stop` stops it. Profiles are defined in [serve_profile.sh](../bench/qwen4/desktop/maxq/serve_profile.sh).
+
+| Profile | Role | Configuration |
+| --- | --- | --- |
+| `gsq-fast` (default) | Best measured coding productivity | GSQ-RCO IQ3_XXS, Strata 0.1.77 engine and serving layer, 2026-12-07 MTP depth 2, Q8_0 Engram read directly from the SSD, INT8 KV, 262,144 tokens, prompt lookup off. Identical to the 6/6 coding run |
+| `q4kxl-0177` | Higher-fidelity general-purpose alternative | UD-Q4_K_XL with the same engine and settings |
+| `max-intelligence` | Highest numerical fidelity | Custom Q6_K + BF16 + Q8_0 Engram on Strata 0.1.74, 512 MiB VRAM reserve (dedicated GPU) |
+| `max-context` | 1M-token prompts | Custom Q6 + BF16, Q4 KV, 1,048,576 tokens |
+
+The previous launcher (UD-Q4_K_XL on the PR #7774 `ac85058` engine and serving layer, IQ4_NL Engram in RAM) is kept unchanged as [win_serve-legacy-pr7774.sh](../bench/qwen4/desktop/windows/win_serve-legacy-pr7774.sh); calling `win_serve.sh` with the old arguments (a model directory second) forwards to it. Verified on 2026-12-09: default start in 16 s, OpenCode file-write and shell tool calls, streaming, parallel tool calls, switching to `q4kxl-0177` (29 s) and `max-intelligence` (74 s) and back, with one engine process left running.
+
+Prompt-cache reuse follows one conversation: a request that extends the previous conversation reuses its prefix (13.8K of 13.9K tokens, first token in 0.09-0.15 s on both machines), while a request that diverges earlier, even with an identical system prompt, starts without reuse. Coding agents that extend a single conversation get the full benefit; interleaving unrelated conversations on one server discards it.
 
 The server stays at 175 W. `gpu-power-limit.service` and the installed runtimes are host state. The repository publishes the launcher, profile templates, and measurements. Installing a runtime, selecting a default, and updating the live service remain operator actions.
 
@@ -62,6 +79,8 @@ Merge this provider into the client's local OpenCode configuration. Replace the 
   "model": "engineathome/qwen4-35b-a3b-256k"
 }
 ```
+
+For the desktop's local server, add a second provider with `"baseURL": "http://127.0.0.1:8097/v1"` and a placeholder key (the loopback server has no authentication). The served model id is `qwen4-35b-a3b` for every desktop profile; one model entry per profile name keeps the client labels clear, but the running profile is whichever `win_serve.sh` started.
 
 The output limit is a client allowance. Input plus output must fit the active profile. Separate inference, lifecycle control and read-only analytics credentials by client. The gateway's `/v1/leases` endpoint supports protected long-running sessions.
 

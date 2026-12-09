@@ -8,8 +8,21 @@ ENGINEatHome is a local-inference research and serving project. It measures how 
 
 | Host | Hardware | Qualified or recommended configuration |
 | --- | --- | --- |
-| Ubuntu server | RTX 2080 Ti 22 GB, Ryzen 5 2600, 32 GB DDR4, 175 W cap | `qwen4-256k` is the gateway default. Strata 0.1.74, UD-IQ4_XS, IQ4_NL Engram locked in RAM, INT8 KV, MTP depth 2 |
-| Windows desktop | RTX 5070 Ti 16 GB, Ryzen 7 7800X3D, 64 GB DDR5 | Native Strata 0.1.74 with UD-Q4_K_XL is the fast daily driver. Custom Q6_K experts + BF16 dense + Q8_0 Engram is the maximum-fidelity alternative |
+| Ubuntu server | RTX 2080 Ti 22 GB, Ryzen 5 2600, 32 GB DDR4, 175 W cap | **Server production:** `qwen4-256k`, stock UD-IQ4_XS on Strata 0.1.77 (engine and serving layer), IQ4_NL Engram locked in RAM, INT8 KV, official 2026-12-07 MTP at depth 3, 262,144 tokens |
+| Windows desktop | RTX 5070 Ti 16 GB, Ryzen 7 7800X3D, 64 GB DDR5 | **Default coding profile:** `gsq-fast`, GSQ-RCO IQ3_XXS on native Strata 0.1.77, Q8_0 Engram from the SSD, INT8 KV, 2026-12-07 MTP at depth 2, prompt lookup off, 262,144 tokens. Alternatives: `q4kxl-0177` (UD-Q4_K_XL, higher fidelity, general purpose) and `max-intelligence` (custom Q6_K + BF16, highest numerical fidelity) |
+
+### Which profile to use
+
+| Goal | Profile | Evidence |
+| --- | --- | --- |
+| Best measured coding productivity (desktop) | `gsq-fast`: GSQ-RCO IQ3_XXS | 6/6 strict in 28.1 min on the frozen SWE-bench subset vs 42.6 min for UD-Q4_K_XL on identical engine, drafter, Engram, KV and harness settings; 266 tok/s agent decode; about 5 GiB less engine RAM |
+| Highest numerical fidelity (desktop) | `max-intelligence`: custom Q6_K + BF16 + Q8_0 Engram | Lowest measured KLD (0.0236) and highest top-1 agreement (94.3%) against the UD-Q8_K_XL reference; 6/6 strict on the coding subset (historical engine, 54.0 min) |
+| Higher fidelity, general purpose (desktop) | `q4kxl-0177`: UD-Q4_K_XL | KLD 0.041 (GSQ 0.118); 6/6 strict, 42.6 min, no invalid tool calls in the controlled run |
+| Server production | `qwen4-256k`: stock UD-IQ4_XS | Qualified on 0.1.77 with the production arguments; the GSQ checkpoint offered no advantage on the 2080 Ti and was removed |
+
+Numerical fidelity and coding capability diverged here: GSQ has about 2.9× the KLD of Q4_K_XL yet completed the same six tasks faster. The controlled evaluation is **six tasks with one run per model**. It does not establish that either model is generally better, and KLD remains the measure to use when output must stay close to the original model. See the [controlled comparison](docs/leaderboard.md#controlled-desktop-coding-comparison-2026-12-08).
+
+Desktop launch: `bash "$QWEN4_LAB_ROOT/win_serve.sh" [gsq-fast|q4kxl-0177|max-intelligence|max-context] [port]` stops whatever serves the port and starts the profile ([launcher](bench/qwen4/desktop/windows/win_serve.sh), [profiles](bench/qwen4/desktop/maxq/serve_profile.sh)). The previous Q4_K_XL launcher is kept for rollback as [win_serve-legacy-pr7774.sh](bench/qwen4/desktop/windows/win_serve-legacy-pr7774.sh).
 
 The server's experimental `qwen4-1m` retains its earlier validated runtime and Q4 KV settings. Inkling profiles remain available. Swift 1.5 was removed and appears as a historical baseline. The selective and full server BF16 mixes are experimental candidates. See the [model cards](docs/models/README.md) for individual status, checkpoint hashes and launch recipes.
 
@@ -17,12 +30,13 @@ The server's experimental `qwen4-1m` retains its earlier validated runtime and Q
 
 | Result | Measured outcome |
 | --- | --- |
-| Server production | 121.9 tok/s at 29.4K and 105.0 tok/s at 105.8K on Strata 0.1.74 |
+| Server production | 121.9 tok/s at 29.4K and 105.0 tok/s at 105.8K on Strata 0.1.74 (MTP depth 2 control capture); 0.1.77 qualification with the depth-3 production arguments: 125.6 / 137.2 tok/s at 4.3K / 29.4K |
 | Selective BF16 experiment | 101.7 tok/s at 105.8K, 99.8% decode expert-cache hit rate, zero swap during timed requests |
-| Desktop daily driver | 202.2 tok/s at 29.4K on the dedicated Windows capture |
+| Desktop default coding profile | GSQ-RCO IQ3_XXS: 270–271 tok/s at 29.4K (prompt lookup off) and 266 tok/s average decode during the coding runs |
+| Desktop UD-Q4_K_XL | 202.2 tok/s at 29.4K on the dedicated Windows capture (0.1.74); 203–204 tok/s on 0.1.77 with the coding-profile settings |
 | Desktop highest practical fidelity | Custom Q6 + BF16 with Q8_0 Engram, KLD 0.023606 and 94.332% top-1 agreement against the quantized reference |
 | Longest verified prompts | Server 983,021 at 79.4 tok/s. Desktop custom Q6 1,020,043 at 83.1 tok/s. Desktop stock Q4 811,392 at 96.7 tok/s |
-| Frozen coding subset | 6/6 strict for server IQ4_XS on the historical engine and desktop custom Q6 + BF16. Each used the same six selected SWE-bench Verified tasks |
+| Frozen coding subset | Controlled desktop comparison: GSQ-RCO IQ3_XXS 6/6 in 28.1 min and UD-Q4_K_XL 6/6 in 42.6 min. Historical: server IQ4_XS 6/6 (58.1 min) and desktop custom Q6 + BF16 6/6 (54.0 min). All used the same six selected SWE-bench Verified tasks, one run each |
 
 ![Server decode at 29.4K and 105.8K under a 175 W cap](docs/assets/qwen4-decode.svg)
 
@@ -105,6 +119,13 @@ Cards are ordered by mean KLD against the UD-Q8_K_XL + Q8_0 Engram reference. Ex
 <summary>#11 · Desktop Basalt NVFP4 + MTP · KLD 0.06616 · Top-1 90.06% (#11) · PPL 6.0103 · 29K decode 274.1 tok/s</summary>
 
 [![#11 · Desktop Basalt NVFP4 + MTP · KLD 0.06616 · Top-1 90.06% (#11) · PPL 6.0103 · 29K decode 274.1 tok/s](docs/assets/qwen4-benchmark-basalt-mtp.png)](docs/models/basalt-mtp.md)
+
+</details>
+
+<details>
+<summary>#12 · Desktop Qwen4 GSQ-RCO IQ3_XXS + Q8_0 Engram · KLD 0.11803 · Top-1 87.05% (#12) · PPL 5.9847 · No matched serving run</summary>
+
+[![#12 · Desktop Qwen4 GSQ-RCO IQ3_XXS + Q8_0 Engram · KLD 0.11803 · Top-1 87.05% (#12) · PPL 5.9847 · No matched serving run](docs/assets/qwen4-benchmark-desktop-gsq-iq3xxs.png)](docs/models/desktop-gsq-iq3xxs.md)
 
 </details>
 

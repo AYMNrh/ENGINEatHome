@@ -1,6 +1,6 @@
 # Desktop custom Q6_K + BF16 + Q8_0 Engram
 
-**Recommended maximum-fidelity alternative.** Best measured practical distribution fidelity. The 512 MiB VRAM reserve assumes a dedicated GPU. The Q8_0 Engram is read-only SSD backed.
+**Highest measured numerical fidelity (max-intelligence).** Best measured practical distribution fidelity. The 512 MiB VRAM reserve assumes a dedicated GPU. The Q8_0 Engram is read-only SSD backed.
 
 - **Architecture** Qwen4 MoE (qwen4exp), nominal 35B / 3B active, 40 trunk layers + MTP; GGUF storage includes a separate Engram table
 - **Hardware** RTX 5070 Ti 16 GB, Ryzen 7 7800X3D, 64 GB DDR5

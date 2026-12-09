@@ -1,6 +1,6 @@
 # Desktop Qwen4 UD-Q4_K_XL
 
-**Qualified daily driver.** The native 0.1.74 E1b figures used a dedicated desktop. The 811K capture is a historical Q4 KV mmap run using ac85058.
+**Previous desktop default (until 2026-12-09); rollback launcher.** Kept as the rollback launcher win_serve-legacy-pr7774.sh (Strata ac85058, IQ4_NL Engram in RAM, 2026-12-07 MTP depth 2). The same trunk on Strata 0.1.77 is the q4kxl-0177 profile (Desktop Q4_K_XL + Q8_0 Engram). The native 0.1.74 E1b figures used a dedicated desktop. The 811K capture is a historical Q4 KV mmap run using ac85058.
 
 - **Architecture** Qwen4 MoE (qwen4exp), nominal 35B / 3B active, 40 trunk layers + MTP; GGUF storage includes a separate Engram table
 - **Hardware** RTX 5070 Ti 16 GB, Ryzen 7 7800X3D, 64 GB DDR5

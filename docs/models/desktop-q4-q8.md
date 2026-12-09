@@ -1,6 +1,6 @@
 # Desktop Q4_K_XL + Q8_0 Engram
 
-**Alternative profile (q4kxl-0177); controlled coding comparison.** The SSD-backed Q8_0 Engram uses a local read-only file and improves KLD modestly over IQ4_NL on the same trunk. Profile `q4kxl-0177` runs it on Strata 0.1.77 with the 2026-12-07 MTP at depth 2 and prompt lookup disabled: the Q4_K_XL side of the controlled coding comparison (6/6 strict, 42.6 minutes).
+**Higher-fidelity general-purpose desktop alternative (q4kxl-0177).** The SSD-backed Q8_0 Engram uses a local read-only file and improves KLD modestly over IQ4_NL on the same trunk. Profile `q4kxl-0177` runs it on Strata 0.1.77 with the 2026-12-07 MTP at depth 2 and prompt lookup disabled: the Q4_K_XL side of the controlled coding comparison (6/6 strict, 42.6 minutes).
 
 - **Architecture** Qwen4 MoE (qwen4exp), nominal 35B / 3B active, 40 trunk layers + MTP; GGUF storage includes a separate Engram table
 - **Hardware** RTX 5070 Ti 16 GB, Ryzen 7 7800X3D, 64 GB DDR5

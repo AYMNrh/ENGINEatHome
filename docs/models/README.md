@@ -5,7 +5,7 @@
 | Configuration | Status | Hardware |
 | --- | --- | --- |
 | [Server Qwen4 UD-IQ4_XS](server-iq4xs.md) | Qualified production weights | RTX 2080 Ti 22 GB |
-| [Server Qwen4 256K INT8 KV](server-256k.md) | Qualified production default | RTX 2080 Ti 22 GB |
+| [Server Qwen4 256K INT8 KV](server-256k.md) | Server production (gateway default) | RTX 2080 Ti 22 GB |
 | [Server IQ4_XS + selective BF16](server-selective-bf16.md) | Experimental | RTX 2080 Ti 22 GB |
 | [Server IQ4_XS + full BF16 dense](server-full-bf16.md) | Experimental | RTX 2080 Ti 22 GB |
 | [Server Qwen4 1M Q4 KV](server-1m.md) | Experimental validated long-context profile | RTX 2080 Ti 22 GB |
@@ -15,10 +15,10 @@
 | [Inkling 2 Mini OBLITERATED](inkling-obliterated.md) | Available experimental profile | RTX 2080 Ti 22 GB |
 | [Qwen3.8 27B OBLITERATED](qwen38-obliterated.md) | Historical benchmark and optional profile | RTX 2080 Ti 22 GB |
 | [Swift 1.5 Qwen3.8 27B](swift.md) | Retired historical baseline | RTX 2080 Ti 22 GB |
-| [Desktop Qwen4 UD-Q4_K_XL](desktop-q4kxl.md) | Qualified daily driver | RTX 5070 Ti 16 GB |
-| [Desktop Qwen4 GSQ-RCO IQ3_XXS + Q8_0 Engram](desktop-gsq-iq3xxs.md) | Desktop fast-mode profile (gsq-fast); recommended desktop default for agentic coding | RTX 5070 Ti 16 GB |
-| [Desktop Q4_K_XL + Q8_0 Engram](desktop-q4-q8.md) | Alternative profile (q4kxl-0177); controlled coding comparison | RTX 5070 Ti 16 GB |
-| [Desktop custom Q6_K + BF16 + Q8_0 Engram](desktop-mixq6.md) | Recommended maximum-fidelity alternative | RTX 5070 Ti 16 GB |
+| [Desktop Qwen4 UD-Q4_K_XL](desktop-q4kxl.md) | Previous desktop default (until 2026-12-09); rollback launcher | RTX 5070 Ti 16 GB |
+| [Desktop Qwen4 GSQ-RCO IQ3_XXS + Q8_0 Engram](desktop-gsq-iq3xxs.md) | Desktop default coding profile since 2026-12-09 (gsq-fast); best measured coding productivity | RTX 5070 Ti 16 GB |
+| [Desktop Q4_K_XL + Q8_0 Engram](desktop-q4-q8.md) | Higher-fidelity general-purpose desktop alternative (q4kxl-0177) | RTX 5070 Ti 16 GB |
+| [Desktop custom Q6_K + BF16 + Q8_0 Engram](desktop-mixq6.md) | Highest measured numerical fidelity (max-intelligence) | RTX 5070 Ti 16 GB |
 | [Desktop custom Q6 + BF16 maximum context](desktop-mixq6-1m.md) | Recommended long-context alternative | RTX 5070 Ti 16 GB |
 | [Desktop custom Q6 + BF16 + IQ4_NL Engram](desktop-mixq6-iq4.md) | Experimental; RAM variant blocked | RTX 5070 Ti 16 GB |
 | [Desktop Q4_K_XL + BF16 dense](desktop-q4-bf16.md) | Experimental | RTX 5070 Ti 16 GB |

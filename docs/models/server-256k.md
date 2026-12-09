@@ -1,6 +1,6 @@
 # Server Qwen4 256K INT8 KV
 
-**Qualified production default.** The live 256K profile uses Strata 0.1.74 and 175 W. The 6/6 coding result is from the prior engine. Installation of the runtime and power-cap service are host operations.
+**Server production (gateway default).** The live 256K profile uses Strata 0.1.77 (engine and serving layer, since 2026-12-09; qualified with the production arguments: correctness gate passed, decode 125.6 / 137.2 tok/s at 4.3K / 29.4K), the official 2026-12-07 MTP at depth 3, the IQ4_NL Engram locked in RAM and 175 W. 0.1.77 fixes the 0.1.74 empty-answer parser bug. The 6/6 coding result is from the earlier ac85058 engine. Installation of the runtime and power-cap service are host operations.
 
 - **Architecture** Qwen4 MoE (qwen4exp), nominal 35B / 3B active, 40 trunk layers + MTP; GGUF storage includes a separate Engram table
 - **Hardware** RTX 2080 Ti 22 GB, Ryzen 5 2600, 32 GB DDR4

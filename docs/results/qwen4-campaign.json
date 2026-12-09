@@ -29,12 +29,12 @@
     },
     "server-256k": {
       "name": "Server Qwen4 256K INT8 KV",
-      "status": "Qualified production default",
+      "status": "Server production (gateway default)",
       "hardware": "RTX 2080 Ti 22 GB, Ryzen 5 2600, 32 GB DDR4",
       "quantization": "Unsloth UD-IQ4_XS",
       "experts": "IQ4_XS",
       "dense": "Stock mixed quantization",
-      "notes": "The live 256K profile uses Strata 0.1.74 and 175 W. The 6/6 coding result is from the prior engine. Installation of the runtime and power-cap service are host operations.",
+      "notes": "The live 256K profile uses Strata 0.1.77 (engine and serving layer, since 2026-12-09; qualified with the production arguments: correctness gate passed, decode 125.6 / 137.2 tok/s at 4.3K / 29.4K), the official 2026-12-07 MTP at depth 3, the IQ4_NL Engram locked in RAM and 175 W. 0.1.77 fixes the 0.1.74 empty-answer parser bug. The 6/6 coding result is from the earlier ac85058 engine. Installation of the runtime and power-cap service are host operations.",
       "architecture": "Qwen4 MoE (qwen4exp), nominal 35B / 3B active, 40 trunk layers + MTP; GGUF storage includes a separate Engram table",
       "checkpoints": [
         {
@@ -277,12 +277,12 @@
     },
     "desktop-q4kxl": {
       "name": "Desktop Qwen4 UD-Q4_K_XL",
-      "status": "Qualified daily driver",
+      "status": "Previous desktop default (until 2026-12-09); rollback launcher",
       "hardware": "RTX 5070 Ti 16 GB, Ryzen 7 7800X3D, 64 GB DDR5",
       "quantization": "Unsloth UD-Q4_K_XL",
       "experts": "Q4_K / Q5_K with Q6_K exceptions",
       "dense": "Stock Q8_0 and canonical float tensors",
-      "notes": "The native 0.1.74 E1b figures used a dedicated desktop. The 811K capture is a historical Q4 KV mmap run using ac85058.",
+      "notes": "Kept as the rollback launcher win_serve-legacy-pr7774.sh (Strata ac85058, IQ4_NL Engram in RAM, 2026-12-07 MTP depth 2). The same trunk on Strata 0.1.77 is the q4kxl-0177 profile (Desktop Q4_K_XL + Q8_0 Engram). The native 0.1.74 E1b figures used a dedicated desktop. The 811K capture is a historical Q4 KV mmap run using ac85058.",
       "architecture": "Qwen4 MoE (qwen4exp), nominal 35B / 3B active, 40 trunk layers + MTP; GGUF storage includes a separate Engram table",
       "checkpoints": [
         {
@@ -303,7 +303,7 @@
     },
     "desktop-gsq-iq3xxs": {
       "name": "Desktop Qwen4 GSQ-RCO IQ3_XXS + Q8_0 Engram",
-      "status": "Desktop fast-mode profile (gsq-fast); recommended desktop default for agentic coding",
+      "status": "Desktop default coding profile since 2026-12-09 (gsq-fast); best measured coding productivity",
       "hardware": "RTX 5070 Ti 16 GB, Ryzen 7 7800X3D, 64 GB DDR5",
       "quantization": "ISTA-DASLab GSQ-RCO IQ3_XXS",
       "experts": "GSQ mixed IQ1_M to IQ3_S, RCO-searched per layer",
@@ -329,7 +329,7 @@
     },
     "desktop-q4-q8": {
       "name": "Desktop Q4_K_XL + Q8_0 Engram",
-      "status": "Alternative profile (q4kxl-0177); controlled coding comparison",
+      "status": "Higher-fidelity general-purpose desktop alternative (q4kxl-0177)",
       "hardware": "RTX 5070 Ti 16 GB, Ryzen 7 7800X3D, 64 GB DDR5",
       "quantization": "UD-Q4_K_XL trunk",
       "experts": "Q4_K / Q5_K with Q6_K exceptions",
@@ -367,7 +367,7 @@
     },
     "desktop-mixq6": {
       "name": "Desktop custom Q6_K + BF16 + Q8_0 Engram",
-      "status": "Recommended maximum-fidelity alternative",
+      "status": "Highest measured numerical fidelity (max-intelligence)",
       "hardware": "RTX 5070 Ti 16 GB, Ryzen 7 7800X3D, 64 GB DDR5",
       "quantization": "Custom GGUF from UD-Q6_K_XL and UD-Q8_K_XL",
       "experts": "Q6_K (original routed experts)",

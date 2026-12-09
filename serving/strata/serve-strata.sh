@@ -2,9 +2,10 @@
 # ENGINEatHome: launch a pinned Strata Qwen4 runtime for one gateway profile.
 # usage: serve-strata.sh <strata run config .json>
 # The runtime is the parent of the config's "cwd" (RUNTIME/terminal), so each profile pins its own engine:
-#   qwen4-256k -> ~/llm/runtimes/strata-qwen4-0.1.74 (Strata v0.2.26 release, engine 0.1.74; since 2026-12-05)
+#   qwen4-256k -> ~/llm/runtimes/strata-qwen4-0.1.77 (Strata v0.2.29 release, engine + serving layer 0.1.77; since 2026-12-09;
+#                 0.1.74 from 2026-12-05 kept at ~/llm/runtimes/strata-qwen4-0.1.74 for rollback)
 #   qwen4-1m   -> ~/llm/runtimes/strata-qwen4-ac85058 (PR #7774 build)
-# Both use the ac85058 runtime's venv (the 0.1.74 runtime links it: same requirements except zstandard, which only
+# All use the ac85058 runtime's venv (the 0.1.74 and 0.1.77 runtimes link it: same requirements except zstandard, which only
 # the .strata-format converters need).
 # The gateway runs this as its backend (port 18081). exec: SIGTERM from the gateway goes straight to server.py,
 # which stops the engine child (verified 2026-12-04: both gone and VRAM free within 5 s).
