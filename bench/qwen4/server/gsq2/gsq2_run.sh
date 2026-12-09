@@ -10,7 +10,8 @@
 #   SPEC (--spec; 3 = MTP depth 2), SD (prompt lookup: --suffix-draft SD; unset = engine default), KVRES (--kv-resident;
 #   0 = whole KV in VRAM), KV (--kv), PREFILL (--prefill), RESERVE (--vram-reserve-mib), BF16TC=1 (STRATA_BF16_TC=1),
 #   CORRECT=1 (+CORRECT_ARGS), NOBENCH=1, QB_ARGS (extra q4bench args, e.g. "--tools --agent ..."),
-#   KLD_CHUNKS=0,1,... (runtime KLD; KLD_BASE, default the 16-chunk Q8_K_XL reference), HOLD=minutes.
+#   KLD_CHUNKS=0,1,... (runtime KLD; KLD_BASE, default the 16-chunk Q8_K_XL reference), HOLD=minutes,
+#   BASE_CONFIG (another serving/strata launch config, e.g. strata-qwen4-1m.json), EXE (engine binary; default $RT/bin/strata).
 #
 # Memory safety (2026-12-09 fix: the IQ3_S runtime-KLD step loaded a second engine next to the still-resident benchmark
 # server and swapped ~30 GB for 66 min):
@@ -33,7 +34,7 @@ KLD_BASE=${KLD_BASE:-$G/kld/base-q8kxl-sub16.kld}
 cd $H; mkdir -p $G/logs $G/results; rm -f $G/logs/$NAME.memguard
 sudo -n prlimit --pid $$ --memlock=unlimited:unlimited
 [ "$(ulimit -l)" = unlimited ] || { echo "MEMLOCK NOT RAISED - refusing to run (the engram would not be locked)"; exit 3; }
-EXE=$RT/bin/strata
+EXE=${EXE:-$RT/bin/strata}
 
 avail_mib() { awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo; }
 vram_mib() { nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits | tr -d ' '; }
@@ -79,9 +80,9 @@ guard() {         # guard TAG KILLCMD...: background watcher; runs KILLCMD on lo
 $PY - "$NAME" "$RT" "$EXE" "$EXTRA" <<'PY'
 import json, os, sys
 name, rt, exe, extra = sys.argv[1:5]
-c = json.load(open(os.path.expanduser('~/llm/serving/strata/strata-qwen4-256k.json')))
+c = json.load(open(os.environ.get('BASE_CONFIG') or os.path.expanduser('~/llm/serving/strata/strata-qwen4-256k.json'))))
 c.update(exe=exe, cwd=rt + '/terminal', port=8097, model_name='qwen4-35b-a3b', display_name=name,
-         log=os.path.expanduser(f'~/llm/q4lab/gsq2/logs/{name}.engine.log'))
+         log=os.path.expanduser(f'~/llm/q4lab/gsq2/logs/{name}.engine.log'))))
 a = c['args']; E = os.environ
 def put(flag, val):
     if flag in a: a[a.index(flag) + 1] = val
@@ -95,7 +96,7 @@ for env, flag in (('SPEC', '--spec'), ('KVRES', '--kv-resident'), ('KV', '--kv')
     if E.get(env, '') != '': put(flag, E[env])
 if E.get('BF16TC') == '1': c.setdefault('env', {})['STRATA_BF16_TC'] = '1'
 c['args'] = a + extra.split()
-json.dump(c, open(os.path.expanduser(f'~/llm/q4lab/gsq2/logs/{name}.json'), 'w'), indent=1)
+json.dump(c, open(os.path.expanduser(f'~/llm/q4lab/gsq2/logs/{name}.json')), 'w'), indent=1)
 print('engine', exe, '| args:', ' '.join(c['args']), '| env:', c.get('env'))
 PY
 echo "=== $NAME $(date +%T) depths=$DEPTHS"

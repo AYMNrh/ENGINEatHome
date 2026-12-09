@@ -11,7 +11,7 @@
 | [Server Qwen4 1M Q4 KV](server-1m.md) | Experimental validated long-context profile | RTX 2080 Ti 22 GB |
 | [Inkling 2 Mini Balanced](inkling-balanced.md) | Available alternative | RTX 2080 Ti 22 GB |
 | [Inkling 2 Mini Maximum](inkling-maximum.md) | Available alternative | RTX 2080 Ti 22 GB |
-| [Inkling 2 Mini GSQ 256K](inkling-gsq.md) | Available experimental profile | RTX 2080 Ti 22 GB |
+| [Inkling 2 Mini GSQ 256K](inkling-gsq.md) | Historical benchmark; checkpoint removed, profile retired 2026-12-09 | RTX 2080 Ti 22 GB |
 | [Inkling 2 Mini OBLITERATED](inkling-obliterated.md) | Available experimental profile | RTX 2080 Ti 22 GB |
 | [Qwen3.8 27B OBLITERATED](qwen38-obliterated.md) | Historical benchmark and optional profile | RTX 2080 Ti 22 GB |
 | [Swift 1.5 Qwen3.8 27B](swift.md) | Retired historical baseline | RTX 2080 Ti 22 GB |
@@ -23,7 +23,7 @@
 | [Desktop custom Q6_K + BF16 + Q8_0 Engram](desktop-mixq6.md) | Highest measured numerical fidelity (max-intelligence) | RTX 5070 Ti 16 GB |
 | [Desktop custom Q6 + BF16 maximum context](desktop-mixq6-1m.md) | Recommended long-context alternative | RTX 5070 Ti 16 GB |
 | [Desktop custom Q6 + BF16 + IQ4_NL Engram](desktop-mixq6-iq4.md) | Experimental; RAM variant blocked | RTX 5070 Ti 16 GB |
-| [Desktop Q4_K_XL + BF16 dense](desktop-q4-bf16.md) | Experimental | RTX 5070 Ti 16 GB |
+| [Desktop Q4_K_XL + BF16 dense](desktop-q4-bf16.md) | Historical benchmark; checkpoint removed 2026-12-09 | RTX 5070 Ti 16 GB |
 | [Desktop Qwen4 UD-Q6_K_XL](desktop-q6kxl.md) | Experimental | RTX 5070 Ti 16 GB |
 | [Qwen4 Q8_0 quality control](q80.md) | Historical quality reference | RTX 5070 Ti 16 GB |
 | [Qwen4 UD-Q8_K_XL logit reference](q8kxl.md) | Quality reference | RTX 5070 Ti 16 GB |

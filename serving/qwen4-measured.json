@@ -11,14 +11,14 @@
     "runtime": "Strata v0.2.29 release, engine strata-q4-lite 0.1.77 (linux-x86_64 cuda12 package release-0.1.77-cuda12-12.9, sm_75 in its build), serving layer from the same tag (Niko1221/Strata@3f72fa282604)"
   },
   "qwen4-1m": {
-    "loaded_mib": 21426,
-    "peak_mib": 21430,
+    "loaded_mib": 21436,
+    "peak_mib": 21452,
     "process_floor_mib": 18000,
     "load_timeout": 420,
     "qualification_status": "experimental",
     "description": "Qwen4-35B-A3B UD-IQ4_XS on Strata for 512K-1M prompts: q4_0 KV (5.6 GiB pinned RAM for 1M), IQ4_NL engram locked, compact MTP depth 2, 1,048,576 context, 175 W.",
-    "qualification": "Measured 2026-12-04: 479,610 actual tokens prefill 1,055 tok/s (TTFT 7.6 min), decode 95.3 tok/s; 983,021 tokens prefill 941 tok/s (TTFT 17.4 min), decode 79.4 tok/s; needles found at both; system RAM peak 24.3 of 30 GiB. (Measured at MTP depth 1, --spec 2; the profile runs depth 2.)",
+    "qualification": "Engine and serving layer 0.1.77 since 2026-12-09 (launch arguments unchanged: compact MTP depth 2, q4_0 KV, 1,048,576 context, 1 GiB conversation cache; 0.1.77 adds prompt lookup by default). Checked 2026-12-09 in one guarded session: correctness gate passed (36/36 code-fence answers, 6/6 parallel tool calls, 32/32 tool cases, 0 parser failures); decode 113.6 / 105.4 / 94.2 / 88.6 / 87.6 / 76.4 tok/s at 4.3K / 29K / 106K / 213K / 478K / 980K actual tokens (same-config ac85058 control: 100.5 / 100.2 / 89.6 / 84.2 at 4.3K-213K); 979,629 tokens: prefill 934 tok/s, TTFT 17.5 min, needles found at every depth; engine RSS 26.8 GiB, min MemAvailable 4.1 GiB, 70 MiB swapped out over 36 min. One long-context capture: experimental, not qualified. Rollback: ac85058 (strata-qwen4-ac85058). Earlier ac85058 capture (2026-12-04, MTP depth 1): 983,021 tokens, prefill 941 tok/s, decode 79.4 tok/s.",
     "notes": "Use only for very long prompts: shorter work is faster on the 256K profile (int8 KV, larger expert cache).",
-    "runtime": "Strata engine saatvik-viniak/Strata@ac85058 (PR #7774, q4_lite, sm_75, CUDA 12.4, gcc-13), tools phosphorhouse/Strata@141ab27"
+    "runtime": "Strata v0.2.29 release, engine strata-q4-lite 0.1.77 (linux-x86_64 cuda12 package release-0.1.77-cuda12-12.9, sm_75 in its build), serving layer from the same tag (Niko1221/Strata@3f72fa282604)"
   }
 }

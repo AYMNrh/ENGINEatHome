@@ -1,5 +1,5 @@
 {
- "exe": "${LLM_ROOT}/runtimes/strata-qwen4-ac85058/strata",
+ "exe": "${LLM_ROOT}/runtimes/strata-qwen4-0.1.77/bin/strata",
  "args": [
   "--pack",
   "${LLM_ROOT}/models/qwen4-35b-a3b-iq4xs/pack-trunk40",
@@ -41,7 +41,7 @@
   "--conversation-cache-mib",
   "1024"
  ],
- "cwd": "${LLM_ROOT}/runtimes/strata-qwen4-ac85058/terminal",
+ "cwd": "${LLM_ROOT}/runtimes/strata-qwen4-0.1.77/terminal",
  "tokenizer": "${LLM_ROOT}/models/qwen4-35b-a3b-iq4xs/pack-trunk40/tokenizer",
  "model_name": "qwen4-35b-a3b-1m",
  "display_name": "qwen4-1m",

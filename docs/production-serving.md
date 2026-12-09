@@ -5,8 +5,9 @@
 | Profile | Status | Runtime and placement |
 | --- | --- | --- |
 | `qwen4-256k` | Qualified default (server production) | Strata 0.1.77 Linux CUDA 12.9 package, release v0.2.29, engine and serving layer from the same tag (since 2026-12-09; 0.1.74 kept for rollback). Stock UD-IQ4_XS, INT8 KV, IQ4_NL Engram locked in RAM, official 2026-12-07 MTP at depth 3, 262,144 tokens |
-| `qwen4-1m` | Experimental, validated for long prompts | Strata `ac85058`, Q4 KV, IQ4_NL Engram in RAM. The configured MTP depth is 2. The 983,021-token benchmark used depth 1 |
+| `qwen4-1m` | Experimental, validated for long prompts | Strata 0.1.77 since 2026-12-09 (arguments unchanged; `ac85058` kept for rollback), Q4 KV, IQ4_NL Engram in RAM, MTP depth 2, 1,048,576 tokens. Correctness and tool gate passed; 979,629-token capture at 76.4 tok/s decode, needles found; 5–13 % faster than `ac85058` at 4.3K–213K. One long-context capture, so it stays experimental ([ledger](../bench/qwen4/server/gsq2/LEDGER.md#housekeeping-2026-12-09-campaign-closed)) |
 | Inkling Balanced, Maximum and OBLITERATED | Available as selectable profiles | See the [catalog](models/README.md) and [profile controls](multi-model-control-center.md) |
+| Inkling GSQ 256K (`inkling-gsq`) | Retired 2026-12-09 | Its checkpoint is no longer on the server; the profile was removed and `serving/add_profiles.py` refuses to rebuild it. Benchmarks stay as history |
 | Swift 1.5 | Retired | [Historical checkpoint record](removed-models-20261115.md) |
 
 The 0.1.77 upgrade was qualified with the production arguments unchanged: correctness gate passed (code fences after thinking, parallel tool calls, tool-result continuation, streamed = non-streamed, 0 parser failures), decode 125.6 / 137.2 tok/s at 4.3K / 29.4K, 21.3 GB VRAM. It fixes the 0.1.74 serving-layer bug that returned an empty answer when the thinking ended in a closed code fence. Rollback: point the profile's launch config back to the 0.1.74 runtime and restart the gateway.

@@ -145,3 +145,32 @@ no configuration qualifies; production stays MTP depth 3 + prompt lookup (`--spe
 without lookup is the better setting for long-document / long-prompt work (and is what the desktop gsq-fast profile already uses);
 it is recorded as a candidate for a long-context profile, not applied. Observation, not tested further: the gsq2 runs with
 `STRATA_BF16_TC=1` had ~20 % higher prefill at 29K (1,988 vs 1,621 tok/s) and somewhat lower decode than this A/B without it.
+
+## Housekeeping (2026-12-09, campaign closed)
+
+**Desktop storage.** Deleted the abandoned 2026-12-05 experiment conversions `F:\q4lab\art\q4bf16` (Q4_K_XL + BF16 dense, full trunk),
+`art\q4bf16z` (zero-copy variant) and `art\iq4bf16` (IQ4_XS + BF16 pack without its trunk). No desktop profile, launcher, OpenCode entry
+or kept recipe used them (only the historical `maxq/e9_mixed.sh`). NTFS hardlinks: `q4bf16z`'s trunk is the same file as the kept
+`art\q4kxl` trunk and its pack's `dense.bin` the same file as `q4bf16`'s, so the deletion freed 32.9 GB (F: 33.7 -> 66.6 GB free) rather
+than the folders' apparent 60 GB. Kept: GSQ IQ3_XXS (C:), Q4_K_XL, custom Q6 + BF16 (`art\mixq6`, its own BF16 dense pack), the Q8_0 and
+IQ4_NL Engram files, both MTP packs, the 64-chunk KLD reference. Server: the one-chunk KLD test reference and KLD work files removed.
+
+**Gateway.** The experimental `inkling-gsq` profile pointed at a checkpoint no longer on the server. It was removed from the live
+config (backup `~/llm/serving/backups/inkling-gsq-removal-20261209T114036`); `serving/add_profiles.py` now drops retired profiles from an
+existing config and refuses `--gsq-measured`, so it cannot be regenerated. The Home Assistant package was regenerated (only the
+`inkling-gsq` entries changed), validated by HA's config check and loaded with a container restart. The llama.cpp b12843 runtime it
+shared with `inkling-obliterated` is kept. The obsolete desktop status pages (ports 8766, 8777, 8778) and their SSH polling were stopped.
+
+**qwen4-1m on Strata 0.1.77** (`phase.sh m1`, logs `results/logs/M1-*.out`). The unchanged 1M launch config (compact MTP depth 2,
+q4_0 KV, 1,048,576 tokens, 20,480 GPU KV cells, 1 GiB conversation cache) on its ac85058 engine (control) and on 0.1.77; every 1M flag
+exists in 0.1.77, which adds prompt lookup by default.
+
+| Engine | Decode 4.3K / 29K / 106K / 213K | 478K / 980K | Prefill 29K / 980K | Gate (fences, parallel, tools, parser) | Engine RSS / min MemAvailable |
+|---|---|---|---|---|---|
+| ac85058 (control) | 100.5 / 100.2 / 89.6 / 84.2 | — | 1,226 / — | 36/36, 6/6, 32/32, 0 | 26.7 GiB / 4.4 GB |
+| 0.1.77 | **113.6 / 105.4 / 94.2 / 88.6** | 87.6 / 76.4 | 1,220 / 934 (TTFT 17.5 min) | 36/36, 6/6, 32/32, 0 | 26.8 GiB / 4.1 GB |
+
+Needles found at every depth up to 979,629 tokens; VRAM 21.45 GB; 70 MiB swapped out over the 36-minute run (memory guards not
+tripped). The gateway profile was moved to 0.1.77 with its arguments unchanged and **kept experimental** (one long-context capture is not
+a qualification); rollback = the ac85058 runtime and the backup `~/llm/serving/backups/strata-0177-1m-20261209T123627`.
+`qwen4-256k` was not changed.

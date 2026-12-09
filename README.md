@@ -24,7 +24,7 @@ Numerical fidelity and coding capability diverged here: GSQ has about 2.9× the 
 
 Desktop launch: `bash "$QWEN4_LAB_ROOT/win_serve.sh" [gsq-fast|q4kxl-0177|max-intelligence|max-context] [port]` stops whatever serves the port and starts the profile ([launcher](bench/qwen4/desktop/windows/win_serve.sh), [profiles](bench/qwen4/desktop/maxq/serve_profile.sh)). The previous Q4_K_XL launcher is kept for rollback as [win_serve-legacy-pr7774.sh](bench/qwen4/desktop/windows/win_serve-legacy-pr7774.sh).
 
-The server's experimental `qwen4-1m` retains its earlier validated runtime and Q4 KV settings. Inkling profiles remain available. Swift 1.5 was removed and appears as a historical baseline. The selective and full server BF16 mixes are experimental candidates. See the [model cards](docs/models/README.md) for individual status, checkpoint hashes and launch recipes.
+The server's experimental `qwen4-1m` moved to Strata 0.1.77 on 2026-12-09 with its Q4 KV settings unchanged (gate passed, 979,629-token capture; `ac85058` kept for rollback). Inkling profiles remain available. Swift 1.5 was removed and appears as a historical baseline. The selective and full server BF16 mixes are experimental candidates. See the [model cards](docs/models/README.md) for individual status, checkpoint hashes and launch recipes.
 
 ## Validated highlights
 

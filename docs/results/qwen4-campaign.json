@@ -136,7 +136,7 @@
       "quantization": "Unsloth UD-IQ4_XS",
       "experts": "IQ4_XS",
       "dense": "Stock mixed quantization",
-      "notes": "The 983,021-token capture used MTP depth 1. The existing gateway profile sets depth 2 and remains on ac85058.",
+      "notes": "Since 2026-12-09 the gateway profile runs Strata 0.1.77 with its arguments unchanged (MTP depth 2, Q4_0 KV, 1,048,576 tokens; 0.1.77 adds prompt lookup). Against a same-config ac85058 control it decoded 113.6 / 105.4 / 94.2 / 88.6 tok/s vs 100.5 / 100.2 / 89.6 / 84.2 at 4.3K-213K, passed the correctness and tool gate, and reached 979,629 tokens (prefill 934 tok/s, TTFT 17.5 min, decode 76.4 tok/s, needles found, engine RSS 26.8 GiB). One long-context capture: the profile stays experimental; ac85058 is kept for rollback. The 983,021-token captures below are the 2026-12-04 ac85058 runs at MTP depth 1. Ledger: bench/qwen4/server/gsq2/LEDGER.md.",
       "architecture": "Qwen4 MoE (qwen4exp), nominal 35B / 3B active, 40 trunk layers + MTP; GGUF storage includes a separate Engram table",
       "checkpoints": [
         {
@@ -197,12 +197,12 @@
     },
     "inkling-gsq": {
       "name": "Inkling 2 Mini GSQ 256K",
-      "status": "Available experimental profile",
+      "status": "Historical benchmark; checkpoint removed, profile retired 2026-12-09",
       "hardware": "RTX 2080 Ti 22 GB, Ryzen 5 2600, 32 GB DDR4",
       "quantization": "GSQ-RCO IQ3_S",
       "experts": "GSQ-RCO checkpoint blend",
       "dense": "Stock GSQ GGUF",
-      "notes": "The 256K capture uses microbatch 1,024 and no speculation. The cold/cached depth sweep is a separate workload.",
+      "notes": "The 256K capture uses microbatch 1,024 and no speculation. The cold/cached depth sweep is a separate workload. The checkpoint is no longer on the server, so the gateway profile was removed on 2026-12-09 and the profile generator refuses to rebuild it; the measurements remain as a historical record.",
       "architecture": "Inkling 2 Mini (inkling2_loop); see upstream architecture and parameter counts",
       "checkpoints": [
         {
@@ -545,12 +545,12 @@
     },
     "desktop-q4-bf16": {
       "name": "Desktop Q4_K_XL + BF16 dense",
-      "status": "Experimental",
+      "status": "Historical benchmark; checkpoint removed 2026-12-09",
       "hardware": "RTX 5070 Ti 16 GB, Ryzen 7 7800X3D, 64 GB DDR5",
       "quantization": "Custom Q4_K_XL plus BF16",
       "experts": "Original Q4_K_XL mixture",
       "dense": "Selected BF16 projections",
-      "notes": "The successful RAM run used resident experts, a 2,048-token prefill chunk and 512 MiB VRAM reserve. The direct run used a 4,096-token chunk and 1,024 MiB reserve. The earlier zero-copy launch failed; the surviving desktop benchmark uses a full converted trunk.",
+      "notes": "The successful RAM run used resident experts, a 2,048-token prefill chunk and 512 MiB VRAM reserve. The direct run used a 4,096-token chunk and 1,024 MiB reserve. The earlier zero-copy launch failed; the surviving desktop benchmark uses a full converted trunk. Both converted variants (full and zero-copy) and the IQ4_XS + BF16 desktop pack were deleted on 2026-12-09 (unused by any profile); the recipe rebuilds them from the listed checkpoints.",
       "architecture": "Qwen4 MoE (qwen4exp), nominal 35B / 3B active, 40 trunk layers + MTP; GGUF storage includes a separate Engram table",
       "checkpoints": [
         {

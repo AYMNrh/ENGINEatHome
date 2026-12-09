@@ -1,6 +1,6 @@
 # Inkling 2 Mini GSQ 256K
 
-**Available experimental profile.** The 256K capture uses microbatch 1,024 and no speculation. The cold/cached depth sweep is a separate workload.
+**Historical benchmark; checkpoint removed, profile retired 2026-12-09.** The 256K capture uses microbatch 1,024 and no speculation. The cold/cached depth sweep is a separate workload. The checkpoint is no longer on the server, so the gateway profile was removed on 2026-12-09 and the profile generator refuses to rebuild it; the measurements remain as a historical record.
 
 - **Architecture** Inkling 2 Mini (inkling2_loop); see upstream architecture and parameter counts
 - **Hardware** RTX 2080 Ti 22 GB, Ryzen 5 2600, 32 GB DDR4

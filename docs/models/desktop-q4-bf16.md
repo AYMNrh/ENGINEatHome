@@ -1,6 +1,6 @@
 # Desktop Q4_K_XL + BF16 dense
 
-**Experimental.** The successful RAM run used resident experts, a 2,048-token prefill chunk and 512 MiB VRAM reserve. The direct run used a 4,096-token chunk and 1,024 MiB reserve. The earlier zero-copy launch failed; the surviving desktop benchmark uses a full converted trunk.
+**Historical benchmark; checkpoint removed 2026-12-09.** The successful RAM run used resident experts, a 2,048-token prefill chunk and 512 MiB VRAM reserve. The direct run used a 4,096-token chunk and 1,024 MiB reserve. The earlier zero-copy launch failed; the surviving desktop benchmark uses a full converted trunk. Both converted variants (full and zero-copy) and the IQ4_XS + BF16 desktop pack were deleted on 2026-12-09 (unused by any profile); the recipe rebuilds them from the listed checkpoints.
 
 - **Architecture** Qwen4 MoE (qwen4exp), nominal 35B / 3B active, 40 trunk layers + MTP; GGUF storage includes a separate Engram table
 - **Hardware** RTX 5070 Ti 16 GB, Ryzen 7 7800X3D, 64 GB DDR5

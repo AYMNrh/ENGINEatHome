@@ -1,0 +1,52 @@
+engine ~/llm/runtimes/strata-qwen4-0.1.77/bin/strata | args: --pack ~/llm/models/qwen4-35b-a3b-iq4xs/pack-trunk40 --native ~/llm/models/qwen4-35b-a3b-iq4xs/qwen4-35b-a3b-UD-IQ4_XS-trunk40.gguf --native-dense-gguf ~/llm/models/qwen4-35b-a3b-iq4xs/qwen4-35b-a3b-UD-IQ4_XS-trunk40.gguf --ple-gguf ~/llm/models/qwen4-35b-a3b-iq4xs/Qwen4-35B-A3B-engram-IQ4_NL-shard2.gguf --ple-io ram --expert-profile ~/llm/models/qwen4-35b-a3b-iq4xs/expert-profile-uniform-40x256.bin --expert-cache auto --resident-experts --mtp ~/llm/models/qwen4-35b-a3b-iq4xs/mtp-rt-iq4nl --mtp-draft-vocab ~/llm/models/qwen4-35b-a3b-iq4xs/mtp-rt-iq4nl/draft_vocab.bin --mtp-hnorm stream --mtp-q4 all --spec 3 --kv-resident 20480 --yarn-orig-ctx 1048576 --prefill 4096 --vram-reserve-mib 512 --kv q4_0 --max-context 1048576 --conversation-cache-mib 1024 | env: {'STRATA_NO_ARENA_THP': '1'}
+=== M1-0177 11:59:26 depths=4096,4096,32768,32768,131072,262144,600000,1200000
+RELEASED after 0s: engines none, VRAM 1 MiB, MemAvailable 29373 MiB (need 24576)
+ready=1 after 105s  engine_pid=2558943  vram=21436 MiB rss=26.9G power_limit=175.00 W
+[strata] 2026-12-09 11:59:28 engine started: ~/llm/runtimes/strata-qwen4-0.1.77/bin/strata --serve --pack ~/llm/models/qwen4-35b-a3b-iq4xs/pack-trunk40 --native ~/llm/models/qwen4-35b-a3b-iq4xs/qwe
+strata generate: PLE table locked in RAM (--ple-io ram) in 0.9 s
+strata generate: KV streaming: 20480 of 1048576 cells per QSA layer in VRAM, the K/V in 5.63 GiB of pinned RAM
+strata generate: expert cache 9652 slots, 15.32 GiB of VRAM; policy is
+strata generate: R4 hit path ON - resident experts are computed on the GPU
+strata generate: session is up (engine 0.1.77)
+strata generate: token graph hit path: 9652 resident experts, decided on the device
+FileExpertSource: allocating 2.84 GiB page-locked cache complement
+FileExpertSource: 0.27 GiB really free for a 2.84 GiB page-locked complement; the model files' cached pages were released: 9.28 GiB free
+FileExpertSource: copied cache complement through layer 8/40 (0.56 GiB, 3 s)
+FileExpertSource: copied cache complement through layer 16/40 (1.13 GiB, 4 s)
+FileExpertSource: copied cache complement through layer 24/40 (1.70 GiB, 6 s)
+FileExpertSource: copied cache complement through layer 32/40 (2.30 GiB, 8 s)
+FileExpertSource: copied cache complement through layer 40/40 (2.84 GiB, 10 s)
+--- correctness 12:01:11
+M1-0177 effort=off: IF 23/24 prompts (30/31 checks), code 19/20, tools 32/32, 89.2 s; failed [('if', 7), ('code', 'compress_ranges')] 
+ "fence_answers": "36/36",
+ "fence_code_pass": "36/36",
+ "fence_empty_by_cause": {},
+ "multi_ok": "6/6",
+ "result_ok": "6/6",
+ "stream_identical": "4/6",
+ "stream_real_diffs": [],
+ "parser_failures": 0,
+ "gate_pass": true
+calibration: 2.324 chars/token, model=qwen4-35b-a3b
+{"kind": "depth", "target_depth": 4096, "prompt_tokens": 4253, "cached_tokens": 0, "completion_tokens": 256, "ttft_s": 3.656, "prefill_tok_s": 1163.2, "decode_tok_s": 115.18, "finish": "length", "reasoning_chars": 0, "needles_ok": true, "needle_line": "ALPHA=amber-falcon-4417 BETA=cobalt-otter-9032", "vram_peak_mib": 21452, "rss_peak_gib": 25.95, "sys_ram_used_peak_gib": 25.24, "major_faults": 11, "disk_read_mib": 0.1, "power_peak_w": 179.0, "power_mean_w": 171.2, "pcie_rx_peak_mbs": 3477.0, "pcie_tx_peak_mbs": 593.0, "pcie_rx_mean_mbs": 1191.3, "sm_clock_mean": 0, "gpu_temp_peak_c": 45.0, "power_limit_w": 175.0}
+{"kind": "depth", "target_depth": 4096, "prompt_tokens": 4253, "cached_tokens": 0, "completion_tokens": 256, "ttft_s": 3.681, "prefill_tok_s": 1155.4, "decode_tok_s": 112.05, "finish": "length", "reasoning_chars": 0, "needles_ok": true, "needle_line": "ALPHA=amber-falcon-4417 BETA=cobalt-otter-9032", "vram_peak_mib": 21452, "rss_peak_gib": 26.01, "sys_ram_used_peak_gib": 25.3, "major_faults": 5, "disk_read_mib": 0.3, "power_peak_w": 178.0, "power_mean_w": 156.2, "pcie_rx_peak_mbs": 3654.0, "pcie_tx_peak_mbs": 3736.0, "pcie_rx_mean_mbs": 933.3, "sm_clock_mean": 0, "gpu_temp_peak_c": 45.0, "power_limit_w": 175.0}
+{"kind": "depth", "target_depth": 32768, "prompt_tokens": 29360, "cached_tokens": 0, "completion_tokens": 256, "ttft_s": 23.987, "prefill_tok_s": 1224.0, "decode_tok_s": 107.57, "finish": "length", "reasoning_chars": 0, "needles_ok": true, "needle_line": "ALPHA=amber-falcon-4417 BETA=cobalt-otter-9032", "vram_peak_mib": 21452, "rss_peak_gib": 26.2, "sys_ram_used_peak_gib": 25.46, "major_faults": 21, "disk_read_mib": 0.4, "power_peak_w": 186.0, "power_mean_w": 169.5, "pcie_rx_peak_mbs": 3606.0, "pcie_tx_peak_mbs": 850.0, "pcie_rx_mean_mbs": 889.5, "sm_clock_mean": 0, "gpu_temp_peak_c": 45.0, "power_limit_w": 175.0}
+{"kind": "depth", "target_depth": 32768, "prompt_tokens": 29360, "cached_tokens": 0, "completion_tokens": 256, "ttft_s": 24.154, "prefill_tok_s": 1215.5, "decode_tok_s": 103.22, "finish": "length", "reasoning_chars": 0, "needles_ok": true, "needle_line": "ALPHA=amber-falcon-4417 BETA=cobalt-otter-9032", "vram_peak_mib": 21452, "rss_peak_gib": 26.31, "sys_ram_used_peak_gib": 25.63, "major_faults": 58, "disk_read_mib": 2.2, "power_peak_w": 182.0, "power_mean_w": 167.4, "pcie_rx_peak_mbs": 3921.0, "pcie_tx_peak_mbs": 1100.0, "pcie_rx_mean_mbs": 757.3, "sm_clock_mean": 0, "gpu_temp_peak_c": 45.0, "power_limit_w": 175.0}
+{"kind": "depth", "target_depth": 131072, "prompt_tokens": 105843, "cached_tokens": 0, "completion_tokens": 256, "ttft_s": 87.898, "prefill_tok_s": 1204.2, "decode_tok_s": 94.23, "finish": "length", "reasoning_chars": 0, "needles_ok": true, "needle_line": "ALPHA=amber-falcon-4417 BETA=cobalt-otter-9032", "vram_peak_mib": 21452, "rss_peak_gib": 26.71, "sys_ram_used_peak_gib": 26.01, "major_faults": 56, "disk_read_mib": 2.7, "power_peak_w": 182.0, "power_mean_w": 170.9, "pcie_rx_peak_mbs": 5662.0, "pcie_tx_peak_mbs": 1128.0, "pcie_rx_mean_mbs": 1159.9, "sm_clock_mean": 0, "gpu_temp_peak_c": 46.0, "power_limit_w": 175.0}
+{"kind": "depth", "target_depth": 262144, "prompt_tokens": 211907, "cached_tokens": 0, "completion_tokens": 256, "ttft_s": 181.853, "prefill_tok_s": 1165.3, "decode_tok_s": 88.62, "finish": "length", "reasoning_chars": 0, "needles_ok": true, "needle_line": "ALPHA=amber-falcon-4417 BETA=cobalt-otter-9032", "vram_peak_mib": 21452, "rss_peak_gib": 26.71, "sys_ram_used_peak_gib": 26.08, "major_faults": 206, "disk_read_mib": 5.3, "power_peak_w": 182.0, "power_mean_w": 170.7, "pcie_rx_peak_mbs": 4553.0, "pcie_tx_peak_mbs": 786.0, "pcie_rx_mean_mbs": 938.0, "sm_clock_mean": 0, "gpu_temp_peak_c": 46.0, "power_limit_w": 175.0}
+{"kind": "depth", "target_depth": 600000, "prompt_tokens": 477788, "cached_tokens": 0, "completion_tokens": 256, "ttft_s": 445.097, "prefill_tok_s": 1073.4, "decode_tok_s": 87.62, "finish": "length", "reasoning_chars": 0, "needles_ok": true, "needle_line": "ALPHA=amber-falcon-4417 BETA=cobalt-otter-9032", "vram_peak_mib": 21452, "rss_peak_gib": 26.73, "sys_ram_used_peak_gib": 26.14, "major_faults": 330, "disk_read_mib": 7.8, "power_peak_w": 205.0, "power_mean_w": 170.7, "pcie_rx_peak_mbs": 12790.0, "pcie_tx_peak_mbs": 1180.0, "pcie_rx_mean_mbs": 1148.6, "sm_clock_mean": 0, "gpu_temp_peak_c": 46.0, "power_limit_w": 175.0}
+{"kind": "depth", "target_depth": 1200000, "prompt_tokens": 979629, "cached_tokens": 0, "completion_tokens": 256, "ttft_s": 1048.658, "prefill_tok_s": 934.2, "decode_tok_s": 76.38, "finish": "length", "reasoning_chars": 0, "needles_ok": true, "needle_line": "ALPHA=amber-falcon-4417 BETA=cobalt-otter-9032", "vram_peak_mib": 21452, "rss_peak_gib": 26.77, "sys_ram_used_peak_gib": 26.24, "major_faults": 275, "disk_read_mib": 7.9, "power_peak_w": 204.0, "power_mean_w": 169.5, "pcie_rx_peak_mbs": 13914.0, "pcie_tx_peak_mbs": 4431.0, "pcie_rx_mean_mbs": 1545.0, "sm_clock_mean": 0, "gpu_temp_peak_c": 46.0, "power_limit_w": 175.0}
+--- engine stats tail
+strata serve: prompt 29360 tokens = 0 reused + 29360 read in 24104 ms (1218.1 tok/s), 256 generated in 2482 ms (103.1 tok/s), drafts accepted 133 of 253, 2 checkpoints
+strata serve: decode expert cache hit rate: 99.9% (120212 hits / 120320 lookups)
+strata serve: prompt 105843 tokens = 0 reused + 105843 read in 87780 ms (1205.8 tok/s), 256 generated in 2717 ms (94.2 tok/s), drafts accepted 123 of 264, 6 checkpoints
+strata serve: decode expert cache hit rate: 99.9% (126909 hits / 127040 lookups)
+strata serve: prompt 211907 tokens = 0 reused + 211907 read in 181658 ms (1166.5 tok/s), 256 generated in 2889 ms (88.6 tok/s), drafts accepted 118 of 276, 6 checkpoints
+strata serve: decode expert cache hit rate: 99.9% (132397 hits / 132480 lookups)
+strata serve: prompt 477788 tokens = 0 reused + 477788 read in 444689 ms (1074.4 tok/s), 256 generated in 2921 ms (87.6 tok/s), drafts accepted 127 of 273, 6 checkpoints
+strata serve: decode expert cache hit rate: 99.9% (128529 hits / 128640 lookups)
+strata serve: prompt 979629 tokens = 0 reused + 979629 read in 1047539 ms (935.2 tok/s), 256 generated in 3348 ms (76.5 tok/s), drafts accepted 119 of 284, 6 checkpoints
+strata serve: decode expert cache hit rate: 99.9% (134603 hits / 134720 lookups)
+SYS M1-0177: swap in/out pages 2993045 10577451 -> 2994852 10595260 ; sda read/write sectors 7807024846 862578850 -> 7851891246 863237650
+PEAK M1-0177: VRAM 21452 MiB, power 202 W, min MemAvailable 4118 MiB, engine RSS 26.8 GiB, energy 96.8 Wh
+=== end M1-0177 12:35:22 vram=1 MiB engines=[] MemAvailable=29401 MiB rc=0

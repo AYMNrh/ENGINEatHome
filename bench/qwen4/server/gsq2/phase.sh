@@ -55,6 +55,12 @@ case $P in
     run $1 $2 HOLD=300 NOBENCH=1 $R $1 "" ;;
   kld)            # phase.sh kld NAME "ENV=..." CHUNKS
     run $1 $2 NOBENCH=1 KLD_CHUNKS=$3 $R $1 "" ;;
+  m1)             # qwen4-1m migration check (2026-12-09): the unchanged 1M launch config (old MTP pack, --spec 3, q4_0 KV, 1,048,576
+                  # ctx, conversation cache 1 GiB, no STRATA_BF16_TC) on its validated ac85058 engine (short control) and on Strata 0.1.77
+                  # (correctness + tool gate, then 4.3K..983K; 1200000 -> 983,021 actual tokens as in the 2026-12-04 S7 capture)
+    B1=$HOME/llm/serving/strata/strata-qwen4-1m.json; AC=$HOME/llm/runtimes/strata-qwen4-ac85058
+    run M1-ac85058 BF16TC=0 BASE_CONFIG=$B1 RT=$AC EXE=$AC/strata CORRECT=1 $R M1-ac85058 4096,4096,32768,32768,131072,262144
+    run M1-0177 BF16TC=0 BASE_CONFIG=$B1 CORRECT=1 $R M1-0177 4096,4096,32768,32768,131072,262144,600000,1200000 ;;
   *) echo "unknown phase $P"; exit 2 ;;
 esac
 echo "PHASE_DONE $P $(date +%s)" >> $G/progress.txt

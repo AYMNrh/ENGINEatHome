@@ -1,6 +1,6 @@
 # Server Qwen4 1M Q4 KV
 
-**Experimental validated long-context profile.** The 983,021-token capture used MTP depth 1. The existing gateway profile sets depth 2 and remains on ac85058.
+**Experimental validated long-context profile.** Since 2026-12-09 the gateway profile runs Strata 0.1.77 with its arguments unchanged (MTP depth 2, Q4_0 KV, 1,048,576 tokens; 0.1.77 adds prompt lookup). Against a same-config ac85058 control it decoded 113.6 / 105.4 / 94.2 / 88.6 tok/s vs 100.5 / 100.2 / 89.6 / 84.2 at 4.3K-213K, passed the correctness and tool gate, and reached 979,629 tokens (prefill 934 tok/s, TTFT 17.5 min, decode 76.4 tok/s, needles found, engine RSS 26.8 GiB). One long-context capture: the profile stays experimental; ac85058 is kept for rollback. The 983,021-token captures below are the 2026-12-04 ac85058 runs at MTP depth 1. Ledger: bench/qwen4/server/gsq2/LEDGER.md.
 
 - **Architecture** Qwen4 MoE (qwen4exp), nominal 35B / 3B active, 40 trunk layers + MTP; GGUF storage includes a separate Engram table
 - **Hardware** RTX 2080 Ti 22 GB, Ryzen 5 2600, 32 GB DDR4

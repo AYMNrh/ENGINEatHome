@@ -128,6 +128,9 @@ GSQ_SHA256 = '8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb'
 GSQ_BYTES = 11425259648
 GSQ_SOURCE_RUNTIME = HOME / 'llama.cpp-b12843/build/bin'
 GSQ_RUNTIME = HOME / 'runtimes/llama.cpp-b12843-918fe46'
+# Retired on purpose: merge() drops these profiles from an existing config and refuses to rebuild them.
+# inkling-gsq: its GSQ-RCO IQ3_S checkpoint was removed from the server; the b12843 runtime stays (inkling-obliterated uses it).
+RETIRED_PROFILES = {'inkling-gsq': 'Inkling GSQ-RCO IQ3_S checkpoint removed; profile retired 2026-12-09'}
 GSQ_RUNTIME_FILES = ('llama-server', 'libggml-base.so.1.1.1', 'libggml-cpu.so.1.1.1', 'libggml-cuda.so.1.1.1', 'libggml.so.1.1.1',
                      'libllama-common.so.1.1.0', 'libllama-server-impl.so', 'libllama.so.1.1.0', 'libmtmd.so.1.1.0')
 
@@ -288,6 +291,7 @@ def merge(config_path, dry_run=False, obliterated=None, swift_cache_ram=None, gs
     inkling = registry.inkling_profiles(RUNTIME / 'llama-server', MODEL, model_stat, MODEL_SHA256, config['backend_port'], MEASURED)
     profiles.update(inkling)
     for key, value in existing.items():profiles.setdefault(key, value)   # keep profiles this script does not rebuild (e.g. obliterated)
+    for key in RETIRED_PROFILES:profiles.pop(key, None)
     swift = profiles.get('swift')
     if swift:
         swift.setdefault('vram_loaded_mib', 19425)
@@ -304,6 +308,7 @@ def merge(config_path, dry_run=False, obliterated=None, swift_cache_ram=None, gs
                                                                TEMPLATE_FILE, template_sha, obliterated['kv'], obliterated['measured'],
                                                                cache_ram=obliterated.get('cache_ram', 8192))
     if gsq:
+        raise SystemExit('--gsq-measured: ' + RETIRED_PROFILES['inkling-gsq'])
         if not dry_run:install_gsq_runtime()
         gsq_stat = install_gsq_model() if not dry_run else dict(bytes=GSQ_BYTES, mtime_ns=0)
         profiles['inkling-gsq'] = registry.gsq_profile(GSQ_RUNTIME / 'llama-server', GSQ_MODEL, gsq_stat, GSQ_SHA256, config['backend_port'], gsq)
@@ -341,7 +346,7 @@ if __name__ == '__main__':
     parser.add_argument('--obliterated-measured', help='JSON from the qualification run: loaded_mib, peak_mib, process_floor_mib, qualification, qualification_status')
     parser.add_argument('--obliterated-cache-ram', type=int, default=8192)
     parser.add_argument('--swift-cache-ram', type=int, help='set --cache-ram (MiB) on Swift only after the client-isolation qualification passed')
-    parser.add_argument('--gsq-measured', help='add/refresh the Inkling GSQ 256K profile; JSON: loaded_mib, peak_mib, process_floor_mib, qualification, qualification_status, notes')
+    parser.add_argument('--gsq-measured', help='retired (inkling-gsq checkpoint removed 2026-12-09); kept so old command lines fail loudly')
     parser.add_argument('--inkling-obliterated-measured', help='add/refresh the Inkling OBLITERATED 256K profile; JSON like --gsq-measured')
     parser.add_argument('--qwen4-strata-measured', help='add/refresh the Strata Qwen4 profiles (256K int8, 1M q4); JSON {qwen4-256k: {...}, qwen4-1m: {...}}')
     args = parser.parse_args()
