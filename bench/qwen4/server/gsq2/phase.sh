@@ -1,0 +1,51 @@
+#!/bin/bash
+# Runs inside gpuexec: phase.sh PHASE [args]. Every run: Strata 0.1.77, the official 2026-12-07 MTP pack (iq4_nl, the
+# production drafter for every model), IQ4_NL engram locked in RAM, 262,144 context, STRATA_BF16_TC=1 (the selective-BF16
+# pack needs it on sm_75; set for every model so the settings stay identical).
+# Identical settings (ID): MTP depth 2 (--spec 3), prompt lookup off (--suffix-draft 0), int8 KV, --kv-resident 20480,
+# prefill 4096, reserve 512 MiB (= production except depth 2 / lookup off).
+G=$HOME/llm/q4lab/gsq2; R="bash $G/gsq2_run.sh"; M=$HOME/llm/models
+Q=$M/qwen4-35b-a3b-iq4xs; S=$M/qwen4-35b-a3b-iq4xs-bf16
+XXS=$M/qwen4-35b-a3b-gsq-iq3xxs; IQ3S=$M/qwen4-35b-a3b-gsq-iq3s
+export BF16TC=1
+ID="SPEC=3 SD=0 KV=int8 KVRES=20480 PREFILL=4096 RESERVE=512"
+M_IQ4=""
+M_SEL="PACK=$S/pack-selective DENSE_GGUF=$S/native-dense-selective.gguf"
+M_XXS="PACK=$XXS/pack-trunk40 NATIVE=$XXS/qwen4-35b-a3b-gsq-iq3xxs-trunk40.gguf TOKDIR=$XXS/pack-trunk40/tokenizer"
+M_IQ3S="PACK=$IQ3S/pack-trunk40 NATIVE=$IQ3S/qwen4-35b-a3b-gsq-iq3s-trunk40.gguf TOKDIR=$IQ3S/pack-trunk40/tokenizer"
+D4="4096,4096,32768,32768,131072,262144"      # actual ~4.3K x2, ~29K x2, ~106K, ~213K
+run() { local n=$1; shift; echo "START $n $(date +%s)" >> $G/progress.txt; env "$@" > $G/logs/$n.out 2>&1; echo "END $n $? $(date +%s)" >> $G/progress.txt; }
+P=$1; shift
+case $P in
+  probe-xxs)      # load only: where the VRAM goes for each KV choice (no requests)
+    for k in "20480 int8" "0 int8" "0 fp16"; do set -- $k
+      run P1-xxs-kvres$1-$2 $M_XXS $ID KVRES=$1 KV=$2 NOBENCH=1 $R P1-xxs-kvres$1-$2 ""; done
+    run P1-iq4-kvres0-int8 $M_IQ4 $ID KVRES=0 NOBENCH=1 $R P1-iq4-kvres0-int8 "" ;;
+  probe-iq3s)
+    for k in "20480 int8" "0 int8" "0 fp16"; do set -- $k
+      run P1-iq3s-kvres$1-$2 $M_IQ3S $ID KVRES=$1 KV=$2 NOBENCH=1 $R P1-iq3s-kvres$1-$2 ""; done ;;
+  id)             # identical settings, correctness + tool gate (with qeval) then the four depths: phase.sh id iq4|sel|xxs|iq3s
+    for m in "$@"; do v=M_$(echo $m | tr a-z A-Z); [ $m = iq4 ] && v=M_IQ4; [ $m = sel ] && v=M_SEL
+      run P2-$m-id ${!v} $ID CORRECT=1 $R P2-$m-id $D4; done ;;
+  kvexp)          # GSQ: KV residency / precision at long depth, everything else identical: phase.sh kvexp xxs|iq3s
+    m=$1; v=M_$(echo $m | tr a-z A-Z)
+    for k in "0 int8" "0 fp16"; do set -- $k
+      run P3-$m-kvres$1-$2 ${!v} $ID KVRES=$1 KV=$2 $R P3-$m-kvres$1-$2 "4096,32768,131072,262144"; done ;;
+  optm)           # a model with overrides on top of ID (later assignments win): phase.sh optm NAME MODEL "ENV=..." [DEPTHS]
+    n=$1; m=$2; v=M_$(echo $m | tr a-z A-Z)
+    run $n ${!v} $ID $3 $R $n ${4:-4096,32768,131072,262144} ;;
+  holdm)          # SWE-bench: serve MODEL with ID + overrides until released (max 300 min): phase.sh holdm NAME MODEL ["ENV=..."]
+    n=$1; m=$2; v=M_$(echo $m | tr a-z A-Z)
+    run $n ${!v} $ID $3 HOLD=300 NOBENCH=1 $R $n "" ;;
+  kldm)           # runtime KLD for MODEL with ID settings: phase.sh kldm NAME MODEL CHUNKS
+    n=$1; m=$2; v=M_$(echo $m | tr a-z A-Z)
+    run $n ${!v} $ID NOBENCH=1 KLD_CHUNKS=$3 $R $n "" ;;
+  custom)         # phase.sh custom NAME "ENV=..." DEPTHS
+    run $1 $2 $R $1 $3 ;;
+  hold)           # SWE-bench: serve config NAME until released (max 300 min): phase.sh hold NAME "ENV=..."
+    run $1 $2 HOLD=300 NOBENCH=1 $R $1 "" ;;
+  kld)            # phase.sh kld NAME "ENV=..." CHUNKS
+    run $1 $2 NOBENCH=1 KLD_CHUNKS=$3 $R $1 "" ;;
+  *) echo "unknown phase $P"; exit 2 ;;
+esac
+echo "PHASE_DONE $P $(date +%s)" >> $G/progress.txt

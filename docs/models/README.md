@@ -17,6 +17,8 @@
 | [Swift 1.5 Qwen3.8 27B](swift.md) | Retired historical baseline | RTX 2080 Ti 22 GB |
 | [Desktop Qwen4 UD-Q4_K_XL](desktop-q4kxl.md) | Previous desktop default (until 2026-12-09); rollback launcher | RTX 5070 Ti 16 GB |
 | [Desktop Qwen4 GSQ-RCO IQ3_XXS + Q8_0 Engram](desktop-gsq-iq3xxs.md) | Desktop default coding profile since 2026-12-09 (gsq-fast); best measured coding productivity | RTX 5070 Ti 16 GB |
+| [Server GSQ-RCO IQ3_XXS + IQ4_NL Engram](server-gsq-iq3xxs.md) | Measured 2026-12-09; not adopted | RTX 2080 Ti 22 GB |
+| [Server GSQ-RCO IQ3_S + IQ4_NL Engram](server-gsq-iq3s.md) | Measured 2026-12-09; not adopted | RTX 2080 Ti 22 GB |
 | [Desktop Q4_K_XL + Q8_0 Engram](desktop-q4-q8.md) | Higher-fidelity general-purpose desktop alternative (q4kxl-0177) | RTX 5070 Ti 16 GB |
 | [Desktop custom Q6_K + BF16 + Q8_0 Engram](desktop-mixq6.md) | Highest measured numerical fidelity (max-intelligence) | RTX 5070 Ti 16 GB |
 | [Desktop custom Q6 + BF16 maximum context](desktop-mixq6-1m.md) | Recommended long-context alternative | RTX 5070 Ti 16 GB |

@@ -1,0 +1,22 @@
+engine ~/llm/runtimes/strata-qwen4-0.1.77/bin/strata | args: --pack ~/llm/models/qwen4-35b-a3b-gsq-iq3xxs/pack-trunk40 --native ~/llm/models/qwen4-35b-a3b-gsq-iq3xxs/qwen4-35b-a3b-gsq-iq3xxs-trunk40.gguf --native-dense-gguf ~/llm/models/qwen4-35b-a3b-gsq-iq3xxs/qwen4-35b-a3b-gsq-iq3xxs-trunk40.gguf --ple-gguf ~/llm/models/qwen4-35b-a3b-iq4xs/Qwen4-35B-A3B-engram-IQ4_NL-shard2.gguf --ple-io ram --expert-profile ~/llm/models/qwen4-35b-a3b-iq4xs/expert-profile-uniform-40x256.bin --expert-cache auto --resident-experts --mtp ~/llm/models/qwen4-35b-a3b-iq4xs/mtp-rt-iq4nl-1207 --mtp-draft-vocab ~/llm/models/qwen4-35b-a3b-iq4xs/mtp-rt-iq4nl-1207/draft_vocab.bin --mtp-hnorm stream --mtp-q4 all --spec 3 --kv-resident 20480 --yarn-orig-ctx 1048576 --prefill 4096 --vram-reserve-mib 512 --kv int8 --max-context 262144 --suffix-draft 0 | env: {'STRATA_NO_ARENA_THP': '1', 'STRATA_BF16_TC': '1'}
+=== S-xxs-id 03:12:44 depths=
+ready=1 after 79s  engine_pid=1531016  vram=15888 MiB rss=22.0G power_limit=175.00 W
+[strata] 2026-12-09 03:12:46 engine started: ~/llm/runtimes/strata-qwen4-0.1.77/bin/strata --serve --pack ~/llm/models/qwen4-35b-a3b-gsq-iq3xxs/pack-trunk40 --native ~/llm/models/qwen4-35b-a3b-gsq-
+strata generate: PLE table locked in RAM (--ple-io ram) in 0.9 s
+strata generate: KV streaming: 20480 of 262144 cells per QSA layer in VRAM, the K/V in 2.58 GiB of pinned RAM
+strata generate: expert cache 10240 slots, 11.28 GiB of VRAM; policy is
+strata generate: R4 hit path ON - resident experts are computed on the GPU
+strata generate: session is up (engine 0.1.77)
+strata generate: token graph hit path: 10240 resident experts, decided on the device
+FileExpertSource: allocating 1.55 GiB page-locked cache complement
+FileExpertSource: 0.21 GiB really free for a 1.55 GiB page-locked complement; the model files' cached pages were released: 11.00 GiB free
+FileExpertSource: copied cache complement through layer 8/40 (0.25 GiB, 1 s)
+FileExpertSource: copied cache complement through layer 16/40 (0.58 GiB, 2 s)
+FileExpertSource: copied cache complement through layer 24/40 (1.02 GiB, 3 s)
+FileExpertSource: copied cache complement through layer 32/40 (1.26 GiB, 4 s)
+FileExpertSource: copied cache complement through layer 40/40 (1.55 GiB, 5 s)
+HOLD_READY S-xxs-id 1796782443
+HOLD_END S-xxs-id 04:07:22 released=yes alive=yes
+SYS S-xxs-id: swap in/out pages 1011937 2902245 -> 1013196 2902247 ; sda read/write sectors 6026019046 735044410 -> 6059945518 737469290
+PEAK S-xxs-id: VRAM 15952 MiB, power 200 W, min MemAvailable 7166 MiB, engine RSS 23.4 GiB, energy 117.4 Wh
+=== end S-xxs-id 04:07:31 vram=1 MiB

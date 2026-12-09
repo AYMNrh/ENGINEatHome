@@ -1,0 +1,92 @@
+# GSQ-RCO on the server RTX 2080 Ti, second investigation (2026-12-09)
+
+Question: does GSQ-RCO, which won the desktop's controlled coding comparison, become the most productive configuration on the
+2080 Ti 22 GB when its VRAM headroom is used? Server: RTX 2080 Ti 22 GB, 175 W cap (held throughout), Ryzen 5 2600, 32 GB DDR4.
+Every run: Strata 0.1.77 engine + serving layer, official 2026-12-07 MTP pack (mtp-rt-iq4nl-1207), IQ4_NL Engram locked in RAM,
+262,144 tokens, STRATA_BF16_TC=1, under the gateway guard (gpuexec); the production gateway was paused only inside it and restored.
+Status site: `status_server.py` + `status.html` (desktop, port 8766). Driver: `campaign.py`; server runner `gsq2_run.sh` / `phase.sh`.
+
+## Preparation and storage
+
+| Item | Result |
+|---|---|
+| IQ3_XXS | No download: the desktop's verified 2026-12-08 conversion (trunk 15.05 GB + pack 1.87 GB) copied over the LAN in 161 s, sha256 OK |
+| IQ3_S | ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF @5ad37d06, shard 1 16,613,949,728 B, sha256 4177fa74…73c6 OK. Converted on the desktop (Strata 0.1.77 tools, same recipe): 911/911 types = published allocation, 741 trunk tensors byte-identical, 40/40 expert layers, no RCO tensor converted. Its dense pack is byte-identical to IQ3_XXS's (the variants differ only in the routed experts) |
+| Storage | Server had 24 GB free: one GSQ at a time (IQ3_XXS 17 GB, then IQ3_S 18 GB + the 2 GB KLD reference). Desktop C: dipped to 69 GB during conversion. End state: server 24 GB free (no GSQ kept), desktop C: 97 GB (IQ3_S and the cut KLD reference removed; desktop IQ3_XXS kept: it is desktop production) |
+| KLD reference | 16 of the 64 Q8_K_XL + Q8_0 Engram chunks (0,4,…,60), recut with `cut_kld_base.py` (same subset as the 2026-12-08 server numbers) |
+
+## Memory probes (load only)
+
+| Model / KV | VRAM | GPU expert slots | Engine RAM |
+|---|---|---|---|
+| IQ4_XS, 20,480 GPU KV cells (production) | 21.3 GB | 10,240 | 21.6 GB |
+| IQ4_XS, whole 256K int8 KV in VRAM | 21.3 GB | **8,654** (3.85 GiB pinned complement) | 23.4 GB |
+| IQ3_XXS, 20,480 cells | 15.9 GB | 10,240 | 21.9 GB |
+| IQ3_XXS, whole KV int8 / fp16 | 18.6 / 21.3 GB | 10,240 / 10,240 | 18.9 / 18.9 GB |
+| IQ3_S, 20,480 cells | 16.9 GB | 10,240 | 22.0 GB |
+| IQ3_S, whole KV int8 / fp16 | 19.6 / 21.3 GB | 10,240 / **9,407** | 18.9 / 20.8 GB |
+
+## Identical settings vs optimized (decode tok/s at 4.3K / 29K / 106K / 213K actual tokens)
+
+Identical: depth 2 (`--spec 3`), prompt lookup off, int8 KV, 20,480 GPU KV cells, prefill 4096, reserve 512.
+Optimized: depth 3 + default prompt lookup (IQ4_XS = production); GSQ also whole int8 KV in VRAM.
+
+| Model | Identical | Prefill 29K / TTFT 106K | Optimized | Gate: fences / parallel / stream / tool cases | Runtime KLD (16 ch) |
+|---|---|---|---|---|---|
+| Stock IQ4_XS | **142 / 126 / 113 / 109** | 1,988 / 55 s | 123 / 128 / 102 / 98 | 36/36, 6/6, 6/6, 31/32 | 0.0566 |
+| Selective BF16 | 130 / 116 / 106 / 95 | 1,987 / 55 s | 119 / 128 / 92 / 87 | 36/36, 6/6, 4/6, 30/32 | **0.0531** |
+| GSQ IQ3_XXS | 130 / 121 / 100 / 102 | 1,915 / 56 s | 124 / 119 / 91 / 98 | 36/36, 5/6, 6/6, 29/32 | 0.1186 |
+| GSQ IQ3_S | 125 / 115 / 104 / 101 | 1,924 / 56 s | 115 / 119 / 93 / 83 | 36/36 (35 tests), 6/6, 6/6, **32/32** | 0.0929 (88.1 % top-1, PPL ratio 1.003) |
+
+KV experiment (IQ3_XXS, identical otherwise): whole KV int8 128 / 119 / 96 / 103, fp16 124 / 116 / 103 / 100 (prefill −10 %);
+PCIe rx at 213K 681 (int8) and 543 (fp16) vs 1,132 MB/s streamed, but no decode gain: Strata's sparse attention reads only
+selected cells, so KV streaming is not the bottleneck. Larger prefill chunks (`--prefill auto:16384`, whole KV): prefill
+1,928 / 2,511 / 2,419 tok/s (+20-31 %, TTFT 106K 44 s vs 55 s) but 4.5 GiB of experts move to pinned RAM (engine RAM 24.2 GB)
+and decode drops (117 / 107 / 96). Depth 3 + lookup never beat depth 2 without lookup on these prompts.
+Per-request telemetry (VRAM, RSS, power, PCIe, SSD) is in `results/q4bench.jsonl`; load/memory/energy per run in `results/summary.json`.
+Swap and SSD: no swap during the timed phases (≤ 130 MiB swap-in, once, at the first load); SSD reads are model loads only.
+
+**Protocol deviation:** the IQ3_S runtime-KLD step ran the KLD engine while the benchmark server it had started was still loaded
+(a runner flaw), so the server swapped ~30 GB out / 7 GB in over 66 min (MemAvailable ≥ 3.5 GB, memory guard not tripped). The
+KLD values are unaffected (placement does not change the arithmetic); swap was back to 0.6 GB used with no paging afterwards,
+gateway and Home Assistant healthy. Fix for future runs: compute runtime KLD without a resident server (as the 2026-12-08 runner did).
+
+## SWE-bench (six frozen tasks, identical settings, DSH harness via SSH tunnel)
+
+| | Stock IQ4_XS | GSQ IQ3_XXS |
+|---|---|---|
+| Strict | 5/6 | **6/6** |
+| Total / mean / median | **35.7 min** / 358 s / 239 s | 52.5 min / 525 s / 434 s |
+| Strict passes per hour | **8.4** | 6.9 |
+| Five tasks both passed | **35.4 min** | 37.5 min |
+| Generated (reasoning) tokens | 196,794 (163,086) | 238,718 (199,961) |
+| Agent decode tok/s | **131.5** | 119.1 |
+| Tool calls / invalid / refusals | 266 / 2 / 0 | 268 / 0 / 0 |
+| Prompt cache | 98.5 % | 97.9 % |
+| GPU energy per strict pass | **17.3 Wh** (86.4 Wh) | 19.6 Wh (117.4 Wh) |
+| Peak VRAM / engine RAM | 21.3 GB / 23.0 GiB | 16.0 GB / 23.4 GiB |
+| Test edits | requests-5414: 1 existing line (trailing comma to append cases), additive | same |
+
+IQ4_XS's failure: sphinx-10323 ended after 19 s; the model wrote a hallucinated `<function=read_file>` call as text (no such tool), which
+DSH took as the final answer (tool-use failure, not serving). Per task (s, IQ4_XS vs IQ3_XXS): 189/263, 160/395, 289/338, 616/474, 19 (fail)/899, 871/780.
+IQ3_S and selective BF16: not run (IQ3_S judged too slow by the user after its identical-settings results; selective BF16 slowest at long context, no memory advantage).
+Historical server IQ4_XS (2026-12-04, ac85058, production settings): 6/6 in 58.1 min — context only.
+
+## Rankings (one run per configuration; six tasks)
+
+- **Actual coding productivity:** 1. IQ4_XS (8.4 strict/h, 35.7 min, 17.3 Wh/pass) 2. GSQ IQ3_XXS (6.9 strict/h; 6/6). IQ3_S, selective BF16 not measured.
+- **Short context (4.3K / 29K, identical):** 1. IQ4_XS 142 / 126 2. IQ3_XXS 130 / 121 3. selective BF16 130 / 116 4. IQ3_S 125 / 115.
+- **Long context (106K / 213K):** 1. IQ4_XS 113 / 109 2. IQ3_S 104 / 101 3. IQ3_XXS 100 / 102 4. selective BF16 106 / 95.
+- **Numerical fidelity (runtime KLD):** 1. selective BF16 0.0531 2. IQ4_XS 0.0566 3. IQ3_S 0.0929 4. IQ3_XXS 0.1186.
+- **VRAM / RAM efficiency:** 1. IQ3_XXS (15.9 GB; whole-KV 18.6 GB with 3 GB less RAM) 2. IQ3_S (16.9 / 19.6 GB) 3. IQ4_XS (21.3 GB) 4. selective BF16 (21.4 GB, 9,857 slots).
+- **Energy (J/token at 29K; Wh per strict pass):** 1. IQ4_XS 1.25; 17.3 2. IQ3_XXS 1.37; 19.6 3. selective BF16 1.40 4. IQ3_S 1.45.
+
+## Recommendations (nothing promoted)
+
+- Best server daily driver: **stock IQ4_XS, unchanged** (fastest at every depth, best energy, production config untouched).
+- Best server coding model: **IQ4_XS** (more strict passes per hour and less energy per pass); IQ3_XXS's extra pass is one task in one run.
+- Best long-context configuration: IQ4_XS with MTP depth 2 and prompt lookup off measured 113 / 109 tok/s at 106K / 213K vs 102 / 98 for the
+  production depth 3 + lookup; worth an A/B on the long-context profile before any change (not promoted).
+- IQ3_S: **no permanent profile** (fits fully in VRAM, middle KLD, perfect tool gate, but slower; removed from the server).
+- GSQ's VRAM headroom: real (whole 256K KV + every expert in ≤ 19.6 GB) but **no practical speed advantage** on Turing; only ~3 GB less host RAM,
+  or faster prefill at the cost of decode.

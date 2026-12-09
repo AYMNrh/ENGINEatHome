@@ -1,0 +1,168 @@
+{
+ "steps": {
+  "prep_xxs": {
+   "title": "IQ3_XXS to the server",
+   "desc": "Copy the desktop's verified IQ3_XXS conversion (trunk + pack, 17 GB) over the LAN; sha256 check",
+   "state": "done",
+   "detail": "17.0 GB in 161 s over the LAN; trunk + dense.bin sha256 OK; server 7.6 GB free",
+   "t_running": "01:31:49",
+   "t_done": "01:32:23"
+  },
+  "prep_iq3s": {
+   "title": "IQ3_S download + conversion (desktop)",
+   "desc": "Pinned download (16.6 GB, sha256), trunk view + pack with Strata 0.1.77 tools, format check",
+   "state": "done",
+   "detail": "sha256 4177fa74\u2026 OK; 911/911 types = published allocation, 741 trunk tensors byte-identical, 40/40 expert layers, no RCO tensor converted; dense pack identical to IQ3_XXS (they differ only in routed experts); trunk 16.1 GB + pack 1.9 GB; original shard deleted",
+   "t_running": "01:31:50",
+   "t_done": "01:36:07"
+  },
+  "probe": {
+   "title": "Memory probes",
+   "desc": "Load-only: VRAM, expert slots, GPU-resident KV for KV residency 20,480 / all, int8 / fp16",
+   "state": "done",
+   "detail": "IQ3_XXS: 15.9 GB with 20,480 GPU KV cells / 18.6 GB with the whole 256K int8 KV / 21.3 GB fp16, all 10,240 experts on the GPU in every case; whole-KV saves 3 GB RAM (no pinned KV copy). IQ4_XS with the whole int8 KV: 21.3 GB but only 8,654 expert slots (3.85 GiB spill to pinned RAM)",
+   "t_running": "01:32:28",
+   "t_done": "01:38:44"
+  },
+  "identical": {
+   "title": "Identical-settings comparison",
+   "desc": "IQ4_XS, selective BF16, IQ3_XXS (later IQ3_S): depth 2, lookup off, int8 KV, 20,480 GPU KV cells; correctness + tool gate; 4.3K / 29K / 106K / 213K",
+   "state": "done",
+   "detail": "decode 4.3K/29K/106K/213K: IQ4_XS 140-144/124-129/113/109, selective BF16 130-131/114-119/106/95, IQ3_XXS 127-133/120-123/100/102; all gates pass (tools 31/30/29 of 32)",
+   "t_running": "01:38:44",
+   "t_done": "02:14:48"
+  },
+  "kvexp": {
+   "title": "GPU-resident KV experiment",
+   "desc": "GSQ with the whole 256K KV in VRAM (int8 / fp16) vs streamed, at long depth",
+   "state": "done",
+   "detail": "IQ3_XXS whole KV in VRAM: int8 128/119/96/103 (18.6 GB VRAM, 3 GB less RAM), fp16 124/116/103/100 (slower prefill): no decode gain; PCIe rx at 213K 681 vs 1,132 MB/s",
+   "t_running": "02:04:04",
+   "t_done": "02:14:49"
+  },
+  "optimized": {
+   "title": "Optimized configurations",
+   "desc": "Each model with its own memory budget (drafter depth, KV placement and precision, lookup)",
+   "state": "done",
+   "detail": "decode 4.3K/29K/106K/213K: IQ4_XS production 123/128/102/98; selective BF16 d3 119/128/92/87; IQ3_XXS d3 + whole int8 KV 124/119/91/98 (18.2 GB RAM); + prefill auto:16384: prefill +26-31% (TTFT 106K 44 vs 55 s) but 6 GB experts moved to pinned RAM, decode lower",
+   "t_running": "02:14:57",
+   "t_done": "02:34:11"
+  },
+  "swe_iq4": {
+   "title": "SWE-bench: IQ4_XS",
+   "desc": "Six frozen tasks, DSH harness, identical settings",
+   "state": "done",
+   "detail": "5/6 strict in 35.7 min; sphinx-10323 ended after 19 s: the model wrote a hallucinated <function=read_file> call as text (tool-use failure, not a serving error)",
+   "t_running": "02:34:11",
+   "t_done": "03:12:43"
+  },
+  "swe_xxs": {
+   "title": "SWE-bench: GSQ IQ3_XXS",
+   "desc": "Six frozen tasks, DSH harness, identical settings",
+   "state": "done",
+   "detail": "6/6 strict in 52.5 min (IQ4_XS 5/6, 35.7 min); on the five tasks both passed: 37.5 vs 35.4 min",
+   "t_running": "03:12:43",
+   "t_done": "04:07:44"
+  },
+  "swap": {
+   "title": "Swap GSQ variants on the server",
+   "desc": "Remove IQ3_XXS (desktop copy kept), copy IQ3_S (server disk holds one GSQ at a time)",
+   "state": "done",
+   "detail": "IQ3_XXS removed from the server (desktop copy kept); IQ3_S trunk + pack copied in 179 s, sha256 OK; KLD reference copied; server 4.7 GB free",
+   "t_running": "04:07:44",
+   "t_done": "04:11:49"
+  },
+  "iq3s": {
+   "title": "GSQ IQ3_S: probes, identical, optimized, KLD",
+   "desc": "Same protocol; runtime KLD on the 16-chunk Q8_K_XL reference",
+   "state": "done",
+   "detail": "identical 121-129/113-117/104/101 tok/s, 17.0 GB VRAM, tools 32/32; optimized d3 + whole int8 KV 115/119/93/83; runtime KLD 0.0929, top-1 88.1 % (16 chunks)",
+   "t_running": "04:11:49",
+   "t_done": "05:40:46"
+  },
+  "swe_more": {
+   "title": "SWE-bench: IQ3_S / selective BF16",
+   "desc": "If their performance and memory results justify it",
+   "state": "skipped",
+   "detail": "user decision: IQ3_S too slow (slower than IQ4_XS at every depth), no SWE run; selective BF16 not justified (slowest at long context, no memory advantage)",
+   "t_skipped": "05:01:29"
+  },
+  "long": {
+   "title": "512K / 1M (conditional)",
+   "desc": "Only if the shorter depths show a meaningful advantage",
+   "state": "skipped",
+   "detail": "no configuration showed a long-context advantage over IQ4_XS at 106K / 213K",
+   "t_skipped": "05:01:29"
+  },
+  "wrap": {
+   "title": "Restore, clean up, publish",
+   "desc": "Gateway verified, temporary artifacts removed, leaderboard + model cards",
+   "state": "done",
+   "detail": "gateway verified on 0.1.77 / depth 3 / 175 W; temporary GSQ files removed (server 24 GB, desktop C: 97 GB free); results, ledger, leaderboard and model cards published",
+   "t_running": "05:40:46",
+   "t_done": "05:43:52"
+  }
+ },
+ "log": [
+  "01:31:49 prep_xxs: running copying trunk + pack over the LAN",
+  "01:31:50 prep_iq3s: running downloading the pinned IQ3_S shard (16.6 GB)",
+  "01:32:23 prep_xxs: done 17.0 GB in 161 s over the LAN; trunk + dense.bin sha256 OK; server 7.6 GB free",
+  "01:32:28 probe: running IQ3_XXS: KV 20,480 cells int8 / all int8 / all fp16; IQ4_XS: all int8",
+  "01:32:28 server phase probe-xxs  started (gateway paused while it runs)",
+  "01:36:07 prep_iq3s: done sha256 4177fa74\u2026 OK; 911/911 types = published allocation, 741 trunk tensors byte-identical, 40/40 expert layers, no RCO tensor converted; dense pack identical to IQ3_XXS (they differ only in routed experts); trunk 16.1 GB + pack 1.9 GB; original shard deleted",
+  "01:38:29 server phase probe-xxs finished; gateway active, power limit 175.00 W",
+  "01:38:29 probe: done see load lines",
+  "01:38:44 probe: done IQ3_XXS: 15.9 GB with 20,480 GPU KV cells / 18.6 GB with the whole 256K int8 KV / 21.3 GB fp16, all 10,240 experts on the GPU in every case; whole-KV saves 3 GB RAM (no pinned KV copy). IQ4_XS with the whole int8 KV: 21.3 GB but only 8,654 expert slots (3.85 GiB spill to pinned RAM)",
+  "01:38:44 identical: running IQ4_XS, selective BF16, IQ3_XXS: gate (incl. tool cases) + 4.3K x2 / 29K x2 / 106K / 213K",
+  "01:38:45 server phase id iq4 sel xxs started (gateway paused while it runs)",
+  "02:04:04 server phase id finished; gateway active, power limit 175.00 W",
+  "02:04:04 identical: done IQ4_XS, selective BF16, IQ3_XXS measured (IQ3_S after the swap)",
+  "02:04:04 kvexp: running IQ3_XXS: whole 256K KV in VRAM, int8 and fp16",
+  "02:04:04 server phase kvexp xxs started (gateway paused while it runs)",
+  "02:14:18 server phase kvexp finished; gateway active, power limit 175.00 W",
+  "02:14:18 kvexp: done IQ3_XXS measured",
+  "02:14:48 identical: done decode 4.3K/29K/106K/213K: IQ4_XS 140-144/124-129/113/109, selective BF16 130-131/114-119/106/95, IQ3_XXS 127-133/120-123/100/102; all gates pass (tools 31/30/29 of 32)",
+  "02:14:49 kvexp: done IQ3_XXS whole KV in VRAM: int8 128/119/96/103 (18.6 GB VRAM, 3 GB less RAM), fp16 124/116/103/100 (slower prefill): no decode gain; PCIe rx at 213K 681 vs 1,132 MB/s",
+  "02:14:57 optimized: running IQ4_XS production (depth 3, lookup default); selective BF16 depth 3; IQ3_XXS depth 3 + whole int8 KV in VRAM (+ larger prefill chunk variant)",
+  "02:14:58 server phase optm O-iq4-prod iq4 SPEC=4 SD= started (gateway paused while it runs)",
+  "02:20:15 server phase optm finished; gateway active, power limit 175.00 W",
+  "02:20:15 server phase optm O-sel-d3 sel SPEC=4 SD= started (gateway paused while it runs)",
+  "02:26:02 server phase optm finished; gateway active, power limit 175.00 W",
+  "02:26:02 server phase optm O-xxs-d3-kv0 xxs SPEC=4 SD= KVRES=0 started (gateway paused while it runs)",
+  "02:30:58 server phase optm finished; gateway active, power limit 175.00 W",
+  "02:30:58 server phase optm O-xxs-d3-kv0-pf16k xxs SPEC=4 SD= KVRES=0 PREFILL=auto:16384 4096,32768,131072 started (gateway paused while it runs)",
+  "02:33:51 server phase optm finished; gateway active, power limit 175.00 W",
+  "02:34:11 optimized: done decode 4.3K/29K/106K/213K: IQ4_XS production 123/128/102/98; selective BF16 d3 119/128/92/87; IQ3_XXS d3 + whole int8 KV 124/119/91/98 (18.2 GB RAM); + prefill auto:16384: prefill +26-31% (TTFT 106K 44 vs 55 s) but 6 GB experts moved to pinned RAM, decode lower",
+  "02:34:11 swe_iq4: running identical settings (depth 2, lookup off, int8 KV, 20,480 GPU KV cells), served through the GPU guard and an SSH tunnel",
+  "02:34:11 SWE srv-iq4xs-id: waiting for the server to load S-iq4-id",
+  "02:36:01 SWE srv-iq4xs-id: server ready, running the six tasks through the tunnel",
+  "03:12:38 SWE srv-iq4xs-id: done",
+  "03:12:39 swe_iq4: done see SWE table",
+  "03:12:43 swe_iq4: done 5/6 strict in 35.7 min; sphinx-10323 ended after 19 s: the model wrote a hallucinated <function=read_file> call as text (tool-use failure, not a serving error)",
+  "03:12:43 swe_xxs: running identical settings; GPU guard + SSH tunnel",
+  "03:12:43 SWE srv-gsq3xxs-id: waiting for the server to load S-xxs-id",
+  "03:14:22 SWE srv-gsq3xxs-id: server ready, running the six tasks through the tunnel",
+  "04:07:36 SWE srv-gsq3xxs-id: done",
+  "04:07:36 swe_xxs: done see SWE table",
+  "04:07:44 swe_xxs: done 6/6 strict in 52.5 min (IQ4_XS 5/6, 35.7 min); on the five tasks both passed: 37.5 vs 35.4 min",
+  "04:07:44 swap: running removing IQ3_XXS from the server (desktop copy kept), copying IQ3_S + the 16-chunk KLD reference",
+  "04:11:49 swap: done IQ3_XXS removed from the server (desktop copy kept); IQ3_S trunk + pack copied in 179 s, sha256 OK; KLD reference copied; server 4.7 GB free",
+  "04:11:49 iq3s: running probes, identical settings + gate, optimized, runtime KLD",
+  "04:11:49 server phase probe-iq3s  started (gateway paused while it runs)",
+  "04:16:20 server phase probe-iq3s finished; gateway active, power limit 175.00 W",
+  "04:16:21 server phase id iq3s started (gateway paused while it runs)",
+  "04:25:02 server phase id finished; gateway active, power limit 175.00 W",
+  "04:25:02 server phase optm O-iq3s-d3-kv0 iq3s SPEC=4 SD= KVRES=0 started (gateway paused while it runs)",
+  "04:29:57 server phase optm finished; gateway active, power limit 175.00 W",
+  "04:29:57 server phase kldm K-iq3s iq3s 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15 started (gateway paused while it runs)",
+  "05:01:29 swe_more: skipped user decision: IQ3_S too slow (slower than IQ4_XS at every depth), no SWE run; selective BF16 not justified (slowest at long context, no memory advantage)",
+  "05:01:29 long: skipped no configuration showed a long-context advantage over IQ4_XS at 106K / 213K",
+  "05:38:08 server phase kldm finished; gateway active, power limit 175.00 W",
+  "05:38:08 iq3s: done see tables",
+  "05:40:46 iq3s: done identical 121-129/113-117/104/101 tok/s, 17.0 GB VRAM, tools 32/32; optimized d3 + whole int8 KV 115/119/93/83; runtime KLD 0.0929, top-1 88.1 % (16 chunks)",
+  "05:40:46 wrap: running gateway verified (0.1.77, depth 3, 175 W, cache reuse OK); GSQ files removed from the server; summarizing + publishing",
+  "05:43:52 wrap: done gateway verified on 0.1.77 / depth 3 / 175 W; temporary GSQ files removed (server 24 GB, desktop C: 97 GB free); results, ledger, leaderboard and model cards published"
+ ],
+ "updated": "2026-12-09 05:43:52",
+ "current": "server phase kldm finished; gateway active, power limit 175.00 W"
+}

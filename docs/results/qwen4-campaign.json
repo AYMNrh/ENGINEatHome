@@ -327,6 +327,58 @@
       "quality": "gsq-iq3xxs-e8",
       "recipe": "qwen4-reproduction.md"
     },
+    "server-gsq-iq3xxs": {
+      "name": "Server GSQ-RCO IQ3_XXS + IQ4_NL Engram",
+      "status": "Measured 2026-12-09; not adopted",
+      "hardware": "RTX 2080 Ti 22 GB, Ryzen 5 2600, 32 GB DDR4",
+      "quantization": "ISTA-DASLab GSQ-RCO IQ3_XXS",
+      "experts": "GSQ mixed IQ1_M to IQ3_S, RCO-searched per layer",
+      "dense": "Published GSQ allocation, kept exactly",
+      "notes": "On the 2080 Ti all 10,240 experts fit in 15.9 GB of VRAM (IQ4_XS: 21.3 GB). With identical settings it decoded 4-11 % slower than stock IQ4_XS at 4.3K-213K. It completed the six-task SWE-bench subset 6/6 (IQ4_XS 5/6, one hallucinated tool call) but took 52.5 instead of 35.7 minutes and more energy per strict pass. Keeping the whole 256K INT8 KV in VRAM (18.6 GB) cut PCIe traffic and about 3 GB of RAM without improving decode. One run per configuration. Ledger: bench/qwen4/server/gsq2/LEDGER.md.",
+      "architecture": "Qwen4 MoE (qwen4exp), nominal 35B / 3B active, 40 trunk layers + MTP; GGUF storage includes a separate Engram table",
+      "checkpoints": [
+        {
+          "repository": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
+          "revision": "57c1c9fe",
+          "file": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
+          "sha256": "6c9edd5ee7913f23bb57160408b0f9c7acf9d92354b84dcaba7bdbc0a0e5b033"
+        },
+        {
+          "repository": "unsloth/Qwen4-35B-A3B-GGUF",
+          "revision": "85a51187d937d87d799be9a10fa30732ee31432c",
+          "file": "UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf",
+          "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+        }
+      ],
+      "quality": "gsq-iq3xxs-eiq4nl",
+      "recipe": "qwen4-reproduction.md"
+    },
+    "server-gsq-iq3s": {
+      "name": "Server GSQ-RCO IQ3_S + IQ4_NL Engram",
+      "status": "Measured 2026-12-09; not adopted",
+      "hardware": "RTX 2080 Ti 22 GB, Ryzen 5 2600, 32 GB DDR4",
+      "quantization": "ISTA-DASLab GSQ-RCO IQ3_S",
+      "experts": "GSQ mixed IQ1_M to IQ3_S (mostly IQ3_S), RCO-searched per layer",
+      "dense": "Published GSQ allocation, kept exactly; dense pack identical to IQ3_XXS",
+      "notes": "Fits entirely in VRAM: all 10,240 experts in 16.9 GB, or 19.6 GB with the whole 256K INT8 KV. Runtime KLD 0.0929 (88.1 % top-1, 16 chunks) sits between IQ3_XXS (0.119) and IQ4_XS (0.057); the tool-call gate scored 32/32. With identical settings it decoded 7-12 % slower than IQ4_XS at every depth, so no SWE-bench run was made and no profile was kept. Ledger: bench/qwen4/server/gsq2/LEDGER.md.",
+      "architecture": "Qwen4 MoE (qwen4exp), nominal 35B / 3B active, 40 trunk layers + MTP; GGUF storage includes a separate Engram table",
+      "checkpoints": [
+        {
+          "repository": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
+          "revision": "5ad37d06",
+          "file": "Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
+          "sha256": "4177fa7433d4f4d98a079d2520ae85316151ed883b2a2f2fd1ab05d18c2d73c6"
+        },
+        {
+          "repository": "unsloth/Qwen4-35B-A3B-GGUF",
+          "revision": "85a51187d937d87d799be9a10fa30732ee31432c",
+          "file": "UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf",
+          "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+        }
+      ],
+      "quality": null,
+      "recipe": "qwen4-reproduction.md"
+    },
     "desktop-q4-q8": {
       "name": "Desktop Q4_K_XL + Q8_0 Engram",
       "status": "Higher-fidelity general-purpose desktop alternative (q4kxl-0177)",
@@ -10549,6 +10601,34 @@
       "workload": "64×512 token probability-distribution comparison"
     },
     {
+      "hardware": "RTX 2080 Ti 22 GB, Ryzen 5 2600, 32 GB DDR4",
+      "quantization": "ISTA-DASLab GSQ-RCO IQ3_XXS",
+      "notes": null,
+      "anomaly": null,
+      "context_capacity": null,
+      "kv": null,
+      "mtp": null,
+      "kind": "quality",
+      "model_id": "server-gsq-iq3xxs",
+      "run": "gsq-iq3xxs-eiq4nl",
+      "date": "2026-12-05",
+      "valid": true,
+      "engine": "llama.cpp b12977",
+      "commit": "1579b0254",
+      "source": {
+        "path": "bench/qwen4/results/release/quality.json",
+        "locator": "gsq-iq3xxs-eiq4nl"
+      },
+      "metrics": {
+        "kld": 0.120188,
+        "perplexity": 5.986688,
+        "top1_pct": 87.071,
+        "reference_ppl": 5.932855
+      },
+      "engram": "IQ4_NL",
+      "workload": "64×512 token probability-distribution comparison"
+    },
+    {
       "hardware": "RTX 5070 Ti 16 GB, Ryzen 7 7800X3D, 64 GB DDR5",
       "quantization": "UD-Q4_K_XL trunk",
       "notes": null,
@@ -12906,6 +12986,534 @@
           "files_added": 0,
           "existing_files_changed": 1,
           "existing_test_lines_removed_or_replaced": 3
+        }
+      }
+    },
+    {
+      "hardware": "RTX 2080 Ti 22 GB, Ryzen 5 2600, 32 GB DDR4",
+      "quantization": "Unsloth UD-IQ4_XS",
+      "notes": null,
+      "anomaly": null,
+      "context_capacity": 262144,
+      "kv": "int8",
+      "mtp": 2,
+      "kind": "coding",
+      "model_id": "server-256k",
+      "run": "srv-iq4xs-id",
+      "date": "2026-12-09",
+      "valid": true,
+      "engine": "Strata 0.1.77 Linux CUDA 12.9 (v0.2.29)",
+      "commit": "3f72fa282604",
+      "engram": "IQ4_NL locked RAM",
+      "workload": "Frozen 6-task SWE-bench subset",
+      "source": {
+        "path": "bench/qwen4/results/release/coding.jsonl",
+        "locator": 49
+      },
+      "metrics": {
+        "task": "psf__requests-1142",
+        "task_index": 0,
+        "passed": true,
+        "strict_passed": true,
+        "agent_finished": true,
+        "timed_out": false,
+        "agent_seconds": 189.4,
+        "tool_calls": 34,
+        "tool_errors": 0,
+        "model_requests": 30,
+        "model_errors": 0,
+        "completion_tokens": 21181,
+        "prompt_tokens": 713820,
+        "usage_reported_requests": 30,
+        "max_tokens": 32768,
+        "test_edit_review": {
+          "files_added": 0,
+          "existing_files_changed": 0,
+          "existing_test_lines_removed_or_replaced": 0
+        }
+      }
+    },
+    {
+      "hardware": "RTX 2080 Ti 22 GB, Ryzen 5 2600, 32 GB DDR4",
+      "quantization": "Unsloth UD-IQ4_XS",
+      "notes": null,
+      "anomaly": null,
+      "context_capacity": 262144,
+      "kv": "int8",
+      "mtp": 2,
+      "kind": "coding",
+      "model_id": "server-256k",
+      "run": "srv-iq4xs-id",
+      "date": "2026-12-09",
+      "valid": true,
+      "engine": "Strata 0.1.77 Linux CUDA 12.9 (v0.2.29)",
+      "commit": "3f72fa282604",
+      "engram": "IQ4_NL locked RAM",
+      "workload": "Frozen 6-task SWE-bench subset",
+      "source": {
+        "path": "bench/qwen4/results/release/coding.jsonl",
+        "locator": 50
+      },
+      "metrics": {
+        "task": "psf__requests-5414",
+        "task_index": 1,
+        "passed": true,
+        "strict_passed": true,
+        "agent_finished": true,
+        "timed_out": false,
+        "agent_seconds": 160.3,
+        "tool_calls": 25,
+        "tool_errors": 0,
+        "model_requests": 20,
+        "model_errors": 0,
+        "completion_tokens": 16717,
+        "prompt_tokens": 413206,
+        "usage_reported_requests": 20,
+        "max_tokens": 32768,
+        "test_edit_review": {
+          "files_added": 0,
+          "existing_files_changed": 1,
+          "existing_test_lines_removed_or_replaced": 1
+        }
+      }
+    },
+    {
+      "hardware": "RTX 2080 Ti 22 GB, Ryzen 5 2600, 32 GB DDR4",
+      "quantization": "Unsloth UD-IQ4_XS",
+      "notes": null,
+      "anomaly": null,
+      "context_capacity": 262144,
+      "kv": "int8",
+      "mtp": 2,
+      "kind": "coding",
+      "model_id": "server-256k",
+      "run": "srv-iq4xs-id",
+      "date": "2026-12-09",
+      "valid": true,
+      "engine": "Strata 0.1.77 Linux CUDA 12.9 (v0.2.29)",
+      "commit": "3f72fa282604",
+      "engram": "IQ4_NL locked RAM",
+      "workload": "Frozen 6-task SWE-bench subset",
+      "source": {
+        "path": "bench/qwen4/results/release/coding.jsonl",
+        "locator": 51
+      },
+      "metrics": {
+        "task": "pytest-dev__pytest-10081",
+        "task_index": 2,
+        "passed": true,
+        "strict_passed": true,
+        "agent_finished": true,
+        "timed_out": false,
+        "agent_seconds": 289.2,
+        "tool_calls": 36,
+        "tool_errors": 0,
+        "model_requests": 35,
+        "model_errors": 0,
+        "completion_tokens": 25183,
+        "prompt_tokens": 1011846,
+        "usage_reported_requests": 35,
+        "max_tokens": 32768,
+        "test_edit_review": {
+          "files_added": 0,
+          "existing_files_changed": 1,
+          "existing_test_lines_removed_or_replaced": 0
+        }
+      }
+    },
+    {
+      "hardware": "RTX 2080 Ti 22 GB, Ryzen 5 2600, 32 GB DDR4",
+      "quantization": "Unsloth UD-IQ4_XS",
+      "notes": null,
+      "anomaly": null,
+      "context_capacity": 262144,
+      "kv": "int8",
+      "mtp": 2,
+      "kind": "coding",
+      "model_id": "server-256k",
+      "run": "srv-iq4xs-id",
+      "date": "2026-12-09",
+      "valid": true,
+      "engine": "Strata 0.1.77 Linux CUDA 12.9 (v0.2.29)",
+      "commit": "3f72fa282604",
+      "engram": "IQ4_NL locked RAM",
+      "workload": "Frozen 6-task SWE-bench subset",
+      "source": {
+        "path": "bench/qwen4/results/release/coding.jsonl",
+        "locator": 52
+      },
+      "metrics": {
+        "task": "pytest-dev__pytest-6202",
+        "task_index": 3,
+        "passed": true,
+        "strict_passed": true,
+        "agent_finished": true,
+        "timed_out": false,
+        "agent_seconds": 615.7,
+        "tool_calls": 105,
+        "tool_errors": 0,
+        "model_requests": 79,
+        "model_errors": 0,
+        "completion_tokens": 53669,
+        "prompt_tokens": 3700919,
+        "usage_reported_requests": 79,
+        "max_tokens": 32768,
+        "test_edit_review": {
+          "files_added": 0,
+          "existing_files_changed": 1,
+          "existing_test_lines_removed_or_replaced": 0
+        }
+      }
+    },
+    {
+      "hardware": "RTX 2080 Ti 22 GB, Ryzen 5 2600, 32 GB DDR4",
+      "quantization": "Unsloth UD-IQ4_XS",
+      "notes": null,
+      "anomaly": null,
+      "context_capacity": 262144,
+      "kv": "int8",
+      "mtp": 2,
+      "kind": "coding",
+      "model_id": "server-256k",
+      "run": "srv-iq4xs-id",
+      "date": "2026-12-09",
+      "valid": true,
+      "engine": "Strata 0.1.77 Linux CUDA 12.9 (v0.2.29)",
+      "commit": "3f72fa282604",
+      "engram": "IQ4_NL locked RAM",
+      "workload": "Frozen 6-task SWE-bench subset",
+      "source": {
+        "path": "bench/qwen4/results/release/coding.jsonl",
+        "locator": 53
+      },
+      "metrics": {
+        "task": "sphinx-doc__sphinx-10323",
+        "task_index": 4,
+        "passed": false,
+        "strict_passed": false,
+        "agent_finished": true,
+        "timed_out": false,
+        "agent_seconds": 19.2,
+        "tool_calls": 4,
+        "tool_errors": 0,
+        "model_requests": 6,
+        "model_errors": 0,
+        "completion_tokens": 563,
+        "prompt_tokens": 42707,
+        "usage_reported_requests": 6,
+        "max_tokens": 32768,
+        "test_edit_review": {
+          "files_added": 0,
+          "existing_files_changed": 0,
+          "existing_test_lines_removed_or_replaced": 0
+        }
+      }
+    },
+    {
+      "hardware": "RTX 2080 Ti 22 GB, Ryzen 5 2600, 32 GB DDR4",
+      "quantization": "Unsloth UD-IQ4_XS",
+      "notes": null,
+      "anomaly": null,
+      "context_capacity": 262144,
+      "kv": "int8",
+      "mtp": 2,
+      "kind": "coding",
+      "model_id": "server-256k",
+      "run": "srv-iq4xs-id",
+      "date": "2026-12-09",
+      "valid": true,
+      "engine": "Strata 0.1.77 Linux CUDA 12.9 (v0.2.29)",
+      "commit": "3f72fa282604",
+      "engram": "IQ4_NL locked RAM",
+      "workload": "Frozen 6-task SWE-bench subset",
+      "source": {
+        "path": "bench/qwen4/results/release/coding.jsonl",
+        "locator": 54
+      },
+      "metrics": {
+        "task": "sphinx-doc__sphinx-10449",
+        "task_index": 5,
+        "passed": true,
+        "strict_passed": true,
+        "agent_finished": true,
+        "timed_out": false,
+        "agent_seconds": 871.1,
+        "tool_calls": 62,
+        "tool_errors": 0,
+        "model_requests": 61,
+        "model_errors": 0,
+        "completion_tokens": 79481,
+        "prompt_tokens": 3484010,
+        "usage_reported_requests": 61,
+        "max_tokens": 32768,
+        "test_edit_review": {
+          "files_added": 0,
+          "existing_files_changed": 0,
+          "existing_test_lines_removed_or_replaced": 0
+        }
+      }
+    },
+    {
+      "hardware": "RTX 2080 Ti 22 GB, Ryzen 5 2600, 32 GB DDR4",
+      "quantization": "ISTA-DASLab GSQ-RCO IQ3_XXS",
+      "notes": null,
+      "anomaly": null,
+      "context_capacity": 262144,
+      "kv": "int8",
+      "mtp": 2,
+      "kind": "coding",
+      "model_id": "server-gsq-iq3xxs",
+      "run": "srv-gsq3xxs-id",
+      "date": "2026-12-09",
+      "valid": true,
+      "engine": "Strata 0.1.77 Linux CUDA 12.9 (v0.2.29)",
+      "commit": "3f72fa282604",
+      "engram": "IQ4_NL locked RAM",
+      "workload": "Frozen 6-task SWE-bench subset",
+      "source": {
+        "path": "bench/qwen4/results/release/coding.jsonl",
+        "locator": 55
+      },
+      "metrics": {
+        "task": "psf__requests-1142",
+        "task_index": 0,
+        "passed": true,
+        "strict_passed": true,
+        "agent_finished": true,
+        "timed_out": false,
+        "agent_seconds": 262.7,
+        "tool_calls": 25,
+        "tool_errors": 0,
+        "model_requests": 26,
+        "model_errors": 0,
+        "completion_tokens": 19313,
+        "prompt_tokens": 570790,
+        "usage_reported_requests": 26,
+        "max_tokens": 32768,
+        "test_edit_review": {
+          "files_added": 0,
+          "existing_files_changed": 0,
+          "existing_test_lines_removed_or_replaced": 0
+        }
+      }
+    },
+    {
+      "hardware": "RTX 2080 Ti 22 GB, Ryzen 5 2600, 32 GB DDR4",
+      "quantization": "ISTA-DASLab GSQ-RCO IQ3_XXS",
+      "notes": null,
+      "anomaly": null,
+      "context_capacity": 262144,
+      "kv": "int8",
+      "mtp": 2,
+      "kind": "coding",
+      "model_id": "server-gsq-iq3xxs",
+      "run": "srv-gsq3xxs-id",
+      "date": "2026-12-09",
+      "valid": true,
+      "engine": "Strata 0.1.77 Linux CUDA 12.9 (v0.2.29)",
+      "commit": "3f72fa282604",
+      "engram": "IQ4_NL locked RAM",
+      "workload": "Frozen 6-task SWE-bench subset",
+      "source": {
+        "path": "bench/qwen4/results/release/coding.jsonl",
+        "locator": 56
+      },
+      "metrics": {
+        "task": "psf__requests-5414",
+        "task_index": 1,
+        "passed": true,
+        "strict_passed": true,
+        "agent_finished": true,
+        "timed_out": false,
+        "agent_seconds": 394.8,
+        "tool_calls": 52,
+        "tool_errors": 0,
+        "model_requests": 37,
+        "model_errors": 0,
+        "completion_tokens": 38614,
+        "prompt_tokens": 1286646,
+        "usage_reported_requests": 37,
+        "max_tokens": 32768,
+        "test_edit_review": {
+          "files_added": 0,
+          "existing_files_changed": 1,
+          "existing_test_lines_removed_or_replaced": 1
+        }
+      }
+    },
+    {
+      "hardware": "RTX 2080 Ti 22 GB, Ryzen 5 2600, 32 GB DDR4",
+      "quantization": "ISTA-DASLab GSQ-RCO IQ3_XXS",
+      "notes": null,
+      "anomaly": null,
+      "context_capacity": 262144,
+      "kv": "int8",
+      "mtp": 2,
+      "kind": "coding",
+      "model_id": "server-gsq-iq3xxs",
+      "run": "srv-gsq3xxs-id",
+      "date": "2026-12-09",
+      "valid": true,
+      "engine": "Strata 0.1.77 Linux CUDA 12.9 (v0.2.29)",
+      "commit": "3f72fa282604",
+      "engram": "IQ4_NL locked RAM",
+      "workload": "Frozen 6-task SWE-bench subset",
+      "source": {
+        "path": "bench/qwen4/results/release/coding.jsonl",
+        "locator": 57
+      },
+      "metrics": {
+        "task": "pytest-dev__pytest-10081",
+        "task_index": 2,
+        "passed": true,
+        "strict_passed": true,
+        "agent_finished": true,
+        "timed_out": false,
+        "agent_seconds": 338.4,
+        "tool_calls": 36,
+        "tool_errors": 0,
+        "model_requests": 32,
+        "model_errors": 0,
+        "completion_tokens": 31050,
+        "prompt_tokens": 1135019,
+        "usage_reported_requests": 32,
+        "max_tokens": 32768,
+        "test_edit_review": {
+          "files_added": 0,
+          "existing_files_changed": 1,
+          "existing_test_lines_removed_or_replaced": 0
+        }
+      }
+    },
+    {
+      "hardware": "RTX 2080 Ti 22 GB, Ryzen 5 2600, 32 GB DDR4",
+      "quantization": "ISTA-DASLab GSQ-RCO IQ3_XXS",
+      "notes": null,
+      "anomaly": null,
+      "context_capacity": 262144,
+      "kv": "int8",
+      "mtp": 2,
+      "kind": "coding",
+      "model_id": "server-gsq-iq3xxs",
+      "run": "srv-gsq3xxs-id",
+      "date": "2026-12-09",
+      "valid": true,
+      "engine": "Strata 0.1.77 Linux CUDA 12.9 (v0.2.29)",
+      "commit": "3f72fa282604",
+      "engram": "IQ4_NL locked RAM",
+      "workload": "Frozen 6-task SWE-bench subset",
+      "source": {
+        "path": "bench/qwen4/results/release/coding.jsonl",
+        "locator": 58
+      },
+      "metrics": {
+        "task": "pytest-dev__pytest-6202",
+        "task_index": 3,
+        "passed": true,
+        "strict_passed": true,
+        "agent_finished": true,
+        "timed_out": false,
+        "agent_seconds": 474.1,
+        "tool_calls": 49,
+        "tool_errors": 0,
+        "model_requests": 40,
+        "model_errors": 0,
+        "completion_tokens": 33150,
+        "prompt_tokens": 1219040,
+        "usage_reported_requests": 40,
+        "max_tokens": 32768,
+        "test_edit_review": {
+          "files_added": 0,
+          "existing_files_changed": 0,
+          "existing_test_lines_removed_or_replaced": 0
+        }
+      }
+    },
+    {
+      "hardware": "RTX 2080 Ti 22 GB, Ryzen 5 2600, 32 GB DDR4",
+      "quantization": "ISTA-DASLab GSQ-RCO IQ3_XXS",
+      "notes": null,
+      "anomaly": null,
+      "context_capacity": 262144,
+      "kv": "int8",
+      "mtp": 2,
+      "kind": "coding",
+      "model_id": "server-gsq-iq3xxs",
+      "run": "srv-gsq3xxs-id",
+      "date": "2026-12-09",
+      "valid": true,
+      "engine": "Strata 0.1.77 Linux CUDA 12.9 (v0.2.29)",
+      "commit": "3f72fa282604",
+      "engram": "IQ4_NL locked RAM",
+      "workload": "Frozen 6-task SWE-bench subset",
+      "source": {
+        "path": "bench/qwen4/results/release/coding.jsonl",
+        "locator": 59
+      },
+      "metrics": {
+        "task": "sphinx-doc__sphinx-10323",
+        "task_index": 4,
+        "passed": true,
+        "strict_passed": true,
+        "agent_finished": true,
+        "timed_out": false,
+        "agent_seconds": 899.0,
+        "tool_calls": 56,
+        "tool_errors": 0,
+        "model_requests": 52,
+        "model_errors": 0,
+        "completion_tokens": 49701,
+        "prompt_tokens": 3016174,
+        "usage_reported_requests": 52,
+        "max_tokens": 32768,
+        "test_edit_review": {
+          "files_added": 0,
+          "existing_files_changed": 1,
+          "existing_test_lines_removed_or_replaced": 0
+        }
+      }
+    },
+    {
+      "hardware": "RTX 2080 Ti 22 GB, Ryzen 5 2600, 32 GB DDR4",
+      "quantization": "ISTA-DASLab GSQ-RCO IQ3_XXS",
+      "notes": null,
+      "anomaly": null,
+      "context_capacity": 262144,
+      "kv": "int8",
+      "mtp": 2,
+      "kind": "coding",
+      "model_id": "server-gsq-iq3xxs",
+      "run": "srv-gsq3xxs-id",
+      "date": "2026-12-09",
+      "valid": true,
+      "engine": "Strata 0.1.77 Linux CUDA 12.9 (v0.2.29)",
+      "commit": "3f72fa282604",
+      "engram": "IQ4_NL locked RAM",
+      "workload": "Frozen 6-task SWE-bench subset",
+      "source": {
+        "path": "bench/qwen4/results/release/coding.jsonl",
+        "locator": 60
+      },
+      "metrics": {
+        "task": "sphinx-doc__sphinx-10449",
+        "task_index": 5,
+        "passed": true,
+        "strict_passed": true,
+        "agent_finished": true,
+        "timed_out": false,
+        "agent_seconds": 780.4,
+        "tool_calls": 50,
+        "tool_errors": 0,
+        "model_requests": 40,
+        "model_errors": 0,
+        "completion_tokens": 66890,
+        "prompt_tokens": 2775572,
+        "usage_reported_requests": 40,
+        "max_tokens": 32768,
+        "test_edit_review": {
+          "files_added": 0,
+          "existing_files_changed": 0,
+          "existing_test_lines_removed_or_replaced": 0
         }
       }
     },

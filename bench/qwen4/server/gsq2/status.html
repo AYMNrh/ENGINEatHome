@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Server GSQ Study</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#16202c;--muted:#5d6b7a;--line:#e1e6ec;--accent:#2457c5;--ok:#137a4b;--warn:#a15c00;--bad:#b42318;--chip:#eef2f8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f141a;--card:#171e27;--ink:#e6edf5;--muted:#93a1b1;--line:#263241;--accent:#7aa7ff;--ok:#4cc38a;--warn:#f0b35a;--bad:#ff7b72;--chip:#1f2a37}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1200px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:15px;margin:28px 0 10px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.sub{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.tile .k{color:var(--muted);font-size:12px}.tile .v{font-size:20px;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 0;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:12px;color:var(--muted);font-weight:600}tr:last-child td{border-bottom:0}td.n,th.n{text-align:right}
+.steps{display:grid;gap:8px}.step{display:grid;grid-template-columns:96px 1fr;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:var(--chip);color:var(--muted);text-align:center}
+.pill.running{color:var(--accent)}.pill.done{color:var(--ok)}.pill.failed{color:var(--bad)}.pill.skipped{color:var(--muted)}
+.step .t{font-weight:600}.step .d,.step .x{color:var(--muted);font-size:13px}.step .x{color:var(--ink)}
+.group{font-weight:600;background:var(--chip)}pre{margin:0;padding:10px 12px;font:12px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-word}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.err{color:var(--bad);margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>Server GSQ-RCO study · RTX 2080 Ti</h1>
+<div class="sub">Strata 0.1.77 · 2026-12-07 MTP · IQ4_NL Engram in RAM · 175 W cap · production gateway paused only inside the GPU guard. <span id="upd"></span></div>
+<div id="err" class="err"></div>
+<div class="grid" id="tiles"></div>
+<h2>Now</h2><div class="card"><pre id="now">…</pre></div>
+<h2>Plan</h2><div class="steps" id="steps"></div>
+<h2>Inference results (per run, actual prompt tokens)</h2><div class="card"><table id="perf"></table></div>
+<h2>Correctness and tool calls</h2><div class="card"><table id="corr"></table></div>
+<h2>SWE-bench (six frozen tasks)</h2><div class="card"><table id="swe"></table></div>
+<h2>Runtime KLD (16 chunks, Q8_K_XL reference)</h2><div class="card"><table id="kld"></table></div>
+<h2>Load and memory lines</h2><div class="card"><pre id="runs"></pre></div>
+<h2>Log</h2><div class="card"><pre id="log"></pre></div>
+</main>
+<script>
+const $=id=>document.getElementById(id), esc=s=>String(s??'—').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const f=(v,d=0)=>v==null?'—':Number(v).toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d});
+const tile=(k,v)=>`<div class="tile"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+async function tick(){
+  let s; try{s=await (await fetch('/api',{cache:'no-store'})).json()}catch(e){$('err').textContent='status server unreachable';return}
+  $('err').textContent=s.error?('server poll: '+s.error):''; $('upd').textContent=s.fetched?`Updated ${s.fetched}.`:'';
+  const g=s.gpu||{}, c=s.campaign||{};
+  $('tiles').innerHTML=[tile('Server VRAM',g.mem_mib==null?'—':`${f(g.mem_mib/1024,1)} / ${f(g.mem_total/1024,1)} GB`),
+    tile('GPU power / cap',g.power_w==null?'—':`${f(g.power_w)} / ${f(g.power_limit)} W`), tile('GPU utilisation',g.util==null?'—':f(g.util)+' %'),
+    tile('Gateway',`<span class="${s.gateway==='active'?'ok':'warn'}">${esc(s.gateway)}</span>`),
+    tile('Server disk free',s.server_disk_free_gb==null?'—':f(s.server_disk_free_gb,1)+' GB'), tile('Desktop C: free',f(s.desktop_c_free_gb,1)+' GB')].join('');
+  const run=(s.running||[]).map(r=>`running on the server: ${r.name} (${r.minutes} min)`).join('\n');
+  $('now').textContent=[c.current||'', run||'no server run in progress', ...(s.progress||[]).slice(-6)].filter(Boolean).join('\n');
+  $('steps').innerHTML=Object.values(c.steps||{}).map(x=>`<div class="step"><div><span class="pill ${x.state}">${x.state}</span></div><div><div class="t">${esc(x.title)}</div><div class="d">${esc(x.desc)}</div>${x.detail?`<div class="x">${esc(x.detail)}</div>`:''}</div></div>`).join('');
+  let h='<tr><th>Run / actual prompt</th><th class="n">Prefill tok/s</th><th class="n">Decode tok/s</th><th class="n">TTFT s</th><th class="n">Accept</th><th class="n">Tok/step</th><th class="n">VRAM MiB</th><th class="n">Engine RSS GiB</th><th class="n">Power W</th><th class="n">PCIe rx MB/s</th><th class="n">SSD MiB</th><th>Needles</th></tr>';
+  for(const [lab,rows] of Object.entries(s.perf||{})){h+=`<tr class="group"><td colspan="12">${esc(lab)}</td></tr>`;
+    for(const r of rows) h+=`<tr><td>${f(r.depth)}</td><td class="n">${f(r.prefill)}</td><td class="n">${f(r.decode,1)}</td><td class="n">${f(r.ttft,2)}</td><td class="n">${r.accept==null?'—':f(r.accept*100)+' %'}</td><td class="n">${f(r.tps,2)}</td><td class="n">${f(r.vram)}</td><td class="n">${f(r.rss,1)}</td><td class="n">${f(r.power)}</td><td class="n">${f(r.pcie_rx)}</td><td class="n">${f(r.disk,1)}</td><td>${r.needles?'<span class="ok">pass</span>':'<span class="bad">miss</span>'}</td></tr>`}
+  $('perf').innerHTML=Object.keys(s.perf||{}).length?h:'<tr><td>No timed runs yet.</td></tr>';
+  h='<tr><th>Run</th><th>Fence answers</th><th>Code tests</th><th>Parallel calls</th><th>Tool-result cont.</th><th>Stream = non-stream</th><th>Tool cases</th><th>Parser failures</th><th>Gate</th></tr>';
+  for(const [l,r] of Object.entries(s.correct||{})) h+=`<tr><td>${esc(l)}</td><td>${esc(r.fence)}</td><td>${esc(r.code)}</td><td>${esc(r.multi)}</td><td>${esc(r.result)}</td><td>${esc(r.stream)}</td><td>${esc(r.tools)}</td><td>${esc(r.parser)}</td><td>${r.gate?'<span class="ok">pass</span>':'<span class="bad">fail</span>'}</td></tr>`;
+  $('corr').innerHTML=Object.keys(s.correct||{}).length?h:'<tr><td>No gate runs yet.</td></tr>';
+  h='<tr><th>Run</th><th>Task</th><th>Strict</th><th class="n">Seconds</th><th class="n">Calls / errors</th><th class="n">Tokens</th></tr>';
+  for(const [l,rows] of Object.entries(s.swe||{})){const p=rows.filter(r=>r.strict).length, t=rows.reduce((a,r)=>a+r.s,0);
+    h+=`<tr class="group"><td colspan="6">${esc(l)} · ${p}/${rows.length} strict · ${f(t/60,1)} min</td></tr>`;
+    for(const r of rows) h+=`<tr><td></td><td>${esc(r.task)}</td><td>${r.strict?'<span class="ok">pass</span>':'<span class="bad">fail</span>'}</td><td class="n">${f(r.s,1)}</td><td class="n">${r.calls} / ${r.err}</td><td class="n">${f(r.tokens)}</td></tr>`}
+  $('swe').innerHTML=Object.keys(s.swe||{}).length?h:'<tr><td>No server SWE-bench runs yet.</td></tr>';
+  h='<tr><th>Run</th><th class="n">Mean KLD</th><th class="n">Top-1</th></tr>'+(s.kld||[]).map(r=>`<tr><td>${esc(r.label)}</td><td class="n">${f(r.kld,4)}</td><td class="n">${f(r.top1*100,1)} %</td></tr>`).join('');
+  $('kld').innerHTML=(s.kld||[]).length?h:'<tr><td>Earlier server results (16 chunks): IQ4_XS 0.0566 · selective BF16 0.0531 · IQ3_XXS 0.1186. IQ3_S pending.</td></tr>';
+  $('runs').textContent=Object.entries(s.runs||{}).map(([k,v])=>k+'\n  '+v.join('\n  ')).join('\n')||'—';
+  $('log').textContent=(c.log||[]).slice().reverse().join('\n')||'—';
+}
+tick(); setInterval(tick,5000);
+</script>
+</body>
+</html>

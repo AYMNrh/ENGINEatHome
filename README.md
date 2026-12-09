@@ -18,7 +18,7 @@ ENGINEatHome is a local-inference research and serving project. It measures how 
 | Best measured coding productivity (desktop) | `gsq-fast`: GSQ-RCO IQ3_XXS | 6/6 strict in 28.1 min on the frozen SWE-bench subset vs 42.6 min for UD-Q4_K_XL on identical engine, drafter, Engram, KV and harness settings; 266 tok/s agent decode; about 5 GiB less engine RAM |
 | Highest numerical fidelity (desktop) | `max-intelligence`: custom Q6_K + BF16 + Q8_0 Engram | Lowest measured KLD (0.0236) and highest top-1 agreement (94.3%) against the UD-Q8_K_XL reference; 6/6 strict on the coding subset (historical engine, 54.0 min) |
 | Higher fidelity, general purpose (desktop) | `q4kxl-0177`: UD-Q4_K_XL | KLD 0.041 (GSQ 0.118); 6/6 strict, 42.6 min, no invalid tool calls in the controlled run |
-| Server production | `qwen4-256k`: stock UD-IQ4_XS | Qualified on 0.1.77 with the production arguments; the GSQ checkpoint offered no advantage on the 2080 Ti and was removed |
+| Server production | `qwen4-256k`: stock UD-IQ4_XS | Qualified on 0.1.77 with the production arguments. GSQ IQ3_XXS and IQ3_S were re-tested on the 2080 Ti on 2026-12-09 including SWE-bench: both fit fully in VRAM but decoded 4–12% slower, and IQ3_XXS took 52.5 vs 35.7 min for the six tasks (6/6 vs 5/6). See the [controlled server comparison](docs/leaderboard.md#controlled-server-comparison-gsq-rco-on-the-rtx-2080-ti-2026-12-09) |
 
 Numerical fidelity and coding capability diverged here: GSQ has about 2.9× the KLD of Q4_K_XL yet completed the same six tasks faster. The controlled evaluation is **six tasks with one run per model**. It does not establish that either model is generally better, and KLD remains the measure to use when output must stay close to the original model. See the [controlled comparison](docs/leaderboard.md#controlled-desktop-coding-comparison-2026-12-08).
 
@@ -123,9 +123,16 @@ Cards are ordered by mean KLD against the UD-Q8_K_XL + Q8_0 Engram reference. Ex
 </details>
 
 <details>
-<summary>#12 · Desktop Qwen4 GSQ-RCO IQ3_XXS + Q8_0 Engram · KLD 0.11803 · Top-1 87.05% (#12) · PPL 5.9847 · No matched serving run</summary>
+<summary>#12 · Desktop Qwen4 GSQ-RCO IQ3_XXS + Q8_0 Engram · KLD 0.11803 · Top-1 87.05% (#13) · PPL 5.9847 · No matched serving run</summary>
 
-[![#12 · Desktop Qwen4 GSQ-RCO IQ3_XXS + Q8_0 Engram · KLD 0.11803 · Top-1 87.05% (#12) · PPL 5.9847 · No matched serving run](docs/assets/qwen4-benchmark-desktop-gsq-iq3xxs.png)](docs/models/desktop-gsq-iq3xxs.md)
+[![#12 · Desktop Qwen4 GSQ-RCO IQ3_XXS + Q8_0 Engram · KLD 0.11803 · Top-1 87.05% (#13) · PPL 5.9847 · No matched serving run](docs/assets/qwen4-benchmark-desktop-gsq-iq3xxs.png)](docs/models/desktop-gsq-iq3xxs.md)
+
+</details>
+
+<details>
+<summary>#13 · Server GSQ-RCO IQ3_XXS + IQ4_NL Engram · KLD 0.12019 · Top-1 87.07% (#12) · PPL 5.9867 · No matched serving run</summary>
+
+[![#13 · Server GSQ-RCO IQ3_XXS + IQ4_NL Engram · KLD 0.12019 · Top-1 87.07% (#12) · PPL 5.9867 · No matched serving run](docs/assets/qwen4-benchmark-server-gsq-iq3xxs.png)](docs/models/server-gsq-iq3xxs.md)
 
 </details>
 

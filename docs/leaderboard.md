@@ -19,7 +19,8 @@ KLD describes probability-distribution fidelity to the **quantized UD-Q8_K_XL + 
 | 9 | 9 | [Server IQ4_XS + selective BF16](models/server-selective-bf16.md) | 0.05297 | 91.45% | 5.9843 |
 | 10 | 10 | [Server Qwen4 256K INT8 KV](models/server-256k.md) | 0.05505 | 91.01% | 5.9641 |
 | 11 | 11 | [Desktop Basalt NVFP4 + MTP](models/basalt-mtp.md) | 0.06616 | 90.06% | 6.0103 |
-| 12 | 12 | [Desktop Qwen4 GSQ-RCO IQ3_XXS + Q8_0 Engram](models/desktop-gsq-iq3xxs.md) | 0.11803 | 87.05% | 5.9847 |
+| 12 | 13 | [Desktop Qwen4 GSQ-RCO IQ3_XXS + Q8_0 Engram](models/desktop-gsq-iq3xxs.md) | 0.11803 | 87.05% | 5.9847 |
+| 13 | 12 | [Server GSQ-RCO IQ3_XXS + IQ4_NL Engram](models/server-gsq-iq3xxs.md) | 0.12019 | 87.07% | 5.9867 |
 
 
 ## Inference by GPU and engine
@@ -191,9 +192,11 @@ Six selected SWE-bench Verified tasks, one run per configuration and a 40-minute
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [qwen4-gsq3xxs-desktop](models/desktop-gsq-iq3xxs.md) | Strata 0.1.77 native Windows CUDA 13 (v0.2.29) | 6/6 | 28.1 | 311 / 2 | 245,197 | 0 | 0 |
 | [qwen4-q4kxl-0177-desktop](models/desktop-q4-q8.md) | Strata 0.1.77 native Windows CUDA 13 (v0.2.29) | 6/6 | 42.6 | 319 / 0 | 278,703 | 0 | 1 |
+| [srv-gsq3xxs-id](models/server-gsq-iq3xxs.md) | Strata 0.1.77 Linux CUDA 12.9 (v0.2.29) | 6/6 | 52.5 | 268 / 0 | 238,718 | 0 | 1 |
 | [qwen4-mixq6bf16d-desktop](models/desktop-mixq6.md) | Strata 0.1.74 native Windows CUDA 13 (v0.2.26) | 6/6 | 54.0 | 337 / 0 | 320,299 | 0 | 0 |
 | [qwen4-iq4xs-server](models/server-256k.md) | Strata historical PR #7774 | 6/6 | 58.1 | 338 / 0 | 223,662 | 0 | 1 |
 | [swift-server](models/swift.md) | llama.cpp b12519 | 6/6 | 99.2 | 245 / 1 | 130,425 | 0 | 0 |
+| [srv-iq4xs-id](models/server-256k.md) | Strata 0.1.77 Linux CUDA 12.9 (v0.2.29) | 5/6 | 35.7 | 266 / 0 | 196,794 | 0 | 1 |
 | [qwen4-q4kxl-0174-desktop](models/desktop-q4kxl.md) | Strata 0.1.74 native Windows CUDA 13 (v0.2.26) | 5/6 | 37.4 | 240 / 0 | 280,757 | 0 | 0 |
 | [qwen4-q4kxl-desktop](models/desktop-q4kxl.md) | Strata historical PR #7774 | 5/6 | 38.2 | 336 / 0 | 216,532 | 0 | 1 |
 | [inkling-max-server](models/inkling-maximum.md) | llama.cpp fork (binary reports e4a7ea6) | 5/6 | 96.4 | 344 / 0 | 161,986 | 1 | 1 |
@@ -233,6 +236,45 @@ Both runs used the same RTX 5070 Ti desktop, Strata 0.1.77 native Windows (engin
 
 
 **Finding.** Numerical fidelity and coding capability diverged in this comparison. GSQ-RCO IQ3_XXS has about 2.9× the mean KLD of Q4_K_XL (0.118 vs 0.041) and lower top-1 agreement, yet both completed 6/6 tasks under the strict rules. GSQ finished in 34% less total time (28.1 vs 42.6 minutes, 12.8 vs 8.5 strict passes per hour): it decoded 23% faster in agent use, generated 12% fewer tokens and spent less time in tools. It was faster on four tasks, tied on pytest-10081 and slower on requests-1142. Q4_K_XL made no invalid tool calls, while GSQ made two malformed bash calls and recovered from both. Neither refused the shell tool and neither timed out. Q4_K_XL's sphinx-10449 patch removed three existing test-expectation lines; these are the same lines the upstream held-out test patch removes, and the grader replaces the file. GSQ used about 5 GiB less engine RAM at the same VRAM. An idle image-generation service was stopped during the Q4_K_XL run only, to keep its 5.3 GB of committed (not resident) memory from triggering the memory guard, so the commit figures are not directly comparable. This is one run per configuration on six tasks: it shows that KLD alone did not predict coding outcomes here, not that GSQ is generally better. KLD still measures fidelity to the reference distribution, which matters for uses that need output close to the original model.
+
+## Controlled server comparison: GSQ-RCO on the RTX 2080 Ti (2026-12-09)
+
+Server RTX 2080 Ti 22 GB at a 175 W cap, Ryzen 5 2600, 32 GB DDR4. Every run: Strata 0.1.77 (engine and serving layer), the official 2026-12-07 MTP pack, IQ4_NL Engram locked in RAM, 262,144 allocated tokens, STRATA_BF16_TC=1. **Identical settings:** MTP depth 2, prompt lookup off, INT8 KV with 20,480 GPU-resident cells per attention layer (the rest streamed from pinned RAM), 4,096-token prefill chunks, 512 MiB VRAM reserve. **Optimized:** MTP depth 3 with the engine's default prompt lookup; GSQ variants also keep the whole KV in VRAM (IQ4_XS = the production configuration). SWE-bench used the identical settings, the same DSH harness, frozen images, prompts, budgets and strict grader as every coding row above, served through the gateway guard and an SSH tunnel. One run per configuration; IQ3_S and selective BF16 were not run on SWE-bench (IQ3_S judged too slow; selective BF16 slowest at long context with no memory advantage). The 2026-12-04 server row above (6/6, 58.1 min) used the ac85058 engine and production settings and is historical context only.
+
+| Metric | [Stock IQ4_XS](models/server-256k.md) | [IQ4_XS + selective BF16](models/server-selective-bf16.md) | [GSQ-RCO IQ3_XXS](models/server-gsq-iq3xxs.md) | [GSQ-RCO IQ3_S](models/server-gsq-iq3s.md) |
+| --- | --- | --- | --- | --- |
+| Runtime KLD vs Q8_K_XL reference (16 chunks) | 0.0566 | 0.0531 | 0.1186 | 0.0929 (88.1 % top-1) |
+| VRAM / GPU expert slots (identical settings) | 21,276 MiB / 10,240 slots | 21,404 MiB / 9,857 slots | 15,952 MiB / 10,240 slots | 16,974 MiB / 10,240 slots |
+| Peak engine RAM (identical settings) | 23.0 GiB | 23.5 GiB | 22.7 GiB | 23.5 GiB |
+| Decode tok/s, identical settings, 4.3K / 29K / 106K / 213K | 142 / 126 / 113 / 109 | 130 / 116 / 106 / 95 | 130 / 121 / 100 / 102 | 125 / 115 / 104 / 101 |
+| Prefill tok/s at 29K / TTFT at 106K | 1,988 / 55 s | 1,987 / 55 s | 1,915 / 56 s | 1,924 / 56 s |
+| Tokens per verify step at 29K | 2.28 | 2.28 | 2.38 | 2.29 |
+| GPU energy J/token at 29K | 1.25 | 1.40 | 1.37 | 1.45 |
+| Decode tok/s, optimized config, 4.3K / 29K / 106K / 213K | 123 / 128 / 102 / 98 | 119 / 128 / 92 / 87 | 124 / 119 / 91 / 98 | 115 / 119 / 93 / 83 |
+| Whole 256K int8 KV in VRAM (probe) | 21,326 MiB, 8,654 slots, 22.3 GiB RAM | — | 18,578 MiB, 10,240 slots, 18.0 GiB RAM | 19,598 MiB, 10,240 slots, 18.0 GiB RAM |
+| Correctness and tool-call gate | 36/36 fences, 6/6 parallel, 6/6 stream, tools 31/32, parser failures 0 | 36/36 fences, 6/6 parallel, 4/6 stream, tools 30/32, parser failures 0 | 36/36 fences, 5/6 parallel, 6/6 stream, tools 29/32, parser failures 0 | 36/36 fences, 6/6 parallel, 6/6 stream, tools 32/32, parser failures 0 |
+| SWE-bench strict passes | 5/6 | not run | 6/6 | not run |
+| SWE-bench total minutes | 35.7 | — | 52.5 | — |
+| Strict passes per hour | 8.4 | — | 6.9 | — |
+| Generated tokens (reasoning) | 196,794 (163,086) | — | 238,718 (199,961) | — |
+| Agent decode tok/s | 131.5 | — | 119.1 | — |
+| Tool calls / invalid | 266 / 2 | — | 268 / 0 | — |
+| Shell refusals | 0 | — | 0 | — |
+| Prompt tokens from prefix cache % | 98.5 | — | 97.9 | — |
+| GPU energy per strict pass (Wh) | 17.3 | — | 19.6 | — |
+
+
+| Task | Stock IQ4_XS | IQ4_XS + selective BF16 | GSQ-RCO IQ3_XXS | GSQ-RCO IQ3_S |
+| --- | --- | --- | --- | --- |
+| psf__requests-1142 | Pass · 189 s | — | Pass · 263 s | — |
+| psf__requests-5414 | Pass · 160 s | — | Pass · 395 s | — |
+| pytest-dev__pytest-10081 | Pass · 289 s | — | Pass · 338 s | — |
+| pytest-dev__pytest-6202 | Pass · 616 s | — | Pass · 474 s | — |
+| sphinx-doc__sphinx-10323 | Fail · 19 s | — | Pass · 899 s | — |
+| sphinx-doc__sphinx-10449 | Pass · 871 s | — | Pass · 780 s | — |
+
+
+**Finding.** The desktop's GSQ advantage did not transfer to Turing. On the 2080 Ti stock IQ4_XS already keeps all 10,240 experts in VRAM, so GSQ's smaller experts buy no extra residency, and its IQ-quant expert kernels decode 4–12 % slower at every measured depth. In the coding subset GSQ IQ3_XXS passed 6/6 against IQ4_XS's 5/6 (IQ4_XS lost sphinx-10323 after 19 s by writing a hallucinated read_file call as text), but it needed 52.5 instead of 35.7 minutes, completed 6.9 rather than 8.4 strict passes per hour and used more GPU energy per pass; on the five tasks both solved the times were 37.5 vs 35.4 minutes. The freed VRAM was real but not productive here: the whole 256K INT8 KV fits beside every expert and cuts PCIe reads and about 3 GB of host RAM, yet decode at 106K and 213K did not improve, because the sparse attention reads only selected cells; larger prefill chunks raised prefill 26–31 % but displaced experts and lowered decode. Depth 3 with prompt lookup did not beat depth 2 without it on these prompts for any model. IQ3_S fits entirely in VRAM with a middle-ground KLD (0.093) and a perfect tool gate, but is no faster. One run per configuration on six tasks cannot establish general superiority; the single strict-pass difference is a tool-format slip, not a measured capability gap.
 
 ### inkling-max-server
 
@@ -328,3 +370,27 @@ Both runs used the same RTX 5070 Ti desktop, Strata 0.1.77 native Windows (engin
 | [pytest-dev__pytest-6202](../bench/qwen4/results/release/coding.jsonl#L46) | Pass / Pass | 595.1 | 66 / 0 | 42,742 | No | 0 |
 | [sphinx-doc__sphinx-10323](../bench/qwen4/results/release/coding.jsonl#L47) | Pass / Pass | 694.2 | 82 / 0 | 81,797 | No | 0 |
 | [sphinx-doc__sphinx-10449](../bench/qwen4/results/release/coding.jsonl#L48) | Pass / Pass | 500.5 | 61 / 0 | 41,310 | No | 3 |
+
+
+### srv-iq4xs-id
+
+| Task | Grader / strict | Seconds | Calls / errors | Tokens | Timeout | Existing test lines removed or replaced |
+| --- | --- | --- | --- | --- | --- | --- |
+| [psf__requests-1142](../bench/qwen4/results/release/coding.jsonl#L49) | Pass / Pass | 189.4 | 34 / 0 | 21,181 | No | 0 |
+| [psf__requests-5414](../bench/qwen4/results/release/coding.jsonl#L50) | Pass / Pass | 160.3 | 25 / 0 | 16,717 | No | 1 |
+| [pytest-dev__pytest-10081](../bench/qwen4/results/release/coding.jsonl#L51) | Pass / Pass | 289.2 | 36 / 0 | 25,183 | No | 0 |
+| [pytest-dev__pytest-6202](../bench/qwen4/results/release/coding.jsonl#L52) | Pass / Pass | 615.7 | 105 / 0 | 53,669 | No | 0 |
+| [sphinx-doc__sphinx-10323](../bench/qwen4/results/release/coding.jsonl#L53) | Fail / Fail | 19.2 | 4 / 0 | 563 | No | 0 |
+| [sphinx-doc__sphinx-10449](../bench/qwen4/results/release/coding.jsonl#L54) | Pass / Pass | 871.1 | 62 / 0 | 79,481 | No | 0 |
+
+
+### srv-gsq3xxs-id
+
+| Task | Grader / strict | Seconds | Calls / errors | Tokens | Timeout | Existing test lines removed or replaced |
+| --- | --- | --- | --- | --- | --- | --- |
+| [psf__requests-1142](../bench/qwen4/results/release/coding.jsonl#L55) | Pass / Pass | 262.7 | 25 / 0 | 19,313 | No | 0 |
+| [psf__requests-5414](../bench/qwen4/results/release/coding.jsonl#L56) | Pass / Pass | 394.8 | 52 / 0 | 38,614 | No | 1 |
+| [pytest-dev__pytest-10081](../bench/qwen4/results/release/coding.jsonl#L57) | Pass / Pass | 338.4 | 36 / 0 | 31,050 | No | 0 |
+| [pytest-dev__pytest-6202](../bench/qwen4/results/release/coding.jsonl#L58) | Pass / Pass | 474.1 | 49 / 0 | 33,150 | No | 0 |
+| [sphinx-doc__sphinx-10323](../bench/qwen4/results/release/coding.jsonl#L59) | Pass / Pass | 899.0 | 56 / 0 | 49,701 | No | 0 |
+| [sphinx-doc__sphinx-10449](../bench/qwen4/results/release/coding.jsonl#L60) | Pass / Pass | 780.4 | 50 / 0 | 66,890 | No | 0 |

@@ -324,8 +324,10 @@ def leaderboard(data):
         ranking.append((sum(x['strict_passed'] for x in m), sum(x['agent_seconds'] for x in m), summary_row))
     parts += [table(['Run', 'Engine', 'Strict', 'Minutes', 'Tools / errors', 'Generated tokens', 'Timeouts', 'Runs with existing test removals'],
                     [row for _, _, row in sorted(ranking, key=lambda x: (-x[0], x[1]))])]
-    controlled_path = RELEASE / 'coding-controlled.json'
-    if (ROOT / controlled_path).is_file():
+    for name in ('coding-controlled.json', 'coding-controlled-server.json'):   # desktop (2026-12-08), server (2026-12-09)
+        controlled_path = RELEASE / name
+        if not (ROOT / controlled_path).is_file():
+            continue
         ctl = read_json(controlled_path)
         runs = ctl['runs']
         parts += [f'## {ctl["title"]}\n\n{ctl["intro"]}']
@@ -333,6 +335,8 @@ def leaderboard(data):
                         [(name, *(r['summary'].get(key, '—') for r in runs)) for key, name in ctl['metrics']])]
         parts += [table(['Task', *(r['name'] for r in runs)],
                         [(task, *(r['tasks'][i] for r in runs)) for i, task in enumerate(ctl['tasks'])])]
+        for extra in ctl.get('extra_tables', []):
+            parts += [f'{extra["caption"]}\n\n' + table(extra['headers'], extra['rows'])]
         parts += [ctl['finding']]
     for label, rows in coding.items():
         parts += [f'### {label}\n\n' + table(['Task', 'Grader / strict', 'Seconds', 'Calls / errors', 'Tokens', 'Timeout', 'Existing test lines removed or replaced'], [

@@ -1,0 +1,58 @@
+P2-iq3s-id effort=off: IF 22/24 prompts (29/31 checks), code 20/20, tools 32/32, 89.5 s; failed [('if', 7), ('if', 11)] 
+{
+ "label": "P2-iq3s-id",
+ "time": "2026-12-09 04:20:52",
+ "seconds": 189.9,
+ "fence_answers": "36/36",
+ "fence_code_pass": "35/36",
+ "fence_empty_by_cause": {},
+ "fence_reasoning_ended_with_fence": 0,
+ "multi_ok": "6/6",
+ "multi_parsed_calls": [
+  2,
+  2,
+  2,
+  3,
+  2,
+  2
+ ],
+ "multi_raw_blocks": [
+  0,
+  null,
+  null,
+  0,
+  null,
+  null
+ ],
+ "result_ok": "6/6",
+ "stream_identical": "6/6",
+ "stream_nondeterministic": 0,
+ "stream_preamble_only": [],
+ "stream_real_diffs": [],
+ "parser_failures": 0,
+ "qeval": {
+  "label": "P2-iq3s-id",
+  "effort": "off",
+  "time": "2026-12-09 04:20:52",
+  "if_pass": 22,
+  "if_total": 24,
+  "if_checks": 29,
+  "if_checks_total": 31,
+  "code_pass": 20,
+  "code_total": 20,
+  "tool_pass": 32,
+  "tool_total": 32,
+  "seconds": 89.5,
+  "failed": [
+   [
+    "if",
+    7
+   ],
+   [
+    "if",
+    11
+   ]
+  ]
+ },
+ "gate_pass": true
+}

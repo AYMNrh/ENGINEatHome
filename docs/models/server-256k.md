@@ -87,3 +87,4 @@ python -m bench.qwen4.recipes.prepare_strata B0-prod-control --root "$LAB_ROOT" 
 | Run | Engine | Strict passes | Minutes | Per-task evidence |
 | --- | --- | --- | --- | --- |
 | qwen4-iq4xs-server | Strata historical PR #7774 | 6/6 | 58.1 | [Leaderboard](../leaderboard.md#frozen-coding-subset) |
+| srv-iq4xs-id | Strata 0.1.77 Linux CUDA 12.9 (v0.2.29) | 5/6 | 35.7 | [Leaderboard](../leaderboard.md#frozen-coding-subset) |

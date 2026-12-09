@@ -22,6 +22,7 @@ PERFORMANCE_RUNS = {
     'server-256k': ('B0-prod-control',),
     'basalt-mtp': ('E7b-basalt-nvfp4-mtp',),
     'q80': (),
+    'server-gsq-iq3xxs': (),   # 2026-12-09 server study; q4bench captures in bench/qwen4/server/gsq2/results
     'desktop-gsq-iq3xxs': (),   # coding-run profile; its q4bench captures are in docs/results/gsq-rco-20261208.json
 }
 
