@@ -1,0 +1,2 @@
+{'chunk': 0, 'rows': 255, 'kld': 0.03515, 'top1': 0.949, 's': 103.0}
+{"label": "rt-T-kld-iq4", "time": "2026-12-09 10:20:37", "rows": 255, "chunks": "0", "mean_kld": 0.03515, "kld_se": 0.00602, "same_top": 0.949, "ppl_ratio": 1.0405, "seconds": 103.0, "exe": "~/llm/runtimes/strata-qwen4-0.1.77/bin/strata"}

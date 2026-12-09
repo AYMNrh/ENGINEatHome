@@ -11,6 +11,12 @@
 
 The 0.1.77 upgrade was qualified with the production arguments unchanged: correctness gate passed (code fences after thinking, parallel tool calls, tool-result continuation, streamed = non-streamed, 0 parser failures), decode 125.6 / 137.2 tok/s at 4.3K / 29.4K, 21.3 GB VRAM. It fixes the 0.1.74 serving-layer bug that returned an empty answer when the thinking ended in a closed code fence. Rollback: point the profile's launch config back to the 0.1.74 runtime and restart the gateway.
 
+### Drafting configuration (A/B, 2026-12-09)
+
+`qwen4-256k` keeps MTP depth 3 (`--spec 4`) with the engine's default prompt lookup. A two-pass A/B on the unchanged production arguments (only `--spec` and `--suffix-draft` varied; 175 W) measured the agent replay at 172 tok/s for depth 3 against 160 for depth 2, with or without lookup, while depth 2 without lookup was faster on fresh long prompts (112 / 109 vs 102 / 101 tok/s at 106K / 213K). No alternative met the promotion rule (at least +3 % on the agent replay in both passes without a long-context loss), so nothing changed. Depth 2 without lookup is a candidate for a long-document profile. Results: [leaderboard](leaderboard.md#controlled-server-comparison-gsq-rco-on-the-rtx-2080-ti-2026-12-09), [ledger](../bench/qwen4/server/gsq2/LEDGER.md#closing-work-2026-12-09-after-the-campaign).
+
+Research runs that load a second engine (runtime KLD) use [gsq2_run.sh](../bench/qwen4/server/gsq2/gsq2_run.sh), which unloads the serving engine and verifies that GPU memory and RAM were released before loading another model, with memory and sustained-swap guards and fail-safe cleanup.
+
 ## Desktop profiles
 
 The Windows desktop runs Strata natively and is not behind the gateway. `win_serve.sh [PROFILE] [PORT]` stops whatever serves the port and starts the profile, so it also switches models; `win_serve.sh stop` stops it. Profiles are defined in [serve_profile.sh](../bench/qwen4/desktop/maxq/serve_profile.sh).

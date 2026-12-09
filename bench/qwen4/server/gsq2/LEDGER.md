@@ -90,3 +90,58 @@ Historical server IQ4_XS (2026-12-04, ac85058, production settings): 6/6 in 58.1
 - IQ3_S: **no permanent profile** (fits fully in VRAM, middle KLD, perfect tool gate, but slower; removed from the server).
 - GSQ's VRAM headroom: real (whole 256K KV + every expert in ≤ 19.6 GB) but **no practical speed advantage** on Turing; only ~3 GB less host RAM,
   or faster prefill at the cost of decode.
+
+## Closing work (2026-12-09, after the campaign)
+
+### Runtime-KLD runner fix (`gsq2_run.sh`)
+
+Cause of the swap incident: `phase.sh kldm` started the benchmark server and then ran `runtime_kld.py`, whose own `strata generate`
+engine loaded a second copy of the model next to the idle server. Fix:
+
+- **One model resident at a time.** A KLD-only call no longer starts the server; otherwise the server and its engine are stopped
+  (TERM, then KILL after a grace period) and KLD starts only when release is **verified**: no `strata` process, GPU memory
+  <= 1,024 MiB and MemAvailable >= the stopped engine's measured peak RSS + 2 GiB (24 GiB when no server ran). Not released within
+  120 s -> `KLD_REFUSED`, exit 5, nothing loaded.
+- **Pre-load budget:** the server starts only with no other engine, an idle GPU and MemAvailable >= 24 GiB (`PRELOAD_REFUSED`, exit 4).
+- **Guards** on the server and on the KLD process group (own session via `setsid`): MemAvailable < 2 GiB, > 128 MiB swapped out
+  in 60 s, or > 1 GiB swapped out since the start stops the workload (`MEMGUARD` / `SWAPGUARD`; `KLD_ABORTED`, exit 6). The
+  incident averaged ~440 MiB per 60 s, so it would have been stopped within a minute even without the release check.
+- **Fail-safe cleanup:** an EXIT/INT/TERM trap always kills the KLD process group, the server, the engine and the watchers
+  (gpuexec's SIGTERM does not reach a `setsid` group by itself).
+
+Validation (`phase.sh kldtest`, under gpuexec): (1) an impossible budget -> `KLD_REFUSED` in 10 s, no engine started; (2) IQ4_XS
+served one 4K request, was unloaded, release verified (28.9 GB available, 0 engines, 1 MiB VRAM), then runtime KLD on chunk 0 =
+**0.03515** (identical to the 2026-12-08 value), 0 MiB swapped out, min MemAvailable 10.8 GB (incident: 3.5 GB). Logs: `results/logs/T-kld-*.out`.
+
+### Drafting A/B on stock IQ4_XS (`phase.sh draftab`, `draftab_report.py`, `results/draftab.json`)
+
+The unchanged production qwen4-256k config (Strata 0.1.77, 2026-12-07 MTP, IQ4_NL Engram in RAM, INT8 KV, 20,480 GPU KV cells,
+262,144 tokens, no `STRATA_BF16_TC`, 175 W); only `--spec` (3 = depth 2, 4 = depth 3) and `--suffix-draft` (0 = prompt lookup off,
+3 = the engine default) vary. Two passes in opposite order (p2: d2off d2on d3off d3on; p1: reversed); per pass 2 x 4.3K, 2 x 29K,
+106K, 213K fresh prompts (256 generated tokens), the 8-case tool test and the 6-turn agent replay (OpenCode-like, ~3K-token tool
+results, 15.3K final prompt, 77 % prefix-cache reuse). Medians of both passes:
+
+| Config | Decode 4.3K / 29K / 106K / 213K | Acceptance 4.3K / 29K / 106K / 213K | Tokens / step at 29K | Agent replay decode p1 / p2 | Agent acceptance | J/token at 106K |
+|---|---|---|---|---|---|---|
+| Depth 3, lookup on (**production**) | 137.2 / 128.4 / 101.8 / 101.2 | 0.59 / 0.61 / 0.44 / 0.45 | 2.81 | **171.8 / 172.2** | 0.82 | 1.67 |
+| Depth 3, lookup off | 136.5 / 130.6 / 97.7 / 91.8 | 0.58 / 0.61 / 0.40 / 0.38 | 2.81 | 171.6 / 171.7 | 0.84 | 1.74 |
+| Depth 2, lookup on | 139.9 / 129.4 / 110.6 / 109.5 | 0.70 / 0.66 / 0.53 / 0.54 | 2.32 | 160.0 / 160.0 | 0.85 | 1.54 |
+| Depth 2, lookup off | **147.9 / 133.2 / 112.3 / 108.7** | 0.74 / 0.70 / 0.55 / 0.54 | 2.38 | 160.5 / 160.8 | 0.88 | **1.52** |
+
+All runs: 12/12 valid agent tool calls, tool test 6/8 exact and 8/8 acceptable per pass, needles found at every depth, prefill
+1,495-1,625 tok/s, VRAM 21.2-21.3 GB, engine RSS <= 23.1 GiB, min MemAvailable >= 6.8 GB, 0 swap, ~15 Wh per run, 175 W limit
+(momentary power samples up to 196 W).
+
+- **Drafting depth** (3 vs 2) is the larger effect: +7 % on the agent replay (172 vs 160 tok/s, identical in both passes, ~76-token
+  replies where the third draft token is usually accepted), roughly neutral at 4.3K-29K, and -8 to -16 % at 106K / 213K where
+  acceptance falls (0.38-0.45 vs 0.54).
+- **Prompt lookup** is small and depth-dependent: at depth 3 it recovers long-context decode (+4 % at 106K, +10 % at 213K) and is
+  neutral elsewhere; at depth 2 it never helps (-5 % at 4.3K, ~0 elsewhere). It does not change the agent replay (±0.3 %).
+- The 2026-12-09 "depth 2 without lookup beats depth 3 with lookup" observation holds for long fresh prompts (+10 % / +7 % at 106K /
+  213K) but not for agent-style short turns, which is what the production criterion measures.
+
+**Decision (rule of the 2026-12-07 MTP promotion: >= +3 % agent replay in both passes, no long-context loss, tool calls not worse):
+no configuration qualifies; production stays MTP depth 3 + prompt lookup (`--spec 4`, engine-default `--suffix-draft`).** Depth 2
+without lookup is the better setting for long-document / long-prompt work (and is what the desktop gsq-fast profile already uses);
+it is recorded as a candidate for a long-context profile, not applied. Observation, not tested further: the gsq2 runs with
+`STRATA_BF16_TC=1` had ~20 % higher prefill at 29K (1,988 vs 1,621 tok/s) and somewhat lower decode than this A/B without it.

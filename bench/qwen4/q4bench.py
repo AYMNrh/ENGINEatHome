@@ -308,7 +308,8 @@ def agent_test(cl, corpus, turns, chunk_tokens, cpt, gen, seed):
         except Exception: valid = False
         rows.append(dict(turn=t, prompt_tokens=r['prompt_tokens'], cached_tokens=r['cached_tokens'], ttft_s=r['ttft_s'],
                          prefill_tok_s=r['prefill_tok_s'], decode_tok_s=r['decode_tok_s'], completion_tokens=r['completion_tokens'],
-                         tool_call_valid=valid, finish=r['finish']))
+                         tool_call_valid=valid, finish=r['finish'], draft_n=(r['engine_timings'] or {}).get('draft_n'),
+                         draft_n_accepted=(r['engine_timings'] or {}).get('draft_n_accepted')))
         reply = {"role": "assistant", "content": r['text'] or ''}
         if r['tool_calls']:
             reply['tool_calls'] = [{"id": f"call_{t}", "type": "function", "function": r['tool_calls'][0]}]
@@ -368,7 +369,9 @@ def main():
         emit('agent', dict(rows=rows, turns=len(rows), final_prompt_tokens=rows[-1]['prompt_tokens'] if rows else 0,
                            decode_median=sorted(dec)[len(dec) // 2] if dec else None,
                            cache_reuse=round(sum(x['cached_tokens'] for x in rows[1:]) / max(1, sum(x['prompt_tokens'] for x in rows[1:])), 3),
-                           tool_calls_valid=sum(x['tool_call_valid'] for x in rows), **st))
+                           tool_calls_valid=sum(x['tool_call_valid'] for x in rows),
+                           draft_accept=round(sum(x['draft_n_accepted'] or 0 for x in rows) / dn, 3) if (dn := sum(x['draft_n'] or 0 for x in rows)) else None,
+                           completion_tokens=sum(x['completion_tokens'] or 0 for x in rows), **st))
 
 
 if __name__ == '__main__':

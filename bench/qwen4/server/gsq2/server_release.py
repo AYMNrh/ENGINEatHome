@@ -64,6 +64,20 @@ out = dict(
            'IQ3_S and selective BF16 were not run on SWE-bench (IQ3_S judged too slow; selective BF16 slowest at long context with no memory advantage). '
            'The 2026-12-04 server row above (6/6, 58.1 min) used the ac85058 engine and production settings and is historical context only.'),
     metrics=[[k, n] for k, n in METRICS], tasks=[t['task'] for t in SWE['srv-iq4xs-id']['tasks']], runs=runs, finding=a.finding)
+DA = HERE / 'results/draftab.json'   # drafting A/B on the production IQ4_XS config (phase.sh draftab, draftab_report.py)
+if DA.exists():
+    A = json.loads(DA.read_text())['configs']
+    out['extra_tables'] = [dict(
+        caption=('**Drafting A/B, production IQ4_XS (2026-12-09).** The unchanged production qwen4-256k configuration (no STRATA_BF16_TC, '
+                 'unlike the identical-settings runs above); only the MTP drafting depth and prompt lookup vary. Two passes in opposite order; '
+                 'medians of both. Agent replay: 6 OpenCode-like turns (~3K-token tool results, 15.3K final prompt), median per-turn decode. '
+                 'Every run: 12/12 valid agent tool calls, tool test 16/16 acceptable, no swap, 175 W.'),
+        headers=['Configuration', 'Decode 4.3K / 29K / 106K / 213K', 'Draft acceptance 4.3K / 29K / 106K / 213K', 'Agent replay tok/s (pass 1 / 2)',
+                 'Agent acceptance', 'J/token at 106K'],
+        rows=[[o['description'], ' / '.join(f"{o['depth'][b]['decode']:.1f}" for b in D),
+               ' / '.join(f"{o['depth'][b]['accept']:.2f}" for b in D),
+               f"{o['agent']['decode_median_by_pass']['p1']:.1f} / {o['agent']['decode_median_by_pass']['p2']:.1f}",
+               f"{o['agent']['accept']:.2f}", f"{o['depth']['106K']['j_per_token']:.2f}"] for o in A.values()])]
 p = ROOT / 'bench/qwen4/results/release/coding-controlled-server.json'
 p.write_text(json.dumps(out, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
 print('wrote', p)

@@ -37,9 +37,18 @@ case $P in
   holdm)          # SWE-bench: serve MODEL with ID + overrides until released (max 300 min): phase.sh holdm NAME MODEL ["ENV=..."]
     n=$1; m=$2; v=M_$(echo $m | tr a-z A-Z)
     run $n ${!v} $ID $3 HOLD=300 NOBENCH=1 $R $n "" ;;
-  kldm)           # runtime KLD for MODEL with ID settings: phase.sh kldm NAME MODEL CHUNKS
+  kldm)           # runtime KLD for MODEL with ID settings (no server is started): phase.sh kldm NAME MODEL CHUNKS
     n=$1; m=$2; v=M_$(echo $m | tr a-z A-Z)
     run $n ${!v} $ID NOBENCH=1 KLD_CHUNKS=$3 $R $n "" ;;
+  kldtest)        # runner-fix validation: (1) an impossible memory budget must refuse KLD without loading anything;
+                  # (2) serve IQ4_XS + one 4K request, then KLD on chunk 0 only after the server is unloaded and released
+    run T-kld-refuse $ID KLD_BUDGET_MIB=999999 RELEASE_TIMEOUT=10 NOBENCH=1 KLD_CHUNKS=0 KLD_BASE=$G/kld/base-q8kxl-c0.kld $R T-kld-refuse ""
+    run T-kld-iq4 $ID KLD_CHUNKS=0 KLD_BASE=$G/kld/base-q8kxl-c0.kld $R T-kld-iq4 "4096" ;;
+  draftab)        # drafting A/B on the unchanged production qwen4-256k config (stock IQ4_XS, no STRATA_BF16_TC): only MTP depth
+                  # and prompt lookup vary. phase.sh draftab PASS CFG... with CFG in d2off d2on d3off d3on (d3on = production)
+    pass=$1; shift
+    for c in "$@"; do case $c in d2off) e="SPEC=3 SD=0";; d2on) e="SPEC=3 SD=3";; d3off) e="SPEC=4 SD=0";; d3on) e="SPEC=4 SD=3";; esac
+      run A-$c-$pass BF16TC=0 $e QB_ARGS="--tools --agent --agent-turns 6 --agent-chunk 3000 --agent-gen 4096" $R A-$c-$pass $D4; done ;;
   custom)         # phase.sh custom NAME "ENV=..." DEPTHS
     run $1 $2 $R $1 $3 ;;
   hold)           # SWE-bench: serve config NAME until released (max 300 min): phase.sh hold NAME "ENV=..."
